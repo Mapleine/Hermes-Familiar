@@ -1,0 +1,380 @@
+﻿using System;
+
+namespace Moonleaf
+{
+    public partial class Library
+    {
+        void Cat(bool pet, bool asleep)
+        {
+            int x = 141, y = 94 + (pet ? -1 : 0);
+            int dy = Wave(20, 3);
+            for (int k = 0; k <= 1; k++)
+            {
+                int c = k == 0 ? ink : tan;
+                L(151 + k, 96 + k, 158 + k, 92 + k, c, 5 - k * 2);
+                L(158 + k, 92 + k, 160 + k, 86 + dy + k, c, 5 - k * 2);
+                L(160 + k, 86 + dy + k, 158 + k, 84 + dy + k, c, 5 - k * 2);
+            }
+
+            O(147, 96, 11, 5, tan);
+            E(147, 96, 8, 4, paper);
+            E(152, 94, 4, 2, honey);
+            F(ink, x - 9, y, x - 9, y - 11, x - 3, y - 7, x + 3, y - 7, x + 9, y - 11, x + 9, y);
+            F(tan, x - 8, y, x - 8, y - 9, x - 1, y - 4, x + 8, y - 9, x + 8, y);
+            O(x, y, 10, 6, paper);
+            E(x - 5, y - 3, 4, 3, honey);
+            E(x + 5, y - 3, 4, 3, wood);
+            E(x, y - 4, 2, 2, paper);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int a = x + 4 * s;
+                if (asleep || pet || t % 29 < 3)
+                {
+                    R(a - 1, y, 3, 1, dk);
+                    P(a + 2 * s, y - 1, dk);
+                }
+                else
+                    R(a - 1, y - 1, 2, 3, ink);
+                R(a - 1, y + 2, 3, 1, peach);
+                O(a, y + 6, 3, 2, paper);
+            }
+
+            P(x, y + 1, dk);
+            P(x - 1, y + 2, dk);
+            P(x + 1, y + 2, dk);
+            if (pet)
+                Heart(x + 7, y - 17 + Wave(12, 2), pink);
+        }
+
+        void Cup(int x, int y)
+        {
+            O(x + 7, y - 4, 4, 4, white);
+            E(x + 7, y - 4, 2, 2, wood);
+            O(x, y, 10, 2, lace);
+            R(x - 7, y - 1, 15, 2, white);
+            O(x, y - 5, 7, 6, mint);
+            B(x - 7, y - 9, 15, 6, leaf);
+            R(x - 6, y - 7, 12, 5, leaf);
+            R(x - 5, y - 6, 1, 4, mint);
+            O(x, y - 9, 7, 2, wood, gold);
+            R(x - 5, y - 10, 8, 1, honey);
+            D(x, y - 4, 2, 2, light);
+            for (int i = 0; i < 2; i++)
+                for (int j = 0; j < 6; j++)
+                    P(x - 3 + i * 5 + (int)Math.Round(Math.Sin((t + j) / 2.0)), y - 13 - j - (t + i * 3) % 5, paper);
+        }
+
+        void Book(int x, int y, bool turn)
+        {
+            for (int s = -1; s <= 1; s += 2)
+            {
+                F(ink, x, y - 15, x + 21 * s, y - 20, x + 25 * s, y - 19, x + 23 * s, y - 1, x + 2 * s, y + 4, x, y + 4);
+                F(red, x + s, y - 14, x + 23 * s, y - 18, x + 22 * s, y - 2, x + s, y + 3);
+                F(paper, x, y - 15, x + 8 * s, y - 20, x + 22 * s, y - 21, x + 21 * s, y - 17, x, y - 12);
+                L(x + s * 2, y - 13, x + s * 20, y - 18, tan);
+                L(x + s * 3, y - 10, x + s * 21, y - 14, gold);
+                L(x + 3 * s, y, x + 20 * s, y - 4, honey);
+                D(x + s * 12, y - 8, 3, 3, dk);
+                D(x + s * 12, y - 8, 2, 2, gold);
+                Paw(x + 22 * s, y - 8);
+            }
+
+            B(x - 2, y - 14, 5, 19, wood);
+            R(x - 1, y - 12, 3, 2, gold);
+            R(x - 1, y, 3, 2, gold);
+            if (turn && t % 22 < 9)
+            {
+                int v = t % 22, dx = 20 - 5 * v, h = 19 + Math.Min(v, 8 - v) * 2;
+                F(tan, x, y - 15, x + dx, y - h, x + dx, y - h - 2, x, y - 19);
+                L(x, y - 17, x + dx, y - h - 1, white, 2);
+            }
+        }
+
+        void Sheet(int x, int y, bool music)
+        {
+            F(dk, x - 17, y - 9, x + 19, y - 9, x + 24, y + 3, x - 23, y + 3);
+            F(paper, x - 16, y - 8, x + 18, y - 8, x + 22, y + 2, x - 21, y + 2);
+            for (int i = 0; i < 4; i++)
+            {
+                R(x - 13, y - 6 + i * 2, music ? 28 : i <= t % 24 / 6 ? (i < t % 24 / 6 ? 25 : 4 + 4 * (t % 6)) : 0, 1, music ? tan : wood);
+            }
+
+            if (music)
+                for (int i = 0; i < 4; i++)
+                {
+                    E(x - 10 + i * 6, y - 2 - i % 3, 1, 1, ink);
+                    R(x - 9 + i * 6, y - 5 - i % 3, 1, 4, ink);
+                }
+        }
+
+        void Feather(int x, int y)
+        {
+            L(x, y, x + 18, y - 27, ink, 2);
+            L(x + 2, y - 3, x + 18, y - 27, honey);
+            F(ink, x + 6, y - 11, x + 8, y - 22, x + 22, y - 32, x + 20, y - 21, x + 14, y - 13);
+            F(mint, x + 7, y - 12, x + 9, y - 21, x + 21, y - 30, x + 19, y - 22, x + 14, y - 15);
+            L(x + 7, y - 12, x + 19, y - 27, white);
+            L(x + 13, y - 17, x + 18, y - 21, leaf);
+            L(x + 11, y - 15, x + 15, y - 17, pine);
+            R(x + 5, y - 11, 5, 3, gold);
+        }
+
+        void Note(int x, int y, int c)
+        {
+            E(x, y, 3, 2, dk);
+            E(x, y, 2, 1, c);
+            R(x + 1, y - 10, 2, 10, c);
+            L(x + 2, y - 10, x + 7, y - 8, c, 2);
+            R(x + 6, y - 7, 2, 3, c);
+        }
+
+        void Bubble(int x, int y, Mood m)
+        {
+            O(x, y, 13, 12, 0xffd198);
+            E(x, y - 1, 12, 10, paper);
+            D(x - 7, y + 9, 3, 5, ink);
+            D(x - 7, y + 8, 2, 5, paper);
+            if (m == Mood.Thinking)
+            {
+                for (int j = 0; j < 3; j++)
+                    E(x - 6 + 6 * j, y + (t / 3 % 3 == j ? -2 : 1), 1, 1, wood);
+            }
+            else if (m == Mood.Approval)
+            {
+                E(x, y - 4, 5, 4, red);
+                E(x, y - 4, 2, 2, paper);
+                R(x - 5, y - 3, 6, 4, paper);
+                L(x + 3, y - 2, x - 1, y + 1, red, 3);
+                R(x - 1, y + 5, 3, 3, red);
+            }
+            else if (m == Mood.Error)
+            {
+                R(x - 2, y - 8, 5, 8, red);
+                R(x - 1, y, 3, 2, red);
+                E(x, y + 5, 2, 2, red);
+            }
+            else
+            {
+                R(x - 2, y - 7, 5, 9, leaf);
+                F(leaf, x - 7, y - 1, x + 7, y - 1, x, y + 6);
+                R(x - 6, y + 7, 13, 2, pine);
+            }
+        }
+
+        void Keyboard()
+        {
+            B(60, 105, 58, 14, wood);
+            for (int i = 0; i < 11; i++)
+            {
+                int x = 62 + 5 * i;
+                R(x, 107, 4, 10, ((t / 2 * 3) % 11 == i || (t / 2 + 6) % 11 == i) ? gold : white);
+                if (i % 7 != 2 && i % 7 != 6)
+                    R(x + 3, 107, 3, 6, ink);
+            }
+        }
+
+        public void Draw(Mood m, int frame, int ambient)
+        {
+            Animate(m, frame, ambient);
+            Tint();
+        }
+
+        private void Animate(Mood m, int frame, int ambient)
+        {
+            HandsDrawn = 0;
+            t = frame;
+            Array.Copy(room, px, px.Length);
+            int f = ambient % 36;
+            SkyScene(ambient);
+            Star(22, 14, f % 18 < 6 ? 2 : 1, gold);
+            Star(154, 14, f % 16 > 9 ? 3 : 1, gold);
+            if (f % 14 < 7)
+                R(29, 86, 8, 1, light);
+            bool rest = m == Mood.Resting, done = m == Mood.Complete, err = m == Mood.Error, pet = m == Mood.Pet, tea = m == Mood.Tea;
+            int b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2);
+            int x = 88 + (err ? Wave(4, 2) : pet ? 7 : m == Mood.Thinking ? -4 : m == Mood.Researching ? Wave(24, 3) : rest ? -4 : m == Mood.Composing ? Wave(14, 3) : 0);
+            int y = 76 + b + (rest ? 17 : done ? -Math.Max(0, Wave(14, 7)) : m == Mood.Reading ? 3 : m == Mood.Writing ? 2 : err ? 3 : m == Mood.Composing ? Wave(7, 2) : 0);
+            if (m == Mood.Hello && Variant == 2)
+                y += Math.Max(0, Wave(20, 10));
+            int gaze = pet ? 1 : m == Mood.Reading ? (t % 16 / 6) - 1 : m == Mood.Thinking ? -1 : m == Mood.Researching || m == Mood.Approval ? 1 : m == Mood.Idle && t % 40 > 29 ? -1 : 0;
+            if (m == Mood.Thinking)
+            {
+                gaze = Variant == 2 ? Wave(24, 1) : 1;
+                y += Wave(28, 2);
+                x += Wave(32, 2);
+            }
+
+            if (m == Mood.Idle && Variant >= 2)
+                gaze = 1;
+            Body(x, 90 + (done ? y - 76 : 0));
+            Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
+            RadioCabinet(ambient);
+            Head(x, y, m, ambient % 31 < 2 || ambient % 83 == 10, gaze);
+            if (!rest)
+            {
+                Bow(x, y + 24, 1);
+                Bow(x, y + 24, -1);
+                D(x, y + 24, 4, 5, ink);
+                D(x, y + 24, 3, 4, gold);
+                D(x, y + 24, 2, 2, jewel);
+            }
+
+            Cat(pet, rest);
+            if (Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing))
+                CatDJ(ambient);
+            if (!tea)
+                Cup(47, 114);
+            if (m == Mood.Composing)
+                Headphones(x, y);
+            if (m == Mood.Reading || m == Mood.Writing || (m == Mood.Researching && Variant != 2) || (m == Mood.Composing && Variant == 2) || (m == Mood.Thinking && Variant == 2) || (m == Mood.Approval && Variant == 0))
+                Glasses(x, y);
+            if (Variant > 0 && Encore(m, x, y, b, u))
+                return;
+            if (m == Mood.Reading)
+            {
+                Sleeve(65, 104, 63, 108);
+                Sleeve(111, 104, 113, 108);
+                Book(88, 111 + b, true);
+            }
+            else if (m == Mood.Writing)
+            {
+                Sheet(86, 114, false);
+                Hand(68, 110, 63, 106);
+                int dx = 76 + t % 6 * 4;
+                Hand(dx + 7, 103 + t % 24 / 6 * 2, 111, 108);
+                Feather(dx, 108 + t % 24 / 6 * 2);
+                O(119, 113, 6, 5, pine);
+                B(115, 106, 9, 4, ink);
+                R(116, 107, 7, 1, mint);
+                D(119, 113, 2, 2, gold);
+            }
+            else if (m == Mood.Researching)
+            {
+                Sheet(86, 113, false);
+                Hand(67, 110, 63, 106);
+                int ax = x + 11 + Wave(24, 3), ay = y + Wave(12, 2);
+                Hand(ax + 13, ay + 17, 113, 106);
+                Lens(ax, ay);
+            }
+            else if (m == Mood.Composing)
+            {
+                Keyboard();
+                Hand(73 + Wave(11, 6), 104 + Wave(6, 3), 64, 105);
+                Hand(101 + Wave(14, 6), 104 + Wave(8, 3), 112, 105);
+                for (int i = 0; i < 3; i++)
+                {
+                    int j = (t + i * 8) % 24;
+                    Note((i == 1 ? 44 : 123) + i * 3 + Wave(16, 3), 81 - j * 2, i == 0 ? pink : i == 1 ? gold : mint);
+                }
+            }
+            else if (m == Mood.Downloading)
+            {
+                Hand(69, 103 + u, 62, 107);
+                Hand(106, 103 + u, 114, 107);
+                B(70, 104, 36, 13, pine);
+                R(72, 106, 32, 2, mint);
+                B(73, 110, 30, 5, ink);
+                R(74, 111, 1 + (t % 28), 3, gold);
+                for (int j = 0; j < 2; j++)
+                {
+                    int v = (t + 9 * j) % 18;
+                    int xx = 120 - 2 * v, yy = 62 + v * 2;
+                    B(xx, yy, 11, 9, honey);
+                    R(xx + 1, yy + 1, 9, 6, paper);
+                    L(xx + 1, yy + 1, xx + 5, yy + 4, red);
+                    L(xx + 5, yy + 4, xx + 9, yy + 1, red);
+                }
+
+                Bubble(132, 52 + u, m);
+            }
+            else if (m == Mood.Thinking)
+            {
+                Hand(x + 4, y + 16 + u / 2, 107, 106);
+                Sleeve(73, 110, 63, 106);
+                StarChart();
+                Tome(78, 116, 25, 6, red);
+            }
+            else if (m == Mood.Approval)
+            {
+                Sleeve(75, 105, 62, 106);
+                Sleeve(101, 105, 114, 106);
+                B(73, 95 + b, 30, 20, tan);
+                B(75, 96 + b, 26, 17, paper, honey);
+                L(75, 97 + b, 88, 106 + b, oak);
+                L(100, 97 + b, 88, 106 + b, oak);
+                O(88, 106 + b, 4, 4, red);
+                D(88, 106 + b, 2, 2, gold);
+                Paw(74, 108 + b);
+                Paw(102, 108 + b);
+                Bubble(132, 54 + u, m);
+            }
+            else if (done)
+            {
+                Hand(55 + u, y + 5, 64, 100);
+                Hand(121 - u, y + 5, 112, 100);
+                Tome(75, 116, 27, 6, leaf);
+                for (int i = 0; i < 16; i++)
+                {
+                    int j = (t * 2 + i * 23) % 60;
+                    int xx = 34 + (i * 47) % 109;
+                    if (i % 4 == 0)
+                        Star(xx, 29 + j, 3, light);
+                    else
+                        R(xx, 19 + j, 2, 3, i % 3 == 0 ? mint : i % 3 == 1 ? pink : gold);
+                }
+
+                Heart(88, 32 + u, pink);
+            }
+            else if (err)
+            {
+                Hand(x - 24, y + 10 + u, 62, 106);
+                Hand(x + 24, y + 10 - u, 114, 106);
+                Bubble(134, 52 - u, m);
+                Sheet(87, 114, false);
+                E(96, 111, 9, 3, ink);
+                E(88, 113, 4, 2, ink);
+                O(107, 111, 5, 5, pine);
+                B(101, 108, 5, 7, ink);
+            }
+            else if (rest)
+            {
+                Hand(79, 112, 64, 110);
+                Hand(91, 112, 105, 110);
+                for (int i = 0; i < 3; i++)
+                {
+                    int j = (t + 7 * i) % 21;
+                    int a = 113 + j, c = 80 - j * 2, w = 3 + j / 5;
+                    R(a, c, w + 1, 2, white);
+                    L(a + w - 1, c + 1, a, c + w, white, 2);
+                    R(a, c + w, w + 1, 2, white);
+                }
+            }
+            else if (tea)
+            {
+                int yy = 98 + Math.Max(0, Wave(24, 9));
+                Hand(77, yy - 3, 64, 108);
+                Hand(98, yy - 3, 111, 108);
+                Cup(87, yy);
+            }
+            else if (pet)
+            {
+                Hand(74, 110, 66, 106);
+                Hand(136 + Wave(10, 4), 84 + Wave(5, 1), 115, 103);
+            }
+            else if (m == Mood.Hello)
+            {
+                Hand(70, 110, 63, 106);
+                Hand(119 + Wave(6, 5), 81 + u, 111, 105);
+                Heart(131, 58 - t % 12, pink);
+                Heart(49, 69 - t % 12, pink);
+            }
+            else
+            {
+                Hand(74, 109 + b, 64, 106);
+                Hand(102, 109 + b, 111, 106);
+                Tome(77, 116, 23, 6, red);
+                R(94, 112, 2, 6, pink);
+            }
+        }
+    }
+}

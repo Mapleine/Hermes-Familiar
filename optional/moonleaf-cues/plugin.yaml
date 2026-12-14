@@ -1,0 +1,5 @@
+﻿name: moonleaf-cues
+version: "2.0.0"
+description: "Moonleaf Library Windows tool cues and the moonleaf approval transport."
+provides_hooks:
+  - on_tool_start

@@ -1,0 +1,12 @@
+*.exe
+*.pdb
+*.log
+*.wav
+*.mp3
+*.txt
+.env
+__pycache__/
+frames/
+*.pyc
+*.zip
+.vs/
