@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Moonleaf
 {
@@ -27,9 +27,9 @@ namespace Moonleaf
                 "Magic abacus"
             },
             {
-                "Letter chute",
-                "Parcel post",
-                "Bottled starlight"
+                "Library Overload",
+                "Tea Transfer",
+                "Starfall Hatchling"
             },
             {
                 "Quill",
@@ -75,6 +75,16 @@ namespace Moonleaf
                 "Wave",
                 "Flying kiss",
                 "Welcome bow"
+            },
+            {
+                "Sunset easel",
+                "Pixel sprout",
+                "Crystal lathe"
+            },
+            {
+                "Deep reflection",
+                "Skill sparks",
+                null
             }
         };
         void Headphones(int x, int y)
@@ -133,19 +143,6 @@ namespace Moonleaf
                 int j = (t + 5 * i) % 25;
                 Star(x + (i * 13) % 31 - 15, y - j, 1 + j % 3, c);
             }
-        }
-
-        void Parcel(int x, int y)
-        {
-            B(x - 13, y - 8, 27, 19, oak);
-            R(x - 11, y - 5, 23, 14, honey);
-            B(x - 15, y - 10, 31, 6, tan);
-            R(x - 13, y - 9, 27, 1, paper);
-            R(x - 2, y - 9, 5, 19, red);
-            R(x - 1, y - 9, 1, 19, pink);
-            Bow(x, y - 8, -1);
-            Bow(x, y - 8, 1);
-            D(x, y - 8, 3, 3, gold);
         }
 
         void Lens(int ax, int ay)
@@ -330,40 +327,6 @@ namespace Moonleaf
                     }
 
                     break;
-                case Mood.Downloading:
-                    if (!alt)
-                    {
-                        int yy = Math.Min(106, 78 + k * 4);
-                        Hand(69, 105 + u, 64, 107);
-                        Hand(107, 105 + u, 112, 107);
-                        Parcel(88 + Math.Max(0, 7 - k) * 5, yy);
-                        if (k > 10)
-                        {
-                            Star(66, 91 + w, 3, light);
-                            Star(110, 91 - w, 3, light);
-                        }
-
-                        Bubble(136, 55 + u, m);
-                    }
-                    else
-                    {
-                        Hand(74, 109, 62, 105);
-                        Hand(103, 109, 114, 105);
-                        O(88, 105, 12, 12, pine);
-                        O(88, 105, 10, 10, mint);
-                        B(82, 89, 13, 9, leaf);
-                        R(85, 91, 7, 9, mint);
-                        R(82, 91, 12, 2, gold);
-                        E(88, 108, 8, 6, sky);
-                        Star(88, 106, 4, light);
-                        for (int i = 0; i < 3; i++)
-                        {
-                            int j = (t + i * 8) % 24;
-                            Star(88 + (i % 2 == 0 ? 1 : -1) * (24 - j), 50 + j * 2, 2, gold);
-                        }
-                    }
-
-                    break;
                 case Mood.Writing:
                     if (!alt)
                     {
@@ -490,6 +453,7 @@ namespace Moonleaf
                     Hand(94, 112, 105, 110);
                     if (!alt)
                     {
+                        Constellation(x);
                         O(86, 112, 26, 7, lilac);
                         E(86, 110, 23, 5, 0xcab2df);
                         for (int j = -1; j <= 1; j++)

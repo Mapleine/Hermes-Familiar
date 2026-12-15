@@ -1,7 +1,7 @@
-﻿"""Four original miniature RPG scores for Moonleaf Radio. Standard MIDI type 1."""
+"""Four original miniature RPG scores for Moonleaf Radio. Standard MIDI type 1."""
 import struct, pathlib, random
 from itertools import chain
-out=pathlib.Path(__file__).parent/'Radio'
+out=pathlib.Path(__file__).parent/'legacy-exports'
 out.mkdir(exist_ok=True)
 tick=240 # ticks per eighth
 def var(n):
@@ -142,5 +142,6 @@ def compose(idx,name,root,bpm,bar,programs,progression,score):
         if i!=6: pre.append((0,bytes((192+i,programs[i]))))
         tracks.append(pack(pre+events,total))
     (out/(name+'.mid')).write_bytes(b'MThd'+struct.pack('>IHHH',6,1,len(tracks),tick*2)+b''.join(tracks))
-for i,piece in enumerate(pieces):
-    compose(i,*piece)
+if __name__=='__main__':
+    for i,piece in enumerate(pieces):
+        compose(i,*piece)

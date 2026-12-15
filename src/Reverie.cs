@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Moonleaf
 {
@@ -7,12 +7,12 @@ namespace Moonleaf
         public int Dream;
         public static int PoseCount(Mood m)
         {
-            return m == Mood.Idle ? 5 : 3;
+            return m == Mood.Idle ? 6 : m == Mood.Study ? 2 : 3;
         }
 
         public static string PoseTitle(int m, int v)
         {
-            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : "Bubble wand";
+            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : "Memory index";
         }
 
         void Medal(int x, int y)

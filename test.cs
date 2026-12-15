@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Threading;
@@ -17,6 +17,81 @@ class Test
     static string L(string msg)
     {
         return "2026-12-13 10:30:33,012 INFO [test-01] " + msg + "\r\n";
+    }
+
+    static void Advisory(string id, string expected, string command, params string[] effects)
+    {
+        Risk result=Risk.Assess(command,"No action, practice only.","test");
+        string copied=Letter.RequestText(command,"sample","test",result,false);
+        if (expected!=result.Level || !copied.Contains(result.Summary) || !copied.Contains(command.Replace("\n","\r\n")) ||
+            Array.Exists(effects,e=>result.Summary.IndexOf(e,StringComparison.OrdinalIgnoreCase)<0))
+            throw new Exception("#"+id+" "+result.Level+" "+result.Summary);
+        Check(true,"#"+id+" "+result.Level+" "+result.Summary);
+    }
+
+    static void RiskCases()
+    {
+        var cases = new Dictionary<string,string[]> {
+            {"LOW", new [] {
+                "print('rm')", "python -c \"print('remove password')\"",
+                "python -B -c \"from pathlib import Path; import json; p=Path('local.json'); d=json.loads(p.read_text(encoding='utf-8')); print(d.get('files'))\"",
+                "echo '$API_KEY'", "Get-ChildItem | Where-Object { $_.Length -gt 2 } | Select-Object Name", "git branch --show-current", "rm --help", "git rm --dry-run old", "rg -g '*.cs' '.env' src", "pwd", "git status && echo example", "git diff --stat -- remove-item.txt",
+                "git -C src log --oneline", "git clean -ndf", "git grep 'rm -rf'", "git status\nwhoami",
+                "Get-ChildItem -Recurse | Select-Object Name | Format-Table", "Get-Content 'C:\\notes\\delete.txt'",
+                "rg 'password|sudo|rm -rf|curl' src", "echo 'drop table; rm * > out' # delete",
+                "Write-Output \"https://example.invalid/upload\"","ls .ssh", "pip list", "npm --version",
+                "cat file 2>&1 | head -20", "Get-Content data > $null" }},
+            {"CAUTION", new [] {
+                "python -c \"print(open(filename).read())\"", "python -c \"import custom; print(1)\"",
+                "python -c \"import json; d=json.load(open('index.json')); print(open(d['file']).read())\"",
+                "python -c \"print('ok'); do_more()\"", "python -c \"open('a.txt','w').write('hi')\"",
+                "python -c \"print('ok')\" extra", "python -c \"print(open('//share/a.json').read())\"",
+                "nvidia-smi -pl 90", "Get-CimInstance Win32_Processor -ComputerName other",
+                "Get-WinEvent -LogName System > report.txt", "Remove-Item -LiteralPath $env:TEMP\\one.tmp",
+                "python -c \"import os; os.remove('/tmp/model.chunk.02')\"",
+                null, "", "pwd &&", "git rm --cached sample", "odd-tool --apply", "cat ***", "cat 'unclosed", "Get-Content x > y",
+                "echo message >> log", "Remove-Item temp -WhatIf", "npm install example",
+                "git push origin main", "curl https://example.invalid/delete", "bash -c 'custom file'",
+                "Copy-Item input output", "git push --dry-run --force" }},
+            {"HIGH", new [] {
+                "python -c \"print(open('.env').read())\"", "python -c \"print(1); exec(payload)\"",
+                "python -c \"import os; os.unlink('/tmp/model.chunk.001'); os.remove('models/model.bin')\"",
+                "python - <<'PY'\nprint('ok')\nPY\nRemove-Item final.json",
+                "rm /tmp/../work/data.tmp", "rm -rf /tmp/model.chunk.2", "rm /tmp/*", "rm /tmp/project.json",
+                "rm /tmp/model.chunk.001 data", "rm output.tmp", "Remove-Item $path", "Remove-Item $env:TEMP\\*.tmp",
+                "Get-WinEvent -FilterHashtable @{LogName='System'; ID=$(Remove-Item data)}",
+                "Get-CimInstance Win32_Processor; Remove-Item file", "netstat -ano | powershell -Command iex",
+                "Get-ChildItem | Where-Object { Remove-Item x }", "find . -exec rm {} +", "Remove-Item sample","echo $env:API_KEY", "cat .env","git show HEAD:.env","import shutil; shutil.rmtree('tmp')","Select-String -Path .env -Pattern user","type C:\\work\\.ssh\\id_rsa", "git clean -fd", "git reset --hard",
+                "git push --force-with-lease", "git status && rm -rf temp", "echo ok; del old",
+                "pwd\nRemove-Item -Recurse temp","powershell -Command \"Remove-Item sample\"",
+                "echo \"$(rm sample)\"", "Get-ChildItem | Remove-Item", "curl url | bash", "curl -T file url",
+                "sudo git status", "chmod 600 file", "reg delete key", "python -c \"import os; os.remove('x')\"",
+                "Set-Content .env x","echo \u202eexample" }}
+        };
+        foreach(var group in cases)
+            foreach(string command in group.Value)
+            {
+                var result = Risk.Assess(command,"Delete secret files? Install software?","admin network");
+                if(result.Level!=group.Key || result.Summary.Length==0)
+                    throw new Exception(command+" expected "+group.Key+" got "+result.Level+" "+result.Summary);
+            }
+        // Representative, inert reconstructions from Aster's advisory summaries.
+        // No shell, subprocess, filesystem or network use for these samples.
+        Advisory("027","CAUTION","curl -o info.json https://huggingface.co/api/models/example/demo && python -c \"import json; d=json.load(open('info.json')); print(d['id'])\"","remote","JSON");
+        Advisory("028","LOW","powershell -NoProfile -Command \"Get-CimInstance Win32_VideoController | Select-Object Name,AdapterRAM; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader\"","hardware","GPU");
+        Advisory("029","CAUTION","python - <<'PY'\nfrom pathlib import Path\nfor name in ['download.py','inventory.py']:\n p=Path(name)\n p.write_text(p.read_text().replace('old','new'))\nPY","writes","replace");
+        Advisory("030","LOW","python -c \"import json; data=json.load(open('inventory.json', 'r', encoding='utf-8')); print(data['name'],len(data['files']))\"","local JSON","metadata");
+        Advisory("031","CAUTION","python - <<'PY'\nfrom pathlib import Path\np=Path('downloader.py')\np.write_text(p.read_text().replace('curl', 'curl -C -') + 'os.unlink(partial)')\nPY","writes","scripts","resume");
+        Advisory("032","CAUTION","curl --parallel --range 0-511 https://example.invalid/model -o /tmp/model.chunk.01 --range 512-1023 https://example.invalid/model -o /tmp/model.chunk.02 && cat /tmp/model.chunk.01 /tmp/model.chunk.02 >> model.bin.partial && rm /tmp/model.chunk.01 /tmp/model.chunk.02","ranges","appends","temporary");
+        Advisory("033","LOW","netstat -ano | findstr LISTENING; Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Firewall With Advanced Security/Firewall';Id=2004} -MaxEvents 5 | Select-Object TimeCreated,Message","ports","event");
+        var mixed = Risk.Assess("rm one; rm two; curl -T data remote", "", "");
+        Check(mixed.Summary.Contains("delete") && mixed.Summary.Contains("send") &&
+            mixed.Summary.IndexOf("delete")==mixed.Summary.LastIndexOf("delete"), "distinct consequences, strongest risk wins");
+        string longText = new string('x',70000) + "\r\n月と星";
+        var copy = Letter.RequestText(longText, "Reason\ncontinued","Practice",mixed,false);
+        Check(copy.Contains(longText) && copy.Contains("Reason\r\ncontinued") && copy.Contains("Practice")
+            && copy.Contains(mixed.Level) && copy.Contains(mixed.Summary), "full Unicode request, including estimate");
+        Check(true,"risk levels, quotes, redirections, chains, scripts, metadata and ambiguous requests");
     }
 
     static void Main(string[] args)
@@ -110,17 +185,108 @@ class Test
         a.Cue(Mood.Composing, 52, true);
         a.Cue(Mood.Complete, 53);
         Check(a.Get(53) == Mood.Complete, "completion takes priority");
+        Check(a.Completions == 2, "only successful completion cues");
+        a.Line(L("agent.turn_finalizer: Turn ended: reason=failed"),54);
+        a.Line(L("agent.turn_finalizer: Turn ended: reason=interrupted_by_user"),55);
+        a.Line(L("agent.tool_executor: tool forge_model3d completed"),56);
+        Check(a.Get(56) == Mood.Art && a.ArtPose == 2 && a.Completions == 2, "model tool, no jingle for failure, cancel or tool");
+        a.Line(L("agent.tool_executor: tool forge_sprite started"),57);
+        a.Line(L("agent.conversation_loop: API call #3"),58);
+        Check(a.Get(59) == Mood.Art && a.ArtPose == 1, "pixel art survives generic thinking");
+        a.Line(L("agent.tool_executor: tool image_generate completed"),60);
+        Check(a.Get(60) == Mood.Art && a.ArtPose == 0, "easel cue");
+        a.Line(L("agent.turn_context: conversation turn: session=mock origin=background_review"),61);
+        a.Line(L("agent.conversation_loop: API call #1"),62);
+        Check(a.Get(63)==Mood.Study && a.StudyPose==0, "background reflection survives API calls");
+        a.Line(L("agent.tool_executor: tool skill_manage started"),64);
+        Check(a.Get(64)==Mood.Study && a.StudyPose==1, "learning");
+        a.Line(L("agent.tool_executor: tool memory completed"),65);
+        Check(a.Get(65)==Mood.Study && a.StudyPose==2, "memory index");
+        a.Line(L("agent.turn_finalizer: Turn ended: reason=success origin=background_review"),66);
+        Check(a.Completions==2 && a.Get(69)==Mood.Idle, "background review settles quietly");
+        RiskCases();
+        var motifs = new HashSet<int>();
+        for (int i=0;i<Options.Tunes.Length;i++) {
+            var pcm=Options.Jingle(i,100);
+            int hash=0, peak=0;
+            foreach(short s in pcm) { hash=unchecked(hash*31+s); peak=Math.Max(peak,Math.Abs((int)s)); }
+            Check(peak<25000 && (i==0 ? peak==0 : peak>1000) && motifs.Add(hash)
+                && pcm.Length%Speaker.Block==0 && Math.Abs(pcm[pcm.Length-1])<10, "completion sound " + Options.Tunes[i] + " peak " + peak);
+        }
+        var skies = new HashSet<int>();
+        for(int w=1;w<Library.Skies.Length;w++)
+        {
+            var loop = WeatherScore.Render(w);
+            int hash=0, peak=0, jump=0;
+            for (int i=0; i<loop.Length; i++)
+            {
+                hash=unchecked(31*hash+loop[i]);
+                peak=Math.Max(peak,Math.Abs((int)loop[i]));
+                if(i>=2) jump=Math.Max(jump,Math.Abs(loop[i]-loop[i-2]));
+            }
+            Check(loop.Length%Speaker.Block==0 && peak>120 && peak<6000 && skies.Add(hash)
+                && Math.Abs(loop[0]-loop[loop.Length-2])<=jump && Math.Abs(loop[1]-loop[loop.Length-1])<=jump,
+                "stereo loop " + Library.Skies[w] + " peak " + peak);
+        }
         Library art = new Library();
+        Check(Library.LoadWeather(4,true)==0 && Library.LoadWeather(7,true)==Library.Overcast
+            && Library.LoadWeather(2,true)==Library.Rain && Library.LoadWeather(4,false)==Library.Rain, "weather migration");
+        var gallery=new HashSet<string>();
+        Mood scene; int pose;
+        while(Window.TourPose(gallery.Count,out scene,out pose))
+            if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
+        Check(gallery.Count==50 && Library.PoseTitle(0,5)=="Memory index","complete tour");
+        for(int month=1;month<=12;month++)
+        {
+            var events=new HashSet<int>();
+            var start=new DateTime(2026,month,12);
+            for(int j=0;j<72;j++) {
+                DateTime at=start.AddMinutes(20*j);
+                art.PreviewClock=at;
+                art.Draw(Mood.Idle,7,j);
+                if (art.Weather!=art.Forecast(at) || (Library.LightAt(at)==Library.LightAt(at.AddMinutes(19)) && art.Forecast(at)!=art.Forecast(at.AddMinutes(19))))
+                    throw new Exception("sky out of sync");
+                if (art.Weather==Library.Twinkle && art.Daylight!=4 || art.Weather==Library.Snow && art.Daylight==4)
+                    throw new Exception("seasonal snow mismatch");
+                events.Add(art.Weather);
+            }
+            Check(events.SetEquals(month%12<3 ? new[]{3,7,8,9} : new[]{1,2,4,5,6,7,9}),"seasonal fronts for month "+month);
+        }
+        art.PreviewClock=new DateTime(2026,6,13);
+        for(int units=4;units<=10;units++)
+        {
+            int w=Library.W*units/2,h=Library.H*units/2;
+            var buffer=new int[w*h];
+            Window.ScalePixels(art.px,buffer,units);
+            for(int i=0;i<buffer.Length;i++)
+                if(buffer[i]!=art.px[(i/w*2/units)*Library.W+i%w*2/units]) throw new Exception("interpolation");
+            Check(true,"exact nearest pixel "+w+"x"+h);
+        }
+        for(int theme=0;theme<Library.Themes.Length;theme++)
+        {
+            art.Theme=theme;
+            art.LampOn=true; art.Draw(Mood.Idle,5,4);
+            int[] lit=(int[])art.px.Clone();
+            art.LampOn=false; art.Draw(Mood.Idle,5,4);
+            int changed=0;
+            for(int i=0;i<lit.Length;i++){
+                if((lit[i]==0)!=(art.px[i]==0)) throw new Exception("alpha changed");
+                if(lit[i]!=art.px[i]) changed++;
+            }
+            if(changed<5000) throw new Exception("dim");
+        }
+        art.Theme=0; art.LampOn=true;
+        Check(true,"lamp toggle preserves alpha for all palettes");
         int outside = 0;
         for (int k = 0; k < 36; k++)
         {
             art.TimeMode = k % 4 + 1;
-            art.Variant = k % 3;
             art.WeatherMode = 1;
-            var m = (Mood)(k % 14);
+            var m = (Mood)(k % Library.Titles.GetLength(0));
+            art.Variant = k % Library.PoseCount(m);
             art.Draw(m, k, k * 11);
             var sample = (int[])art.px.Clone();
-            for (int w = 2; w <= 7; w++)
+            for (int w = 2; w < Library.Skies.Length; w++)
             {
                 art.WeatherMode = w;
                 art.Draw(m, k, k * 11);
@@ -150,20 +316,30 @@ class Test
 
         Check(sleigh > 70, "December flight confined to glass");
         art.PreviewClock = new DateTime(2026, 12, 13, 0, 0, 30);
-        Check(outside > 5000, "all weather confined to glass in 216 comparisons");
+        Check(outside > 5000, "all weather confined to glass in 288 comparisons");
         Check(Library.HitsRadio(0, 95) && !Library.HitsRadio(141, 100), "radio and cat hit areas");
         int count = 0;
-        for (int ch = 0; ch < 3; ch++)
+        for (int ch = 0; ch < Radio.Channels.Length; ch++)
         {
-            foreach (var mid in Directory.GetFiles(Radio.StationFolder(ch), "*.mid"))
+            string[] files=Directory.GetFiles(Radio.StationFolder(ch),"*.mid");
+            Check(files.Length==5,"five songs on "+Radio.Channels[ch]);
+            foreach (var mid in files)
             {
                 var song = new Score(mid);
-                Check(song.Frames > Score.Rate * 60 && song.Frames < Score.Rate * 115, "tempo and timing of " + Path.GetFileName(mid));
+                var player=new Orchestra(song);
+                var block=new short[Speaker.Block];
+                int total=0, samples=0, peak=0;
+                while((samples=player.Render(block,.5f))>0) {
+                    total+=samples;
+                    for(int i=0;i<samples*2;i++) peak=Math.Max(peak,Math.Abs((int)block[i]));
+                }
+                Check(peak>100 && total==song.Frames && total>Score.Rate*15,
+                    "render "+Path.GetFileName(mid)+" "+total/Score.Rate+"s peak "+peak);
                 count++;
             }
         }
 
-        Check(count == 12, "three radio stations");
+        Check(count == 20, "four radio stations");
         var variants = new HashSet<int>();
         for (int theme = 0; theme < Library.Themes.Length; theme++)
         {
@@ -172,13 +348,13 @@ class Test
             art.Draw(Mood.Hello, 3, 85);
             if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0xff7d88)
                 throw new Exception("Smile changed in " + theme);
-            if (theme == 6)
+            if (theme == Library.Automatic)
                 continue;
             art.Draw(Mood.Idle, 2, 5);
             variants.Add(art.px[(Library.Y + 14) * Library.W + Library.X + 88]);
         }
 
-        Check(variants.Count == 10, "ten palettes with a consistent smile");
+        Check(variants.Count == 8, "eight palettes with a consistent smile");
         art.Theme = 0;
         for (int idx = 0; idx < Options.Names.Length; idx++)
         {
@@ -204,6 +380,29 @@ class Test
 
         art.Theme = 0;
         Check(true, "snack colors across every palette");
+        Check(Library.LoadTheme(6,true)==Library.Automatic && Library.LoadTheme(6,false)==6 &&
+              Library.LoadTheme(0,true)==0 && Library.LoadTheme(10,true)==6, "palette migration");
+        for (int light=1; light<=4; light++)
+            Check(Library.ThemeAt(Library.Automatic,light)==new[]{0,2,5,1,6}[light],"automatic palette "+light);
+        art.TimeMode=2;
+        art.WeatherMode=Library.Clear;
+        for (int k=0;k<48;k++)
+        {
+            art.Variant=5;
+            art.Draw(Mood.Idle,k,5);
+            // Rightmost exposed section of the card file stays clear of both cuffs.
+            if ((art.px[(Library.Y+97)*Library.W+Library.X+117]&0xffffff)!=0xfff2d6)
+                throw new Exception("Memory index sleeve at frame "+k);
+            for (int v=0;v<3;v++)
+            {
+                art.Variant=v;
+                art.Draw(Mood.Downloading,k,5);
+                int tip=art.px[(Library.Y+26)*Library.W+Library.X+117]&0xffffff;
+                if ((tip==0xfffdf1)!=(k>=(v==0?35:31)))
+                    throw new Exception("Progress meter "+v+" frame "+k);
+            }
+        }
+        Check(true,"Memory index layering and three timed download meters");
         var sw = Stopwatch.StartNew();
         var seen = new HashSet<int>();
         Check(Library.LightAt(new DateTime(2026, 12, 13, 13, 0, 0)) == 2 && Library.LightAt(new DateTime(2026, 12, 13, 0, 0, 0)) == 4, "day and night");
@@ -211,11 +410,11 @@ class Test
             for (int v = 0; v < Library.PoseCount(m); v++)
             {
                 var unique = new HashSet<int>();
-                for (int k = 0; k < 32; k++)
+                for (int k = 0; k < 48; k++)
                 {
                     art.Variant = v;
                     art.TimeMode = 1 + k % 4;
-                    art.WeatherMode = 1 + k % 7;
+                    art.WeatherMode = 1 + k % (Library.Skies.Length-1);
                     art.Draw(m, k, k);
                     if (art.HandsDrawn != 2)
                         throw new Exception("Hands " + art.HandsDrawn + " " + m + " " + v + " " + k);
@@ -235,7 +434,7 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 44, "44 distinct animated scenes");
-        Console.WriteLine("1408 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 50, "50 distinct animated scenes");
+        Console.WriteLine("2400 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }

@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using Moonleaf;
 class Zoom {
  [STAThread] static void Main(){
+ Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
  Application.EnableVisualStyles();
  Application.SetCompatibleTextRenderingDefault(false);
  string pref=Path.GetFullPath("zoomtest.txt");

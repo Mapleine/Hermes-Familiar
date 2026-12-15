@@ -132,33 +132,33 @@ namespace Moonleaf
 
         void RadioCabinet(int a)
         {
-            // Walnut radio with a warm dial, striped grille and brass tuning wheel
-            E(0, 113, 19, 2, wood);
+            // Wooden radio with a warm dial, striped grille and brass tuning wheel
+            E(0, 113, 19, 2, deskWood);
             L(-12, 86, -19, 66, ink, 2);
             L(-12, 86, -19, 66, tan);
             O(-19, 66, 2, 2, gold);
-            B(-14, 110, 7, 5, wood);
-            B(9, 110, 7, 5, wood);
+            B(-14, 110, 7, 5, deskWood);
+            B(9, 110, 7, 5, deskWood);
             B(-17, 84, 35, 29, ink);
             B(-19, 86, 39, 25, ink);
-            R(-17, 86, 35, 25, oak);
-            R(-18, 88, 37, 21, wood);
-            R(-15, 85, 31, 2, honey);
+            R(-17, 86, 35, 25, deskOak);
+            R(-18, 88, 37, 21, deskWood);
+            R(-15, 85, 31, 2, deskGrain);
             R(-17, 87, 35, 1, gold);
-            B(-16, 89, 33, 20, honey);
+            B(-16, 89, 33, 20, deskGrain);
             R(-14, 91, 29, 16, tan);
             B(-14, 91, 17, 16, dk);
             for (int i = 0; i < 5; i++)
             {
-                R(-13, 92 + 3 * i, 15, 1, oak);
-                R(-12, 92 + 3 * i, 13, 1, i % 2 == 0 ? honey : tan);
+                R(-13, 92 + 3 * i, 15, 1, deskOak);
+                R(-12, 92 + 3 * i, 13, 1, i % 2 == 0 ? deskGrain : tan);
             }
 
             B(4, 91, 11, 6, Playing ? mint : pine);
-            for (int i = 0; i < 4; i++)
-                R(6 + i * 2, 92, 1, 2, Playing ? leaf : 0x627682);
-            R(6 + 2 * Station, 92, 1, 4, Playing ? red : honey);
-            for (int dot = 0; dot < 3; dot++)
+            for (int i = 0; i < 5; i++)
+                R(5 + i * 2, 92, 1, 2, Playing ? leaf : 0x627682);
+            R(5 + 2 * Station, 92, 1, 4, Playing ? red : honey);
+            for (int dot = 0; dot < 4; dot++)
                 R(-10 + 4 * dot, 85, 2, 2, Station == dot ? (Playing ? mint : light) : wood);
             O(9, 102, 4, 4, oak);
             E(9, 101, 3, 3, gold);

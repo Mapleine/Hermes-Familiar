@@ -1,5 +1,12 @@
-﻿"""Moonleaf on Windows. Cosmetic tool hints plus an opt-in approval transport."""
+﻿"""Moonleaf on Windows. Tool cues, single-use approvals and local gateway questions."""
 import base64
+import asyncio
+import contextvars
+import json
+import secrets
+import threading
+import logging
+from urllib.parse import urlsplit
 import subprocess
 from pathlib import Path
 import ctypes
@@ -23,9 +30,36 @@ def musical_input(args):
             return True
     return False
 
+def art_cue(name, args):
+    # Match tool names first, then short local script/command excerpts.
+    if name in {"terminal","shell","bash","powershell","execute_code","run_python",
+                "patch","write_file","edit_file","apply_patch","create_file"}:
+        text = " ".join(x[:8192] for k in ("command","code","path","content","patch","new_string","script")
+                        if isinstance((x := args.get(k)), str)).lower()
+    else:
+        text = ""
+    if re.search(r"(?:^|[_.:-])(?:forge_model3d|model3d|generate_3d|mesh_generate|blender)(?:$|[_.:-])", name) or re.search(
+            r"\b(?:blender|bpy|blib|trimesh|forge_model3d|sd_rig)\b|\.(?:blend|glb|gltf|fbx|stl)\b", text):
+        return "Sculpting"
+    if re.search(r"(?:^|[_.:-])(?:forge_sprite|forge_tileset|pixelize|pixel_art|sprite_generate)(?:$|[_.:-])", name) or re.search(
+            r"\b(?:forge_sprite|forge_tileset|pixelize|aseprite|rd[-_]flow[-_]64|pixel_art|spritesheet)\b|\.aseprite\b", text):
+        return "PixelArt"
+    if re.search(r"(?:^|[_.:-])(?:image_gen(?:erate|eration)?|generate_image|edit_image|image_edit|comfyui|model_forge_image|illustrate|draw_image)(?:$|[_.:-])", name) or re.search(
+            r"\b(?:comfyui|vislib|openai_images|image_generate|anima_t2i|imagedraw|atlib|render_brief)\b|/v1/images/(?:generations|edits)|:8188/prompt|hermes-library[/\\]vision[/\\]projects", text):
+        return "Painting"
+
 def classify(tool_name, args):
     name = str(tool_name).lower()[:150]
-    if re.search(r"music|midi|compose_song|suno|udio_generate|utau|musescore|synthv|lilypond|songwriting|sequencer|arrange_song|render_score|vocaloid|fluidsynth", name):
+    if re.search(r"(?:^|[_.:-])(?:reflect|reflection|self_reflect|background_review|review_memory)(?:$|[_.:-])", name):
+        return "Reflecting"
+    if re.search(r"(?:^|[_.:-])(?:learn|learning|skill_manage|skill_create|skill_update)(?:$|[_.:-])", name):
+        return "Learning"
+    if re.search(r"(?:^|[_.:-])(?:memory|remember|memorize)(?:$|[_.:-])", name):
+        return "Remembering"
+    art = art_cue(name, args)
+    if art:
+        return art
+    if re.search(r"rookery_|music|midi|compose_song|suno|udio_generate|utau|musescore|synthv|lilypond|songwriting|sequencer|arrange_song|render_score|vocaloid|fluidsynth", name):
         return "Composing"
     if re.search(r"download|fetch_file|save_url|pull_artifact", name):
         return "Downloading"
@@ -107,6 +141,185 @@ def present(request):
     return _decode_decision(request, result.stdout)
 
 
+# This path only handles gateway clarify prompts. Never take an approval,
+# sudo, vault or secret prompt through the question/reply channel.
+_open = {}
+_guard = threading.Lock()
+
+
+def _pages(params):
+    pages = params.get("questions", [params])
+    if not isinstance(pages, list) or not 1 <= len(pages) <= 5:
+        raise ValueError("invalid question count")
+    result = []
+    for i, page in enumerate(pages):
+        qid = page.get("qid", "q0")
+        title, choices = page["question"], page.get("choices") or []
+        if (("questions" in params and qid != f"q{i}") or not isinstance(title, str)
+                or not title.strip() or len(title) > 16000 or not isinstance(choices, list)
+                or len(choices) > 4 or any(not isinstance(c,str) or not c.strip()
+                or len(c) > 8100 for c in choices) or len(set(choices)) != len(choices)):
+            raise ValueError("unsupported question")
+        result.append((qid, title, tuple(choices), bool(page.get("multi_select"))))
+    return result
+
+
+def _question_payload(nonce, timeout, pages):
+    encode = lambda s: base64.b64encode(s.encode("utf8")).decode("ascii")
+    lines = [nonce, str(timeout), str(len(pages))]
+    for _, title, choices, multi in pages:
+        lines.extend([encode(title), str(int(multi)), str(len(choices))])
+        lines.extend(map(encode, choices))
+    return ("\n".join(lines)+"\n").encode("ascii")
+
+
+def _answers(raw, nonce, pages):
+    lines = raw.decode("ascii").splitlines()
+    if len(lines) != len(pages)+1 or lines[0] != nonce:
+        raise ValueError("unbound reply")
+    answers = {}
+    for line, (qid, _, choices, multi) in zip(lines[1:], pages):
+        kind, value = line.split(" ",1)
+        if kind == "pick":
+            mask = int(value)
+            if not 0 < mask < 1 << len(choices):
+                raise ValueError("invalid choice")
+            selected = [c for i,c in enumerate(choices) if mask & (1<<i)]
+        elif kind == "text":
+            selected = [base64.b64decode(value, validate=True).decode("utf8").strip()]
+        else:
+            raise ValueError("invalid reply type")
+        if (not multi and len(selected) != 1) or not selected[0]:
+            raise ValueError("invalid reply")
+        answer = json.dumps(selected, ensure_ascii=False) if multi else selected[0]
+        if len(answer) > 16384:
+            raise ValueError("answer too long")
+        answers[qid] = answer
+    return answers
+
+
+async def _deliver(client, key, pages, answers):
+    sid, pid, generation = key
+    # A short-lived, authenticated local viewer. No transcript request.
+    snapshot = await client.rpc("session.resume", session_id=sid, omit_messages=True)
+    if snapshot.get("session_id") != sid:
+        return False
+    if generation is not None:
+        if snapshot.get("execution_generation") != generation:
+            return False
+        current = next((p for p in snapshot.get("prompts", []) if p.get("kind")=="clarify"
+                        and p.get("prompt_id")==pid and p.get("execution_generation")==generation), None)
+        if not current or _pages(current) != pages:
+            return False
+        reply = await client.rpc("clarify.respond", session_id=sid, execution_generation=generation,
+                                 prompt_id=pid, answer=answers["q0"])
+        return reply.get("status")=="resolved"
+    current = next((r["params"] for r in snapshot.get("open_requests", [])
+                    if r.get("method")=="clarify" and r.get("id")==pid), None)
+    if not current or current.get("answers") or _pages(current) != pages:
+        return False
+    for qid, answer in answers.items():
+        result = await client.rpc("clarify.lock", request_id=pid, question_id=qid, answer=answer)
+        if result.get("status") != "ok":
+            return False
+    return result.get("remaining") == []
+
+
+async def _reply(home, key, pages, answers):
+    from hermes_cli.gateway_runtime import discover_gateway_endpoint
+    from hermes_cli.gateway_client import connect_gateway
+    owner = discover_gateway_endpoint(home)
+    if owner.state != "ready" or owner.endpoint is None:
+        return False
+    if urlsplit(owner.endpoint.api_origin).hostname not in ("localhost","127.0.0.1","::1"):
+        return False
+    async with connect_gateway(endpoint=owner.endpoint) as client:
+        return await _deliver(client, key, pages, answers)
+
+
+def _ask(key, stop, pages, timeout, home):
+    helper = Path(__file__).resolve().with_name("MoonleafLetter.exe")
+    options = dict(cwd=str(helper.parent), creationflags=subprocess.CREATE_NO_WINDOW,
+                   stderr=subprocess.DEVNULL)
+    submitted = False
+    try:
+        if stop.is_set() or not helper.is_file():
+            return
+        nonce = secrets.token_hex(16)
+        packet = _question_payload(nonce, timeout, pages)
+        with subprocess.Popen([str(helper), "--question"], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, **options) as child:
+            def expire():
+                if child.poll() is None:
+                    child.kill()
+            # Closing on settlement never sends a fallback reply to Hermes.
+            with _guard:
+                if stop.is_set():
+                    expire()
+                else:
+                    _open[key] = (stop, expire)
+            try:
+                raw, _ = child.communicate(packet, timeout=timeout+1)
+            except (subprocess.TimeoutExpired, OSError):
+                expire()
+                child.communicate()
+                return
+        if child.returncode or not raw or stop.is_set():
+            return
+        submitted = True
+        answers = _answers(raw, nonce, pages)
+        submitted = not asyncio.run(asyncio.wait_for(_reply(home, key, pages, answers), 15))
+    except Exception:
+        logging.getLogger(__name__).warning("Moonleaf question unavailable. Use Hermes.")
+    finally:
+        with _guard:
+            _open.pop(key, None)
+        if submitted and not stop.is_set():
+            subprocess.Popen([str(helper), "--undelivered"], **options)
+
+
+def prompt(kind="", session_id="", prompt_id="", execution_generation=None, params=None, **kw):
+    if kind != "clarify" or not session_id or not prompt_id or not isinstance(params, dict):
+        return
+    if execution_generation is None:
+        if not prompt_id.startswith("srq-") or "questions" not in params:
+            return
+    elif (type(execution_generation) is not int or "questions" in params or
+          params.get("prompt_id") != prompt_id or params.get("kind") != "clarify"
+          or params.get("execution_generation") != execution_generation):
+        return
+    from hermes_constants import get_hermes_home
+    home = get_hermes_home()
+    try:
+        pages = _pages(params)
+        timeout = max(2, min(int(params.get("timeout_s") or 600), 3600))
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+        return
+    key = (session_id, prompt_id, execution_generation)
+    stop = threading.Event()
+    with _guard:
+        if key in _open or len(_open)>=8:
+            return
+        _open[key] = (stop, None)
+    # Preserve the profile running this hook for the gateway client's own home lookup.
+    context = contextvars.copy_context()
+    threading.Thread(target=context.run, args=(_ask,key,stop,pages,timeout,home), daemon=True).start()
+
+
+def settled(kind="", session_id="", prompt_id="", execution_generation=None, **kw):
+    if kind != "clarify":
+        return
+    with _guard:
+        pair = _open.get((session_id, prompt_id, execution_generation))
+        if pair:
+            stop, expire = pair
+            stop.set()
+            if expire:
+                expire()
+
+
 def register(ctx):
     ctx.register_approval_transport("moonleaf", present)
     ctx.register_hook("on_tool_start", on_start)
+    ctx.register_hook("on_session_prompt", prompt)
+    ctx.register_hook("on_session_prompt_settled", settled)

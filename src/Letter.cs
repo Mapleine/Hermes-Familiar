@@ -11,7 +11,7 @@ namespace Moonleaf
 {
     // One child process per redacted request. Private, inherited streams carry the
     // decision. The named event lets the mascot pose, and carries no authority.
-    class Letter : Form
+    partial class Letter : Form
     {
         const string Flag = @"Local\Moonleaf_LetterOpen";
         internal const string Title = "Hermes-chan · Moonleaf Library";
@@ -58,12 +58,20 @@ namespace Moonleaf
                 var p = originalBounds[i];
                 var f = originalFonts[i];
                 var prior = ctrl.Font;
-                ctrl.Font = new Font(f.FontFamily, f.Size * zoom, f.Style, GraphicsUnit.Pixel);
-                if (prior != f)
-                    prior.Dispose();
+                // At the screen limit several zoom settings have the same size.
+                // WinForms may keep the old font when assigned an equal one.
+                float target = f.Size * zoom;
+                if (Math.Abs(prior.Size - target) > .001f)
+                {
+                    var replacement = new Font(f.FontFamily, target, f.Style, GraphicsUnit.Pixel);
+                    ctrl.Font = replacement;
+                    if (!Object.ReferenceEquals(ctrl.Font, replacement)) replacement.Dispose();
+                    if (!Object.ReferenceEquals(ctrl.Font, prior) && !Object.ReferenceEquals(prior, f)) prior.Dispose();
+                }
                 ctrl.Bounds = new Rectangle((int)Math.Round(p.Left * zoom), (int)Math.Round(p.Top * zoom), (int)Math.Round(p.Width * zoom), (int)Math.Round(p.Height * zoom));
             }
 
+            if (questions != null) ShowPage();
             Place(anchor);
             ResumeLayout();
             Invalidate(true);
@@ -78,11 +86,11 @@ namespace Moonleaf
             ResizeLetter(audioPrefs.Size, FindLibrary());
         }
 
-        internal static bool ShowingLetter()
+        internal static bool ShowingLetter(string flag = Flag)
         {
             try
             {
-                using (var e = EventWaitHandle.OpenExisting(Flag))
+                using (var e = EventWaitHandle.OpenExisting(flag))
                     return e.WaitOne(0);
             }
             catch (WaitHandleCannotBeOpenedException)
@@ -155,6 +163,14 @@ namespace Moonleaf
                 box(amber, x - 2, y - 2, 5, 5);
             }
 
+            if (risk != null)
+            {
+                using (var brush = new SolidBrush(risk.Lamp))
+                {
+                    g.FillEllipse(brush, direct ? 332 : 285, 24, 16, 16);
+                    g.FillRectangle(Brushes.White, direct ? 336 : 289, 27, 4, 4);
+                }
+            }
             if (stamp != null)
                 g.DrawImage(stamp, new Rectangle(17, 13, 76, 71));
         }
@@ -195,7 +211,7 @@ namespace Moonleaf
         static string Plain(string value)
         {
             var s = new StringBuilder();
-            foreach (char c in value.Replace("\r\n", "\n"))
+            foreach (char c in (value ?? "").Replace("\r\n", "\n"))
             {
                 if (c == '\n')
                     s.Append('\n');
@@ -208,25 +224,38 @@ namespace Moonleaf
             return s.ToString().Replace("\n", "\r\n");
         }
 
-        public Letter(Rectangle a, string command = null, string description = null, string surface = null, int seconds = 0, bool demo = false)
+        internal static string RequestText(string command, string description, string surface, Risk estimate, bool demo)
         {
+            return (demo ? "SAMPLE APPROVAL" : "APPROVAL REQUEST") + " / " + Plain(surface)
+                + "\r\nRISK / " + estimate.Level + " (estimate)\r\n" + estimate.Summary
+                + "\r\n\r\nCOMMAND / CODE\r\n" + Plain(command)
+                + "\r\n\r\nREASON\r\n" + Plain(description);
+        }
+
+        internal Action<string> CopyText = text => Clipboard.SetText(text, TextDataFormat.UnicodeText);
+        readonly Risk risk;
+        public Letter(Rectangle a, string command = null, string description = null, string surface = null, int seconds = 0, bool demo = false, Question[] pages = null)
+        {
+            questions = pages;
+            bool asking = questions != null;
             direct = command != null;
+            risk = asking ? null : Risk.Assess(command, description, surface);
             int palette = audioPrefs.Theme;
             ink = Color.FromArgb(Library.Tone(palette, 0) | unchecked((int)0xff000000));
             wine = Color.FromArgb(Library.Tone(palette, 1) | unchecked((int)0xff000000));
             amber = Color.FromArgb(Library.Tone(palette, 5) | unchecked((int)0xff000000));
             limit = seconds;
-            Text = demo ? "Moonleaf · Sample letter" : direct ? "Hermes-chan · Approval request" : "Hermes-chan · A letter for you";
+            Text = asking ? "Hermes-chan · A question for you" : demo ? "Moonleaf · Sample letter" : direct ? "Hermes-chan · Approval request" : "Hermes-chan · A letter for you";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
             TopMost = true;
-            ShowInTaskbar = direct;
+            ShowInTaskbar = direct || asking;
             AutoScaleMode = AutoScaleMode.None;
             DoubleBuffered = true;
             KeyPreview = true;
             BackColor = ink;
             Rectangle area = Screen.FromRectangle(a).WorkingArea;
-            int w = Math.Min(area.Width - 10, direct ? 560 : 414), h = Math.Min(area.Height - 10, direct ? 408 : 224);
+            int w = Math.Min(area.Width - 10, asking || direct ? 560 : 488), h = Math.Min(area.Height - 10, asking ? 500 : direct ? 470 : 224);
             baseW = w;
             baseH = h;
             Size = new Size(w, h);
@@ -238,98 +267,121 @@ namespace Moonleaf
             art.Draw(Mood.Approval, 6, 6);
             using (var full = art.Bitmap(1))
                 stamp = full.Clone(new Rectangle(52 + Library.X, 42 + Library.Y, 76, 71), full.PixelFormat);
-            LabelAt(demo ? "SAMPLE   /   No live request" : "MOONLEAF   /   HERMES", new Rectangle(108, 18, w - 201, 22), amber, ink, 13, true);
-            LabelAt(direct ? "Allow this action?" : "A letter for you", new Rectangle(107, 38, w - 201, 38), cream, ink, 23, true);
-            var cancel = new Button();
-            ButtonAt(cancel, direct ? "Deny" : "Later", new Rectangle(24, h - 61, direct ? 112 : (w - 60) / 2, 39), wine, delegate
+            LabelAt(demo ? "SAMPLE   /   No live request" : "MOONLEAF   /   HERMES", new Rectangle(108, 18, direct || asking ? 216 : 172, 22), amber, ink, 13, true);
+            LabelAt(asking ? "A question for you" : direct ? "Allow this action?" : "A letter for you", new Rectangle(107, 40, direct || asking ? 213 : 177, 36), cream, ink, 22, true);
+            if (asking)
+                BuildQuestions(w,h);
+            else
             {
-                Close();
-            });
-            ButtonAt(accept, direct ? "Approve once" : "Review in Hermes", new Rectangle(direct ? w - 189 : (w + 12) / 2, h - 61, direct ? 165 : (w - 60) / 2, 39), Color.FromArgb(25, 98, 95), delegate
-            {
-                if (!direct)
+                int leftLamp = direct ? 354 : 307;
+                LabelAt(risk.Level, new Rectangle(leftLamp, 20, 103, 24), risk.Lamp, ink, 15, true);
+                if (direct)
+                    LabelAt(risk.Reason, new Rectangle(322, 46, 151, 29), cream, ink, 12, false);
+                else
+                    LabelAt("See Hermes", new Rectangle(leftLamp, 46, 94, 26), cream, ink, 12, false);
+                var cancel = new Button();
+                ButtonAt(cancel, direct ? "Deny" : "Later", new Rectangle(24, h - 61, direct ? 112 : (w - 60) / 2, 39), wine, delegate
                 {
-                    if (FocusHermes())
-                        Close();
-                    else
-                        accept.Text = "Open Hermes manually";
-                    return;
-                }
-
-                if (shown.Elapsed.TotalSeconds < 1.2 || shown.Elapsed.TotalSeconds >= limit)
-                    return;
-                Once = true;
-                Close();
-            });
-            if (direct)
-            {
-                var review = new Button();
-                ButtonAt(review, "Review in Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
+                    Close();
+                });
+                ButtonAt(accept, direct ? "Approve once" : "Review in Hermes", new Rectangle(direct ? w - 189 : (w + 12) / 2, h - 61, direct ? 165 : (w - 60) / 2, 39), Color.FromArgb(25, 98, 95), delegate
                 {
-                    if (demo)
+                    if (!direct)
                     {
-                        review.Text = "Sample only";
+                        if (FocusHermes())
+                            Close();
+                        else
+                            accept.Text = "Open Hermes manually";
                         return;
                     }
 
-                    if (!FocusHermes())
-                        review.Text = "Open Hermes manually";
+                    if (shown.Elapsed.TotalSeconds < 1.2 || shown.Elapsed.TotalSeconds >= limit)
+                        return;
+                    Once = true;
+                    Close();
                 });
-                LabelAt("REQUEST  /  " + Plain(surface), new Rectangle(24, 95, w - 164, 26), wine, cream, 14, true);
-                countdown.Bounds = new Rectangle(w - 142, 95, 117, 26);
-                countdown.TextAlign = ContentAlignment.MiddleRight;
-                countdown.ForeColor = wine;
-                countdown.BackColor = cream;
-                countdown.Font = new Font("Consolas", 14, FontStyle.Bold, GraphicsUnit.Pixel);
-                Controls.Add(countdown);
-                var details = new TextBox
+                if (direct)
                 {
-                    Multiline = true,
-                    ReadOnly = true,
-                    WordWrap = true,
-                    ShortcutsEnabled = true,
-                    ScrollBars = ScrollBars.Vertical,
-                    BackColor = Color.FromArgb(255, 251, 235),
-                    ForeColor = ink,
-                    BorderStyle = BorderStyle.FixedSingle,
-                    MaxLength = 0,
-                    Font = new Font("Consolas", 15, FontStyle.Regular, GraphicsUnit.Pixel),
-                    Bounds = new Rectangle(24, 124, w - 48, h - 224)
-                };
-                string content = "COMMAND / CODE\r\n" + Plain(command) + "\r\n\r\nREASON\r\n" + Plain(description);
-                details.Text = content;
-                Controls.Add(details);
-                if (details.Text != content)
-                    throw new InvalidDataException();
-                LabelAt("Check the full request. Review opens Hermes. Decide here.", new Rectangle(24, h - 99, w - 48, 30), wine, cream, 14, false);
-                accept.Enabled = false;
-                timer.Interval = 200;
-                timer.Tick += delegate
-                {
-                    int left = limit - (int)shown.Elapsed.TotalSeconds;
-                    countdown.Text = Math.Max(0, left) + " s left";
-                    if (left <= 0)
+                    var review = new Button();
+                    ButtonAt(review, "Review in Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
                     {
-                        Once = false;
-                        Close();
-                    }
-                    else if (shown.Elapsed.TotalSeconds >= 1.2)
-                        accept.Enabled = true;
-                };
-                Shown += delegate
-                {
-                    shown.Start();
-                    timer.Start();
-                    details.SelectionStart = 0;
-                    details.SelectionLength = 0;
-                    details.ScrollToCaret();
-                };
-            }
-            else
-            {
-                LabelAt("Hermes is waiting for your approval. Open the request in Hermes to see the details.", new Rectangle(24, 95, w - 48, 60), ink, cream, 16, false);
-            }
+                        if (demo)
+                        {
+                            review.Text = "Sample only";
+                            return;
+                        }
 
+                        if (!FocusHermes())
+                            review.Text = "Open Hermes manually";
+                    });
+                    LabelAt("REQUEST  /  " + Plain(surface), new Rectangle(24, 95, w - 164, 26), wine, cream, 14, true);
+                    countdown.Bounds = new Rectangle(w - 142, 95, 117, 26);
+                    countdown.Text = Math.Max(0,limit) + " s left";
+                    countdown.TextAlign = ContentAlignment.MiddleRight;
+                    countdown.ForeColor = wine;
+                    countdown.BackColor = cream;
+                    countdown.Font = new Font("Consolas", 14, FontStyle.Bold, GraphicsUnit.Pixel);
+                    Controls.Add(countdown);
+                    var details = new TextBox
+                    {
+                        Multiline = true,
+                        ReadOnly = true,
+                        WordWrap = true,
+                        ShortcutsEnabled = true,
+                        ScrollBars = ScrollBars.Vertical,
+                        BackColor = Color.FromArgb(255, 251, 235),
+                        ForeColor = ink,
+                        BorderStyle = BorderStyle.FixedSingle,
+                        MaxLength = 0,
+                        Font = new Font("Consolas", 15, FontStyle.Regular, GraphicsUnit.Pixel),
+                        Bounds = new Rectangle(24, 124, w - 48, h - 224)
+                    };
+                    string content = RequestText(command, description, surface, risk, demo);
+                    details.Text = content;
+                    Controls.Add(details);
+                    if (details.Text != content)
+                        throw new InvalidDataException();
+                    LabelAt("Read the full command before deciding.", new Rectangle(24, h - 99, w - 215, 30), wine, cream, 14, false);
+                    var copy = new Button();
+                    ButtonAt(copy, "Copy request", new Rectangle(w - 178, h - 99, 154, 31), Color.FromArgb(55, 72, 101), delegate
+                    {
+                        try
+                        {
+                            CopyText(content);
+                            copy.Text = "Copied";
+                        }
+                        catch (ExternalException) { copy.Text = "Retry copy"; }
+                    });
+                    copy.AccessibleName = "Copy full approval request and risk estimate";
+                    accept.Enabled = false;
+                    timer.Interval = 200;
+                    timer.Tick += delegate
+                    {
+                        int left = limit - (int)shown.Elapsed.TotalSeconds;
+                        countdown.Text = Math.Max(0, left) + " s left";
+                        if (left <= 0)
+                        {
+                            Once = false;
+                            Close();
+                        }
+                        else if (shown.Elapsed.TotalSeconds >= 1.2)
+                            accept.Enabled = true;
+                    };
+                    Shown += delegate
+                    {
+                        shown.Start();
+                        timer.Start();
+                        details.SelectionStart = 0;
+                        details.SelectionLength = 0;
+                        details.ScrollToCaret();
+                    };
+                }
+                else
+                {
+                    LabelAt("Hermes is waiting for your approval. Open the request in Hermes to see the details.", new Rectangle(24, 95, w - 48, 60), ink, cream, 16, false);
+                }
+
+            }
             ButtonAt(new Button(), "−", new Rectangle(w - 85, 32, 32, 32), wine, delegate
             {
                 ZoomBy(-1);

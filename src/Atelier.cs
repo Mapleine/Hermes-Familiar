@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Moonleaf
@@ -6,277 +6,88 @@ namespace Moonleaf
     public partial class Library
     {
         public int Station, Theme;
+        public bool LampOn = true, PlayingRibbon;
+
+        void Shade()
+        {
+            F(0x874256, 27,74,39,74,47,88,19,88);
+            F(0xab5962, 29,75,37,75,43,87,22,87);
+            R(20,88,27,1,wood);
+            E(33,92,5,2,oak);
+            D(33,82,2,3,honey);
+            P(33,81,light);
+        }
+
+        readonly int[] skylight=new int[W*H];
+        static int Dim(int c)
+        {
+            int r=((c>>16)&255)*82/100+4;
+            int g=((c>>8)&255)*77/100+4;
+            int b=(c&255)*85/100+13;
+            return C((r<<16)|(g<<8)|b);
+        }
+        public const int Automatic = 8;
         public static readonly string[] Themes =
         {
-            "Rosewood",
-            "Matcha grove",
-            "Blue porcelain",
-            "Sakura milk",
-            "Blackberry ink",
-            "Harvest gold",
-            "Follow the sky",
-            "Peacock tea",
-            "Lilac lemonade",
-            "Sea glass",
-            "Midnight festival"
+            "Moonleaf", "Rosewood", "Periwinkle", "Antique", "Seabreeze",
+            "Honeydew", "Starlight", "Patisserie", "Follow the sky"
         };
+
+        // Pre-1.3 settings stored a single numeric index. Keep the original room
+        // and the automatic option, and choose the nearest family for retired colors.
+        static readonly int[] LegacyThemes = { 0,5,2,1,3,5,Automatic,4,2,4,6 };
+        public static int LoadTheme(int saved, bool legacy)
+        {
+            if (legacy) return saved >= 0 && saved < LegacyThemes.Length ? LegacyThemes[saved] : 0;
+            return saved >= 0 && saved < Themes.Length ? saved : 0;
+        }
+
+        // Outline / shadow / three wood tones / metal / light / two velvet tones /
+        // three enamel tones / folds / desk / seven bindings / pages / plaque / lamp.
         static readonly int[][] Colors =
         {
-            new[]
-            {
-                ink,
-                dk,
-                wood,
-                oak,
-                honey,
-                gold,
-                light,
-                red,
-                pink,
-                pine,
-                leaf,
-                mint,
-                0x8f304f,
-                0x842b51,
-                0xcb6950,
-                0x964357,
-                0x278087,
-                0xe38753,
-                0x73508a,
-                0xbc5052,
-                0x456c89,
-                0x6a944f
-            },
-            new[]
-            {
-                0x1b2833,
-                0x263c3d,
-                0x3d5b4c,
-                0x66845a,
-                0xacc77c,
-                0xffcc71,
-                0xffedb0,
-                0xaf4256,
-                0xf78d7b,
-                0x224148,
-                0x39847c,
-                0x8ddeb6,
-                0x6c3242,
-                0x722e4b,
-                0x879962,
-                0xa45a4b,
-                0x459181,
-                0xdaac60,
-                0x726784,
-                0xa94751,
-                0x4f7486,
-                0x9db468
-            },
-            new[]
-            {
-                0x191c38,
-                0x243260,
-                0x37578b,
-                0x5a83b1,
-                0x8fc3df,
-                0xffca73,
-                0xffefc7,
-                0x35619a,
-                0x84b8e9,
-                0x30375e,
-                0x4392a5,
-                0x94f9e6,
-                0x213f73,
-                0x253b74,
-                0x7192bc,
-                0x9e5e80,
-                0x53a6b9,
-                0xe7ac65,
-                0x6d73ae,
-                0xb75d78,
-                0x3b619f,
-                0x68a495
-            },
-            new[]
-            {
-                0x361f3d,
-                0x602f52,
-                0xa65072,
-                0xde7e95,
-                0xffb9ad,
-                0xffcf87,
-                0xfff3cb,
-                0xcc3867,
-                0xff93b6,
-                0x385969,
-                0x539992,
-                0xafe9c9,
-                0xa9446e,
-                0x9e4066,
-                0xe999a1,
-                0xa04c6c,
-                0x62a8a0,
-                0xf69a76,
-                0x946698,
-                0xe56689,
-                0x8285b1,
-                0x99bd7b
-            },
-            new[]
-            {
-                0x14152b,
-                0x282345,
-                0x483360,
-                0x76508e,
-                0xb082c2,
-                0xf1b575,
-                0xffebac,
-                0x893e89,
-                0xeb81b6,
-                0x2c3856,
-                0x397093,
-                0x8bdbcb,
-                0x663773,
-                0x4b285a,
-                0x875a9e,
-                0x824b7c,
-                0x36758b,
-                0xc78a61,
-                0x655899,
-                0xaa557c,
-                0x476297,
-                0x57847a
-            },
-            new[]
-            {
-                0x301f2c,
-                0x492938,
-                0x86422e,
-                0xc06334,
-                0xec9c4d,
-                0xffcb5a,
-                0xffefa7,
-                0xbd3237,
-                0xf97556,
-                0x334949,
-                0x54885f,
-                0xbed375,
-                0x892e2b,
-                0x812e31,
-                0xca723c,
-                0x9c3735,
-                0x448878,
-                0xe68b33,
-                0x754874,
-                0xcb5836,
-                0x495989,
-                0x95ac4c
-            },
-            null, // 6 is the saved automatic option
-            new[]
-            {
-                0x1d1935,
-                0x363051,
-                0x67465c,
-                0xa2574e,
-                0xe99762,
-                0xffd077,
-                0xfff1c1,
-                0x146167,
-                0x42c4ad,
-                0x18344e,
-                0x227185,
-                0x93efd7,
-                0x184461,
-                0x164854,
-                0xbf7752,
-                0x336870,
-                0x1a8791,
-                0xf4a356,
-                0x835c99,
-                0xe36c69,
-                0x4474ab,
-                0x57955d
-            },
-            new[]
-            {
-                0x302040,
-                0x473059,
-                0x6f5084,
-                0x9772ab,
-                0xd4a0c9,
-                0xffd369,
-                0xfff1ae,
-                0xe98a44,
-                0xffc974,
-                0x314661,
-                0x417f8a,
-                0xa2e6ce,
-                0x935578,
-                0x86537a,
-                0xd98c85,
-                0x8d679f,
-                0x459d9c,
-                0xe9ab68,
-                0xa376bf,
-                0xe77a87,
-                0x607aa0,
-                0x95b471
-            },
-            new[]
-            {
-                0x182b42,
-                0x26425a,
-                0x376481,
-                0x508ea4,
-                0x89c8c3,
-                0xffc68b,
-                0xfff3cc,
-                0xdb5a59,
-                0xff9581,
-                0x234362,
-                0x327889,
-                0x84eed2,
-                0x9b3c5c,
-                0x9f4256,
-                0xe48269,
-                0x526792,
-                0x277b78,
-                0xf5a16c,
-                0x8a76b3,
-                0xdc6374,
-                0x4672ac,
-                0x72ab77
-            },
-            new[]
-            {
-                0x160f31,
-                0x29204d,
-                0x393468,
-                0x53468b,
-                0x8674bc,
-                0xffa952,
-                0xffe3a5,
-                0xb32462,
-                0xff6390,
-                0x193e59,
-                0x1d958a,
-                0x5deac0,
-                0x742358,
-                0x822455,
-                0xd75969,
-                0x613968,
-                0x1a8595,
-                0xee754f,
-                0x8155b3,
-                0xcf4e77,
-                0x4463b7,
-                0x6c974e
-            }
+            new[] { ink,dk,wood,oak,honey,gold,light,red,pink,pine,leaf,mint,0x842b51,0xcb6950,
+                0x964357,0x278087,0xe38753,0x73508a,0xbc5052,0x456c89,0x6a944f,
+                tan,0xffdc98,0x24616b,0xc45443,0xff984c,0xffd362 },
+            // Rosewood
+            new[] { 0x301d31,0x502d39,0x79373b,0xa9574c,0xd88b68,0xffda9f,0xfff4dd,
+                0xbf7886,0xf3b8b6,0x3b4953,0x608781,0xf4eacd,0x8e485e,0xbd6a55,
+                0x89455a,0x4e847c,0xbf8059,0x866280,0xbb6064,0x586e8a,0x8b995c,
+                0xc58b67,0xf9e4c2,0x6d3947,0xb9625e,0xf3a374,0xffdda2 },
+            // Periwinkle
+            new[] { 0x282540,0x494061,0x997463,0xd5ab7d,0xffdfa9,0xf3cd8e,0xfff1d3,
+                0x9986cf,0xe5ccff,0x3e547e,0x70a9ce,0xbdecff,0x645385,0xe6bc92,
+                0x8a6593,0x49898d,0xd8996c,0x7563ab,0xcd7680,0x4c7eab,0x778e62,
+                0xd4ab8d,0xffefd1,0x515384,0xc57a69,0xf8ba80,0xffe7b2 },
+            // Antique
+            new[] { 0x211723,0x39202a,0x512628,0x793c31,0xaa6140,0xd4a354,0xffdc91,
+                0x8c2841,0xd16b63,0x243638,0x427567,0xabcca2,0x581d33,0x89432e,
+                0x752c42,0x386157,0xa5653b,0x644565,0x993e3a,0x445973,0x747743,
+                0xb78149,0xecd299,0x49302a,0x9a4127,0xe48637,0xffcf68 },
+            // Seabreeze
+            new[] { 0x1d3041,0x304953,0x82938c,0xc4cec2,0xfff2d6,0xf4ae81,0xffedd1,
+                0x298988,0x71d0bd,0x25485b,0x4ca4a1,0xaff2dc,0x195564,0xdde3cc,
+                0xb86966,0x408e87,0xca9361,0x816787,0xd87566,0x537fa2,0x7c9e70,
+                0xd1ab89,0xffebcc,0x246172,0xc5695a,0xf7a379,0xffdfa6 },
+            // Honeydew
+            new[] { 0x2c2530,0x4a3731,0x875333,0xc58a45,0xf4c474,0xffd47b,0xfff1ca,
+                0x80985f,0xcbdc8c,0x435346,0x829c76,0xfff0c6,0x4c654c,0xd9a155,
+                0x974e4c,0x50897b,0xc17f44,0x756081,0xc56855,0x577695,0x739352,
+                0xc9955f,0xffe9b6,0x48654f,0xbe672c,0xffb849,0xffea96 },
+            // Starlight
+            new[] { 0x151932,0x232748,0x243960,0x3e5986,0x708abb,0xc7dcf2,0xffdaa0,
+                0x364f83,0x85a4d7,0x273654,0x5186a7,0x96dfe0,0x232e55,0x4e6894,
+                0x8c536b,0x396e79,0xbd7950,0x645b92,0xb85961,0x436498,0x607e74,
+                0xb28867,0xffd998,0x293659,0xc25b2e,0xff982e,0xffd560 },
+            // Patisserie
+            new[] { 0x321f2a,0x51302c,0xa58166,0xefd5a8,0xfff3cf,0xf6bf7a,0xffedce,
+                0xd5627a,0xffb4b5,0x553231,0x905540,0xffe2bc,0x923d5a,0xf7dfb7,
+                0x88414f,0x53877e,0xcd885b,0x955e80,0xda6876,0x587a99,0x809e6e,
+                0xcb9072,0xffe9cd,0x6b3934,0xd87769,0xffb188,0xffdc92 }
         };
         public static int ThemeAt(int choice, int time)
         {
-            return choice == 6 ? (time == 1 ? 3 : time == 2 ? 1 : time == 3 ? 5 : 4) : Math.Max(0, Math.Min(Themes.Length - 1, choice));
+            return choice == Automatic ? (time == 1 ? 2 : time == 2 ? 5 : time == 3 ? 1 : 6) : LoadTheme(choice,false);
         }
 
         public static int Tone(int option, int slot)
@@ -288,117 +99,29 @@ namespace Moonleaf
         const int ribbon = 0x010101, ribbonLight = 0x010102, ribbonShade = 0x010103, jacket = 0x010104, vest = 0x010105, jewel = 0x010106, blouse = 0x010107, hem = 0x010108;
         static readonly int[][] Wardrobes =
         {
-            new[]
-            {
-                0xc03955,
-                0xff7580,
-                0x802745,
-                0x235261,
-                0x38918a,
-                0x7ce1bb,
-                0xfff3dd,
-                0xe1b4ae
-            },
-            new[]
-            {
-                0xba3757,
-                0xff8990,
-                0x75234b,
-                0x293f59,
-                0x41767c,
-                0x93f1d9,
-                0xfff4de,
-                0xe5b69f
-            },
-            new[]
-            {
-                0xb72f51,
-                0xff8083,
-                0x731e45,
-                0x343055,
-                0x725396,
-                0xffd589,
-                0xffeae3,
-                0xd9adc0
-            },
-            new[]
-            {
-                0x156970,
-                0x51d9be,
-                0x1b3959,
-                0x452e54,
-                0x875078,
-                0xffb555,
-                0xfff7db,
-                0xe5bc9e
-            },
-            new[]
-            {
-                0xd3712d,
-                0xffc672,
-                0x923749,
-                0x213858,
-                0x298d8d,
-                0x7beccc,
-                0xf4ebff,
-                0xbda9d9
-            },
-            new[]
-            {
-                0x236888,
-                0x6fd4da,
-                0x223767,
-                0x40334d,
-                0x96506b,
-                0x97ede6,
-                0xfff6dc,
-                0xe1b5a0
-            },
-            null,
-            new[]
-            {
-                0xc34168,
-                0xff9295,
-                0x72244c,
-                0x343454,
-                0x786194,
-                0x89f0dc,
-                0xfff1d2,
-                0xe1af9f
-            },
-            new[]
-            {
-                0x196a77,
-                0x52dcc4,
-                0x1f3967,
-                0x53314f,
-                0x9c4874,
-                0xffcb63,
-                0xfff0db,
-                0xe3b298
-            },
-            new[]
-            {
-                0x973558,
-                0xfa7b89,
-                0x602450,
-                0x223b59,
-                0x345d91,
-                0xffcb6b,
-                0xfff3dd,
-                0xd8b59e
-            },
-            new[]
-            {
-                0xdf6631,
-                0xffd36a,
-                0x9a2852,
-                0x16415a,
-                0x288e96,
-                0x6dfde0,
-                0xfde8ff,
-                0xc191bc
-            }
+            new[] { 0xc03955,0xff7580,0x802745,0x235261,0x38918a,0x7ce1bb,0xfff3dd,0xe1b4ae },
+            new[] { 0xb66478,0xf6a9a6,0x73384d,0x49415d,0x966071,0xffdfad,0xfff6df,0xe4b9ac },
+            new[] { 0x8974ce,0xe2baff,0x493f84,0x344674,0x7086be,0x8feaff,0xfff1ef,0xcabbd6 },
+            new[] { 0x962946,0xe57b70,0x5b1732,0x462535,0x883544,0xd9ac52,0xffe8cd,0xcfa182 },
+            new[] { 0xdb756c,0xffb48f,0x8c4053,0x1d4455,0x318985,0xffdc99,0xfff9e9,0xb7cfcf },
+            new[] { 0x718b43,0xc1da7d,0x40573f,0x435442,0x869c67,0xffbe62,0xfff3d6,0xe2bb87 },
+            new[] { 0x4271b1,0x99c3ed,0x243668,0x26345e,0x46588e,0xffbd54,0xfff3e2,0xb5bdd8 },
+            new[] { 0xe04769,0xff9b9f,0x9b3454,0x563334,0xa86259,0xa9efcb,0xfff4dc,0xecafa1 }
+        };
+        const int glaze = 0x010109, glazeLight = 0x01010a;
+        // Joinery has its own timber ramp. A blue curtain or teal glaze
+        // should not turn the writing surface or radio cabinet blue.
+        const int deskWood=0x010110, deskOak=0x010111, deskGrain=0x010112, deskTop=0x010113;
+        static readonly int[][] Timber =
+        {
+            new[] { wood,oak,honey,0xcb6950 },                 // Moonleaf
+            new[] { 0x744338,0xb37253,0xe7ae7b,0xc78a61 },    // cherry
+            new[] { 0x997463,0xd5ab7d,0xffdfa9,0xe6bc92 },    // pale oak
+            new[] { 0x583127,0x895438,0xc88c57,0xa26945 },    // mahogany
+            new[] { 0x99795e,0xd1b392,0xffebc7,0xe6caa8 },    // washed oak
+            new[] { 0x885733,0xc78e54,0xf3ce8a,0xd9a86a },    // honey oak
+            new[] { 0x644338,0x94654c,0xd6a578,0xb8825b },    // walnut
+            new[] { 0x94634b,0xd4a77a,0xffdfac,0xe7ba8d }     // maple
         };
         int lastTheme = -1;
         readonly Dictionary<int, int> inks = new Dictionary<int, int>();
@@ -412,14 +135,20 @@ namespace Moonleaf
                     inks[C(Colors[0][j])] = C(Colors[selected][j]);
                 for (int i = 0; i < 8; i++)
                     inks[C(ribbon + i)] = C(Wardrobes[selected][i]);
+                for (int i = 0; i < 4; i++)
+                    inks[C(deskWood+i)] = C(Timber[selected][i]);
+                inks[C(glaze)] = C(selected == 5 ? 0xffe6b4 : Colors[selected][10]);
+                inks[C(glazeLight)] = C(selected == 5 ? white : Colors[selected][11]);
                 lastTheme = selected;
             }
 
             for (int j = 0; j < px.Length; j++)
             {
-                int v;
-                if (px[j] != 0 && inks.TryGetValue(px[j], out v))
-                    px[j] = v;
+                int v, raw=px[j];
+                if (raw==0) continue;
+                if (inks.TryGetValue(raw,out v)) px[j]=v;
+                // A character in front of a window should still receive indoor lighting.
+                if (!LampOn && (!IsGlass(j) || raw!=skylight[j])) px[j]=Dim(px[j]);
             }
         }
 

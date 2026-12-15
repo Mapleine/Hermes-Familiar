@@ -20,7 +20,9 @@ namespace Moonleaf
         Resting,
         Tea,
         Pet,
-        Hello
+        Hello,
+        Art,
+        Study
     }
 
     public partial class Library
@@ -191,11 +193,11 @@ namespace Moonleaf
             R(x + w - 4, y - h + 2, 3, h - 3, c);
         }
 
-        void Rail(int x, int y, int w)
+        void Rail(int x, int y, int w, int timber=wood, int trim=oak, int grain=honey)
         {
-            B(x, y, w, 7, wood);
-            R(x + 1, y + 1, w - 2, 2, oak);
-            R(x + 2, y + 1, w - 5, 1, honey);
+            B(x, y, w, 7, timber);
+            R(x + 1, y + 1, w - 2, 2, trim);
+            R(x + 2, y + 1, w - 5, 1, grain);
             R(x + 3, y + 4, w - 6, 1, dk);
         }
 
@@ -276,10 +278,10 @@ namespace Moonleaf
             Random rnd = new Random(54);
             // An oversized leather-bound book forms the floor
             B(-12, 121, 200, 25, dk);
-            B(-14, 138, 204, 7, wood);
+            B(-14, 138, 204, 7, deskWood);
             R(-11, 144, 198, 2, ink);
             R(-12, 140, 200, 2, red);
-            R(-10, 140, 196, 1, honey);
+            R(-10, 140, 196, 1, deskGrain);
             B(-10, 125, 196, 14, tan);
             R(-7, 126, 190, 10, 0xffdc98);
             for (int i = 0; i < 75; i++)
@@ -287,9 +289,9 @@ namespace Moonleaf
             for (int s = -1; s <= 1; s += 2)
             {
                 int x = s == 1 ? 171 : -4;
-                B(x, 123, 10, 18, wood);
-                R(x + 1, 125, 8, 12, oak);
-                R(x + 2, 125, 1, 13, honey);
+                B(x, 123, 10, 18, deskWood);
+                R(x + 1, 125, 8, 12, deskOak);
+                R(x + 2, 125, 1, 13, deskGrain);
                 D(x + 5, 132, 3, 5, dk);
                 D(x + 5, 132, 2, 3, gold);
             }
@@ -298,15 +300,15 @@ namespace Moonleaf
             F(red, 123, 126, 133, 126, 133, 149, 128, 145, 123, 149);
             R(124, 130, 1, 16, pink);
             D(128, 140, 2, 3, gold);
-            Rail(-17, 119, 210);
-            B(-19, 116, 214, 6, wood);
-            R(-17, 117, 210, 1, honey);
-            R(-15, 119, 206, 1, oak);
+            Rail(-17, 119, 210, deskWood, deskOak, deskGrain);
+            B(-19, 116, 214, 6, deskWood);
+            R(-17, 117, 210, 1, deskGrain);
+            R(-15, 119, 206, 1, deskOak);
             F(ink, -19, 116, -10, 107, 186, 107, 194, 116);
-            F(oak, -16, 115, -9, 108, 185, 108, 191, 115);
-            R(-11, 111, 197, 4, 0xcb6950);
+            F(deskOak, -16, 115, -9, 108, 185, 108, 191, 115);
+            R(-11, 111, 197, 4, deskTop);
             for (int i = 0; i < 13; i++)
-                R(rnd.Next(-10, 164), rnd.Next(110, 116), rnd.Next(3, 18), 1, honey);
+                R(rnd.Next(-10, 164), rnd.Next(110, 116), rnd.Next(3, 18), 1, deskGrain);
             B(65, 124, 46, 16, dk);
             B(67, 125, 42, 14, pine, gold);
             R(69, 127, 38, 10, 0x24616b);

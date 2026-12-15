@@ -2,6 +2,11 @@
 *.pdb
 *.log
 *.wav
+!Weather/*.wav
+/gallery.png
+/risk.png
+/question.png
+/tmp*/
 *.mp3
 *.txt
 .env
@@ -9,4 +14,6 @@ __pycache__/
 frames/
 *.pyc
 *.zip
+*.7z
 .vs/
+/Familiar-pair.sha256

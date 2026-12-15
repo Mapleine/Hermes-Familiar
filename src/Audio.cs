@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Threading;
 using System.IO;
@@ -139,6 +139,8 @@ namespace Moonleaf
     internal class Options
     {
         static string file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local", "MoonleafMini", "sound.txt");
+        public static readonly string[] Tunes = { "Silent", "Ribbon parade", "Dewdrop waltz", "Pocket arcade", "Moonlit harp" };
+        public int Tune = 1, TuneLevel = 35;
         public int Size = 150, Chime = 1, BellLevel = 35, MusicLevel = 50;
         public string Folder = "";
         public int Station, Theme;
@@ -174,10 +176,17 @@ namespace Moonleaf
                     BellLevel = Math.Min(100, Math.Max(0, int.Parse(v[2])));
                     MusicLevel = Math.Min(100, Math.Max(0, int.Parse(v[3])));
                     Folder = v[4];
+                    if (v.Length >= 9)
+                    {
+                        Tune = Math.Max(0, Math.Min(Tunes.Length - 1, int.Parse(v[7])));
+                        TuneLevel = Math.Max(0, Math.Min(100, int.Parse(v[8])));
+                    }
                     if (v.Length >= 7)
                     {
-                        Station = Math.Max(0, Math.Min(2, int.Parse(v[5])));
-                        Theme = Math.Max(0, Math.Min(Library.Themes.Length - 1, int.Parse(v[6])));
+                        Station = Math.Max(0, Math.Min(Radio.Channels.Length-1, int.Parse(v[5])));
+                        // Saved indices 0 and 1 traded places in 1.3.0.
+                        if ((v.Length < 11 || v[10] != "comet-first") && Station < 2) Station = 1 - Station;
+                        Theme = Library.LoadTheme(int.Parse(v[6]), v.Length < 10 || v[9] != "palette-v2");
                     }
                 }
             }
@@ -200,7 +209,7 @@ namespace Moonleaf
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
-                File.WriteAllLines(file, new[] { Size.ToString(), Chime.ToString(), BellLevel.ToString(), MusicLevel.ToString(), Folder, Station.ToString(), Theme.ToString() });
+                File.WriteAllLines(file, new[] { Size.ToString(), Chime.ToString(), BellLevel.ToString(), MusicLevel.ToString(), Folder, Station.ToString(), Theme.ToString(), Tune.ToString(), TuneLevel.ToString(), "palette-v2", "comet-first" });
             }
             catch (IOException)
             {
@@ -265,16 +274,61 @@ namespace Moonleaf
             return result;
         }
 
-        public void Ring()
+        // Time (ms), MIDI note, decay (ms), relative strength. Final notes form a chord.
+        static readonly int[][,] scores = {
+            null,
+            new int[,] {{0,67,110,78},{104,72,140,87},{218,76,135,84},{310,81,86,60},
+                        {379,79,190,83},{379,60,280,62},{379,76,230,56},{535,83,95,53},
+                        {606,84,230,76},{716,91,126,36},{812,88,168,40}},
+            new int[,] {{0,62,260,70},{0,78,200,82},{180,81,150,78},{345,86,150,65},{520,83,175,80},{710,81,245,84},{710,66,240,62},{710,74,255,58}},
+            new int[,] {{0,64,78,88},{85,71,75,80},{170,76,90,82},{270,80,130,85},{450,83,85,80},{545,88,175,84},{545,64,195,65},{545,76,170,52}},
+            new int[,] {{0,57,330,96},{80,64,315,76},{160,71,300,74},{240,72,245,64},{320,76,240,62},{400,83,210,57},{615,81,300,86},{615,65,320,68},{705,72,270,60}}
+        };
+        internal static short[] Jingle(int tune, int level)
         {
-            int tone = Chime, level = BellLevel;
+            int rate = Score.Rate;
+            var pcm = new short[3 * rate];
+            if (tune <= 0 || level <= 0) return pcm;
+            var notes = scores[tune];
+            for (int n = 0; n < notes.GetLength(0); n++)
+            {
+                double f = 440 * Math.Pow(2, (notes[n,1] - 69) / 12.0);
+                int start = notes[n,0]*rate/1000;
+                double pan = (n % 3 - 1)*.13;
+                for (int i = start; i < pcm.Length/2; i++)
+                {
+                    double t = (i-start)/(double)rate, a = 2*Math.PI*f*t;
+                    double env = (1-Math.Exp(-t*210))*Math.Exp(-1000*t/notes[n,2])*Math.Min(1, (1.5-i/(double)rate)/.12);
+                    double wave = Math.Sin(a);
+                    if (tune == 1)
+                    {
+                        // Ribbon Parade: a tiny scooped pickup and two music-box answers.
+                        double p = a - .65*(1-Math.Exp(-85*t));
+                        wave = Math.Sin(p) + .24*Math.Sin(2*p) + .14*Math.Sin(3.01*p)*Math.Exp(-8*t);
+                    }
+                    if (tune == 2) wave += .22*Math.Sin(2.01*a)*Math.Exp(-6*t);
+                    if (tune == 3) wave += .32*Math.Sin(3*a)+.19*Math.Sin(5*a);
+                    if (tune == 4) wave += .26*Math.Sin(2*a)*Math.Exp(-5*t)+.09*Math.Sin(4*a);
+                    double sample = wave * env * level * notes[n,3] * .43;
+                    pcm[2*i] += (short)(sample*(1-pan));
+                    pcm[2*i+1] += (short)(sample*(1+pan));
+                }
+            }
+            return pcm;
+        }
+
+        public void Ring() { Play(Chime, BellLevel, false); }
+        public void Celebrate() { Play(Tune, TuneLevel, true); }
+
+        static void Play(int tone, int level, bool jingle)
+        {
             if (tone <= 0 || level <= 0)
                 return;
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
-                    var samples = Sound(tone, level);
+                    var samples = jingle ? Jingle(tone, level) : Sound(tone, level);
                     Func<bool> ok = () => true;
                     using (var device = new Speaker())
                     {
@@ -299,21 +353,23 @@ namespace Moonleaf
     {
         internal static readonly string[] Channels =
         {
-            "Moonleaf",
-            "Skybound",
-            "Neon Harbor"
+            "Cometline Sessions",
+            "Moonleaf Radio",
+            "Blue Harbor",
+            "Astral Circuit"
         };
         internal static readonly string[] Genres =
         {
+            "Guest mix by Hermes-chan",
             "Town & tavern",
-            "Adventure & battle",
-            "After-hours synth"
+            "After-hours synth",
+            "FM fantasy funk"
         };
         readonly Options options;
         internal static string StationFolder(int channel)
         {
             string main = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Radio");
-            return channel == 0 ? main : Path.Combine(main, Channels[channel]);
+            return Path.Combine(main, Channels[channel]);
         }
 
         public void Tune(int channel)

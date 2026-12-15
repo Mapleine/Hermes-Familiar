@@ -201,5 +201,8 @@ def arrange(num,station,name,root,key,bpm,width,patch,style,harmony,melody):
     path=out/station
     path.mkdir(exist_ok=True)
     (path/(name+'.mid')).write_bytes(b'MThd'+struct.pack('>IHHH',6,1,len(tracks),tick*2)+b''.join(tracks))
-for i,p in enumerate(songs):arrange(i,*p)
+if __name__=='__main__':
+    for i,p in enumerate(songs):arrange(i,*p)
+    import circuit
+    circuit.generate()
 

@@ -397,6 +397,15 @@ namespace Moonleaf
                         {
                             // Extra colors for the travel and dance stations. Keeping the
                             // partials on note phase gives them a gentle, repeatable attack.
+                            // Fast-decaying phase modulation for slap bass, glass keys and brass.
+                            if (q.patch == 39 || q.patch == 4 || q.patch == 62 || q.patch == 82)
+                            {
+                                float ratio = q.patch == 4 ? 3 : q.patch == 62 ? 1 : 2;
+                                float depth = q.patch == 39 ? 640 : q.patch == 4 ? 365 : 295;
+                                q.drift += (1-q.drift) * (q.patch == 39 ? .00088f : .00039f);
+                                float phase = q.phase + (.14f + 1-q.drift) * depth * tables[10][(int)(q.phase*ratio)&2047];
+                                w = .35f*w + .72f*tables[10][(int)phase&2047];
+                            }
                             if (q.patch == 81)
                                 w = .72f * w + .38f * tables[4][(int)(q.phase * 1.005f) & 2047] + .18f * tables[10][(int)(q.phase * 2.004f) & 2047];
                             if (q.patch == 80)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using EventWaitHandle = System.Threading.EventWaitHandle;
 using EventResetMode = System.Threading.EventResetMode;
 using System.Drawing;
@@ -54,6 +54,20 @@ namespace Moonleaf
         readonly Library art = new Library();
         readonly Options sound = new Options();
         readonly Radio radio;
+        readonly WeatherPlayer ambience = new WeatherPlayer();
+        bool weatherSound = true, weatherSelected;
+        int weatherVolume = 50, playingSky = -1, playingLevel;
+
+        void SyncWeather()
+        {
+            if (smoke) return;
+            int sky = weatherSound && weatherSelected ?
+                art.Forecast(DateTime.Now) : 0;
+            if (sky == playingSky && weatherVolume == playingLevel) return;
+            playingSky = sky;
+            playingLevel = weatherVolume;
+            ambience.Set(sky,weatherVolume);
+        }
         readonly Tail tail;
         readonly Activity activity = new Activity();
         readonly Signals signals = new Signals();
@@ -62,15 +76,15 @@ namespace Moonleaf
         readonly NotifyIcon tray = new NotifyIcon();
         readonly ContextMenuStrip menu = new ContextMenuStrip();
         readonly string prefs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoonleafMini", "window.txt");
-        int scale = 2, frame, ambient;
+        int scale = 4, frame, ambient;
         double poll = -1, next = 8, until, since, paint = -1, showSince;
         bool pause, tour, drag, move, smoke;
         int smokeStep;
-        readonly int[] previous = new int[14];
+        readonly int[] previous = new int[Library.Titles.GetLength(0)];
         double changeAt, checkAt;
         int requestedVariant = -1, seenRequests;
-        bool studio;
-        bool notices = true, letterLive;
+
+        bool notices = true, letterLive, questionLive;
         Letter alert;
         EventWaitHandle liveFlag;
         void Letters(double now)
@@ -94,6 +108,7 @@ namespace Moonleaf
                     letterLive = false;
                 }
 
+                questionLive = Letter.ShowingLetter(Letter.QuestionFlag);
                 checkAt = now + .35;
             }
 
@@ -148,7 +163,9 @@ namespace Moonleaf
             "Resting",
             "Tea break",
             "Cat pats",
-            "Hello!"
+            "Hello!",
+            "Art studio",
+            "Learning and reflection"
         };
         IntPtr dc, dib, old, bits;
         int[] pixels;
@@ -171,10 +188,61 @@ namespace Moonleaf
             }
         }
 
+        // Sizes are half-pixel units. Use the same nearest-neighbour mapping for clicks.
+        int LocalX(int x) { return x*2/scale-Library.X; }
+        int LocalY(int y) { return y*2/scale-Library.Y; }
+        bool Fits(int units)
+        {
+            var area=Screen.FromRectangle(Bounds).WorkingArea;
+            return Library.W*units/2<=area.Width && Library.H*units/2<=area.Height;
+        }
+        void ResizeLibrary(int units, bool crown)
+        {
+            var anchor=crown ? new Point(Left+Width/2, Top+11*scale/2) : new Point(Right, Bottom);
+            scale=units;
+            Canvas();
+            Location=crown ? new Point(anchor.X-Width/2,anchor.Y-11*scale/2) : new Point(anchor.X-Width,anchor.Y-Height);
+            Fit();
+            PaintPixels();
+            Save();
+        }
+        void ToggleLamp()
+        {
+            art.LampOn=!art.LampOn;
+            PaintPixels();
+            Save();
+        }
+        internal static void ScalePixels(int[] source, int[] target, int units)
+        {
+            int width=Library.W*units/2;
+            for(int y=0;y<Library.H;y++)
+            {
+                int row=(y*units+1)/2, end=((y+1)*units+1)/2;
+                for(int x=0;x<Library.W;x++)
+                {
+                    int color=source[y*Library.W+x];
+                    for(int i=(x*units+1)/2;i<((x+1)*units+1)/2;i++)
+                        target[row*width+i]=color;
+                }
+                for(int j=row+1;j<end;j++) Array.Copy(target,row*width,target,j*width,width);
+            }
+        }
+        internal static bool TourPose(int index, out Mood mood, out int pose)
+        {
+            foreach(Mood m in Enum.GetValues(typeof(Mood)))
+            {
+                int count=Library.PoseCount(m);
+                if(index<count) { mood=m; pose=index; return true; }
+                index-=count;
+            }
+            mood=Mood.Idle; pose=-1;
+            return false;
+        }
+
         void Canvas()
         {
             Release();
-            int w = Library.W * scale, h = Library.H * scale;
+            int w = Library.W * scale / 2, h = Library.H * scale / 2;
             dc = CreateCompatibleDC(IntPtr.Zero);
             dib = CreateDIBSection(dc, new int[] { 40, w, -h, 2097153, 0, 0, 0, 0, 0, 0 }, 0, out bits, IntPtr.Zero, 0);
             if (dib == IntPtr.Zero)
@@ -187,24 +255,13 @@ namespace Moonleaf
         void PaintPixels()
         {
             art.Playing = radio.Playing;
-            art.Station = sound.Folder == "" ? sound.Station : 3;
+            art.PlayingRibbon = sound.Tune == 1;
+            art.Station = sound.Folder == "" ? sound.Station : Radio.Channels.Length;
             art.Theme = sound.Theme;
-            art.Draw(current, frame++, ambient++);
-            int w = Library.W * scale;
-            for (int y = 0; y < Library.H; y++)
-            {
-                int row = y * w * scale;
-                for (int x = 0; x < Library.W; x++)
-                {
-                    int c = art.px[y * Library.W + x];
-                    for (int i = 0; i < scale; i++)
-                        pixels[row + x * scale + i] = c;
-                }
-
-                for (int k = 1; k < scale; k++)
-                    Array.Copy(pixels, row, pixels, row + k * w, w);
-            }
-
+            // Fit the whole transfer into a short tour stop.
+            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Idle && art.Variant == 5) ? Math.Min(47, frame * 2) : frame, ambient++);
+            frame++;
+            ScalePixels(art.px, pixels, scale);
             Marshal.Copy(pixels, 0, bits, pixels.Length);
             Point pos = Location, origin = new Point();
             Size sz = Size;
@@ -231,7 +288,7 @@ namespace Moonleaf
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(prefs));
-                File.WriteAllLines(prefs, new[] { Left.ToString(), Top.ToString(), scale.ToString(), TopMost.ToString(), art.TimeMode.ToString(), art.WeatherMode.ToString(), notices.ToString() });
+                File.WriteAllLines(prefs, new[] { Left.ToString(), Top.ToString(), (scale/2).ToString(), TopMost.ToString(), art.TimeMode.ToString(), art.WeatherMode.ToString(), notices.ToString(), weatherSound.ToString(), weatherSelected.ToString(), weatherVolume.ToString(), art.LampOn.ToString(), scale.ToString() });
             }
             catch (IOException)
             {
@@ -260,13 +317,20 @@ namespace Moonleaf
                     var v = File.ReadAllLines(prefs);
                     if (v.Length >= 4)
                     {
-                        scale = Math.Min(5, Math.Max(2, int.Parse(v[2])));
+                        scale = v.Length >= 12 ? Math.Max(4,Math.Min(10,int.Parse(v[11]))) : 2*Math.Min(5, Math.Max(2, int.Parse(v[2])));
                         TopMost = bool.Parse(v[3]);
                         if (v.Length >= 7)
                         {
                             art.TimeMode = Math.Max(0, Math.Min(4, int.Parse(v[4])));
-                            art.WeatherMode = Math.Max(0, Math.Min(7, int.Parse(v[5])));
+                            art.WeatherMode = Library.LoadWeather(int.Parse(v[5]), v.Length<12);
+                            if (v.Length>=11) art.LampOn=bool.Parse(v[10]);
                             notices = bool.Parse(v[6]);
+                            if (v.Length >= 10)
+                            {
+                                weatherSound = bool.Parse(v[7]);
+                                weatherSelected = bool.Parse(v[8]);
+                                weatherVolume = Math.Max(10,Math.Min(100,int.Parse(v[9])));
+                            }
                         }
 
                         Location = new Point(int.Parse(v[0]), int.Parse(v[1]));
@@ -275,9 +339,10 @@ namespace Moonleaf
             }
             catch (Exception)
             {
-                scale = 2;
+                scale = 4;
             }
 
+            while(scale>4 && !Fits(scale)) scale--;
             Canvas();
             Fit();
         }
@@ -312,12 +377,12 @@ namespace Moonleaf
                 switch (++smokeStep)
                 {
                     case 3:
-                        scale = 5;
+                        scale = 10;
                         Canvas();
                         Fit();
                         break;
                     case 5:
-                        scale = 2;
+                        scale = 4;
                         Canvas();
                         Fit();
                         break;
@@ -342,9 +407,13 @@ namespace Moonleaf
 
             if (now >= poll)
             {
-                int n = activity.Count;
+                SyncWeather();
+                int n = activity.Count, completed = activity.Completions;
                 tail.Poll(activity, now);
                 signals.Poll(activity, now);
+                if (!smoke && !pause && completed != activity.Completions && !activity.Waiting
+                    && !Letter.ShowingLetter() && !Letter.ShowingLetter(Letter.QuestionFlag))
+                    sound.Celebrate();
                 poll = now + .45;
                 if (activity.Count != n)
                 {
@@ -357,25 +426,19 @@ namespace Moonleaf
 
             Mood m = activity.Get(now);
             Letters(now);
-            if (studio && (m == Mood.Writing || m == Mood.Thinking))
-                m = Mood.Composing;
             if (!Visible || pause || WindowState == FormWindowState.Minimized)
             {
                 tick.Interval = 500;
                 return;
             }
 
-            int desired = -1;
+            int desired = m == Mood.Art ? activity.ArtPose : m == Mood.Study ? activity.StudyPose : -1;
+            // Keep Hermes signal IDs stable even though the gallery has been regrouped.
+            if (m==Mood.Study && desired==2) { m=Mood.Idle; desired=5; }
             if (tour)
             {
                 int i = (int)((now - showSince) / 3.5);
-                if (i >= 44)
-                    tour = false;
-                else
-                {
-                    m = i >= 42 ? Mood.Idle : (Mood)((i + 1) % 14);
-                    desired = i >= 42 ? i - 39 : i / 14;
-                }
+                tour = TourPose(i, out m, out desired);
             }
 
             if (!tour)
@@ -385,7 +448,7 @@ namespace Moonleaf
                     m = extra;
                     desired = requestedVariant;
                 }
-                else if (m == Mood.Idle)
+                else if (m == Mood.Idle && desired<0)
                 {
                     if (now >= next)
                     {
@@ -401,8 +464,11 @@ namespace Moonleaf
             }
 
             if (smoke)
-                m = (Mood)((int)(now * 6) % 14);
-            if (letterLive || activity.Waiting)
+            {
+                m = (Mood)((int)(now * 6) % labels.Length);
+                desired = -1;
+            }
+            if (letterLive || questionLive || activity.Waiting)
             {
                 m = Mood.Approval;
                 desired = -1;
@@ -410,15 +476,15 @@ namespace Moonleaf
 
             if (m != current || now >= changeAt || (desired >= 0 && art.Variant != desired))
                 ChangeScene(m, desired, now);
-            tick.Interval = smoke ? 65 : m == Mood.Resting ? 330 : m == Mood.Idle ? 245 : 125;
+            tick.Interval = smoke ? 65 : m == Mood.Resting ? 330 : m == Mood.Idle && art.Variant != 5 ? 245 : 125;
             if (now >= paint)
             {
                 PaintPixels();
                 paint = now + .75 * tick.Interval / 1000;
             }
 
-            string label = "Hermes-chan  ·  " + (tour ? "Tour  ·  " : "") + labels[(int)m] + " · " + Library.PoseTitle((int)m, art.Variant);
-            if (radio.Playing)
+            string label = "Hermes-chan  ·  " + (tour ? "Tour  ·  " : "") + (questionLive && !letterLive ? "A question" : labels[(int)m]) + " · " + Library.PoseTitle((int)m, art.Variant);
+            if (radio.Playing && !questionLive)
                 label = "♫ " + radio.Label + " · " + labels[(int)m];
             if (label.Length > 62)
                 label = label.Substring(0, char.IsHighSurrogate(label[60]) ? 60 : 61) + "…";
@@ -456,7 +522,7 @@ namespace Moonleaf
             PaintPixels();
         }
 
-        void AudioMenu(ToolStripItemCollection list)
+        void AudioMenu(ToolStripItemCollection list, ToolStripItemCollection room, ToolStripItemCollection mail)
         {
             sound.Size = new Options().Size;
             string name = radio.Label;
@@ -467,7 +533,7 @@ namespace Moonleaf
             {
             }).DropDownItems;
             Add(music, name.Replace("&", "&&"), null);
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < Radio.Channels.Length; i++)
             {
                 int s = i;
                 Add(music, "0" + (s + 1) + "   " + Radio.Channels[i] + "  ·  " + Radio.Genres[i].Replace("&", "&&"), delegate
@@ -522,7 +588,7 @@ namespace Moonleaf
                     }
                 }
             }).ToolTipText = radio.Folder;
-            var themes = Add(list, "Palette  ·  " + Library.Themes[sound.Theme], delegate
+            var themes = Add(room, "Palette  ·  " + Library.Themes[sound.Theme], delegate
             {
             }).DropDownItems;
             for (int i = 0; i < Library.Themes.Length; i++)
@@ -534,7 +600,7 @@ namespace Moonleaf
                 }, sound.Theme == j);
             }
 
-            var letters = Add(list, "Letters  ·  " + sound.Size + "%  ·  " + Options.Names[sound.Chime], delegate
+            var letters = Add(mail, "Letters  ·  " + sound.Size + "%  ·  " + Options.Names[sound.Chime], delegate
             {
             }).DropDownItems;
             var zoom = Add(letters, "Letter size", delegate
@@ -589,9 +655,31 @@ namespace Moonleaf
             }
 
             Add(letters, "Preview chime", sound.Ring);
+            var tunes = Add(mail, "Completion jingle  ·  " + Options.Tunes[sound.Tune], delegate {}).DropDownItems;
+            for (int i = 0; i < Options.Tunes.Length; i++)
+            {
+                int choice = i;
+                Add(tunes, Options.Tunes[i], delegate {
+                    sound.Tune = choice;
+                    sound.Save();
+                    sound.Celebrate();
+                }, sound.Tune == i);
+            }
+            tunes.Add(new ToolStripSeparator());
+            var tuneVolume = Add(tunes, "Volume", delegate {}).DropDownItems;
+            foreach (int n in new[] { 10, 20, 35, 50, 75, 100 })
+            {
+                int level = n;
+                Add(tuneVolume, level + "%", delegate {
+                    sound.TuneLevel = level;
+                    sound.Save();
+                    sound.Celebrate();
+                }, sound.TuneLevel == level);
+            }
+            Add(tunes, "Preview jingle", sound.Celebrate);
         }
 
-        static EventWaitHandle restore;
+        static EventWaitHandle restore = null;
         void Reveal()
         {
             if (WindowState == FormWindowState.Minimized)
@@ -629,49 +717,38 @@ namespace Moonleaf
             while (menu.Items.Count > 0)
                 menu.Items[0].Dispose();
             var list = menu.Items;
-            Add(list, "Hermes-chan  ·  " + labels[(int)current], null);
+            var status=Add(list, "Hermes-chan  ·  " + labels[(int)current], delegate {}).DropDownItems;
+            Add(status, "Familiar  " + Application.ProductVersion, null);
             string input = tail.Connected ? "Watching agent.log" : "Waiting for agent.log";
-            Add(list, input + "  ·  " + activity.Count + " cues", null).ToolTipText = tail.Path;
+            Add(status, input + "  ·  " + activity.Count + " cues", null).ToolTipText = tail.Path;
             if (activity.Count > 0)
-                Add(list, "Last cue  ·  " + labels[(int)activity.Last], null);
+                Add(status, "Last cue  ·  " + labels[(int)activity.Last], null);
             list.Add(new ToolStripSeparator());
-            Add(list, "Music studio for this session", delegate
-            {
-                studio = !studio;
-                Step();
-            }, studio);
-            Add(list, Visible ? "Hide in tray" : "Show library", Toggle);
-            Add(list, "Keep on top", delegate
+            var room = Add(list, "Library", delegate {}).DropDownItems;
+            var poses = Add(list, "Animations", delegate {}).DropDownItems;
+            var mail = Add(list, "Letters and sounds", delegate {}).DropDownItems;
+            Add(room, "Keep on top", delegate
             {
                 TopMost = !TopMost;
                 Save();
             }, TopMost);
-            Add(list, pause ? "Resume animation" : "Pause animation", delegate
+            Add(poses, pause ? "Resume animation" : "Pause animation", delegate
             {
                 pause = !pause;
                 Step();
             });
-            AudioMenu(list);
-            var sizes = Add(list, "Library size", delegate
+            AudioMenu(list, room, mail);
+            Add(room, "Desk lamp", ToggleLamp, art.LampOn);
+            var sizes = Add(room, "Library size", delegate {}).DropDownItems;
+            for (int i=4; i<=10; i++)
             {
-            });
-            for (int i = 2; i <= 5; i++)
-            {
-                int s = i;
-                Add(sizes.DropDownItems, s + "×   ·   " + Library.W * s + " × " + Library.H * s, delegate
-                {
-                    Point corner = new Point(Right, Bottom);
-                    scale = s;
-                    Canvas();
-                    Location = new Point(corner.X - Width, corner.Y - Height);
-                    Fit();
-                    PaintPixels();
-                    Save();
-                }, scale == i);
+                int units=i;
+                var option=Add(sizes, (i/2.0)+"×   ·   "+Library.W*i/2+" × "+Library.H*i/2,
+                    delegate { ResizeLibrary(units, false); }, scale==i);
+                option.Enabled = Fits(i);
             }
 
-            list.Add(new ToolStripSeparator());
-            Add(list, tour ? "End tour" : "Tour all animations", delegate
+            Add(poses, tour ? "End tour" : "Tour all animations", delegate
             {
                 tour = !tour;
                 showSince = Now;
@@ -681,7 +758,7 @@ namespace Moonleaf
                     Show();
                 Step();
             });
-            var skyMenu = Add(list, "Window sky  ·  " + Library.Lights[art.Daylight], delegate
+            var skyMenu = Add(room, "Window sky  ·  " + Library.Lights[art.Daylight], delegate
             {
             });
             for (int i = 0; i < Library.Lights.Length; i++)
@@ -690,6 +767,7 @@ namespace Moonleaf
                 Add(skyMenu.DropDownItems, Library.Lights[j], delegate
                 {
                     art.TimeMode = j;
+                    SyncWeather();
                     Save();
                     PaintPixels();
                 }, art.TimeMode == j);
@@ -698,33 +776,56 @@ namespace Moonleaf
             var weatherMenu = Add(list, "Weather  ·  " + Library.Skies[art.Weather], delegate
             {
             });
-            for (int i = 0; i < Library.Skies.Length; i++)
+            foreach (int j in new[] {Library.Seasonal, Library.Clear, Library.Overcast,
+                Library.Breeze, Library.Wind, Library.Drizzle, Library.Rain, Library.Snow, Library.Twinkle})
             {
-                int j = i;
                 Add(weatherMenu.DropDownItems, Library.Skies[j], delegate
                 {
                     art.WeatherMode = j;
+                    weatherSelected = true;
+                    SyncWeather();
                     Save();
                     PaintPixels();
                 }, art.WeatherMode == j);
             }
 
-            Add(list, "Show review reminders", delegate
+            weatherMenu.DropDownItems.Add(new ToolStripSeparator());
+            Add(weatherMenu.DropDownItems, "Weather sound", delegate
+            {
+                weatherSound = !(weatherSound && weatherSelected);
+                weatherSelected = true;
+                SyncWeather();
+                Save();
+            }, weatherSound && weatherSelected);
+            var windVolume = Add(weatherMenu.DropDownItems, "Weather volume", delegate {}).DropDownItems;
+            foreach (int value in new[] { 10, 25, 50, 75, 100 })
+            {
+                int level = value;
+                Add(windVolume, level + "%", delegate
+                {
+                    weatherVolume = level;
+                    SyncWeather();
+                    Save();
+                }, weatherVolume == level);
+            }
+
+            Add(mail, "Show review reminders", delegate
             {
                 notices = !notices;
                 Save();
             }, notices);
-            Add(list, "Try a sample letter", delegate
+            Add(mail, "Try a sample letter", delegate
             {
                 new Letter(Bounds, "Read the catalogue of spring flowers", "Preview only. No action will run.", "Library practice", 60, true).Show();
             });
-            var poses = Add(list, "Preview a pose", delegate
-            {
+            Add(mail, "Try a sample question", delegate {
+                Letter.SampleQuestion(Bounds).Show();
             });
+            poses.Add(new ToolStripSeparator());
             for (int i = 0; i < labels.Length; i++)
             {
                 var m = (Mood)i;
-                var entry = Add(poses.DropDownItems, labels[i], delegate
+                var entry = Add(poses, labels[i], delegate
                 {
                 });
                 for (int v = 0; v < Library.PoseCount(m); v++)
@@ -739,7 +840,7 @@ namespace Moonleaf
                 }
             }
 
-            Add(list, "Follow Hermes", delegate
+            Add(poses, "Follow Hermes", delegate
             {
                 tour = pause = false;
                 until = 0;
@@ -748,6 +849,7 @@ namespace Moonleaf
                 Step();
             });
             list.Add(new ToolStripSeparator());
+            Add(list, Visible ? "Hide in tray" : "Show library", Toggle);
             Add(list, "Close the library", Close);
             SetForegroundWindow(Handle);
             menu.Show(point);
@@ -801,8 +903,8 @@ namespace Moonleaf
             };
             MouseWheel += delegate (object o, MouseEventArgs e)
             {
-                if (Library.HitsRadio(e.X / scale - Library.X, e.Y / scale - Library.Y) && e.Delta != 0)
-                    Tune((sound.Station + (e.Delta > 0 ? 2 : 1)) % 3);
+                if (Library.HitsRadio(LocalX(e.X), LocalY(e.Y)) && e.Delta != 0)
+                    Tune((sound.Station + (e.Delta > 0 ? Radio.Channels.Length - 1 : 1)) % Radio.Channels.Length);
             };
             MouseUp += delegate (object o, MouseEventArgs e)
             {
@@ -821,15 +923,19 @@ namespace Moonleaf
                     Fit();
                     Save();
                 }
-                else if (Math.Abs(e.X / scale - Library.X - 88) <= 9 && Math.Abs(e.Y / scale - Library.Y - 132) <= 9)
-                    SetPalette(sound.Theme == 5 ? 7 : (sound.Theme + 1) % Library.Themes.Length);
-                else if (Library.HitsRadio(e.X / scale - Library.X, e.Y / scale - Library.Y))
+                else if (Math.Abs(LocalX(e.X)-88)<=10 && Math.Abs(LocalY(e.Y)+17)<=10)
+                    ResizeLibrary(scale<10 && Fits(scale+1) ? scale+1 : 4, true);
+                else if (Math.Abs(LocalX(e.X)-88)<=9 && Math.Abs(LocalY(e.Y)-132)<=9)
+                    SetPalette(sound.Theme >= Library.Automatic ? 0 : (sound.Theme + 1) % Library.Automatic);
+                else if (Math.Abs(LocalX(e.X)-33)<=13 && LocalY(e.Y)>=69 && LocalY(e.Y)<=103)
+                    ToggleLamp();
+                else if (Library.HitsRadio(LocalX(e.X), LocalY(e.Y)))
                 {
                     radio.Toggle();
                     PaintPixels();
                 }
                 else if (!pause && !letterLive && activity.Get(Now) != Mood.Approval)
-                    Peek(e.X > (124 + Library.X) * scale ? Mood.Pet : e.X < (55 + Library.X) * scale ? Mood.Tea : Mood.Hello, 3.3);
+                    Peek(LocalX(e.X) > 124 ? Mood.Pet : LocalX(e.X) < 55 ? Mood.Tea : Mood.Hello, 3.3);
             };
             Shown += delegate
             {
@@ -844,6 +950,7 @@ namespace Moonleaf
             FormClosed += delegate
             {
                 tick.Dispose();
+                ambience.Dispose();
                 radio.Dispose();
                 if (liveFlag != null)
                     liveFlag.Dispose();
@@ -864,11 +971,11 @@ namespace Moonleaf
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-            if (args.Length == 1 && args[0] == "--letter")
+            if (args.Length == 1 && (args[0] == "--letter" || args[0] == "--question"))
             {
                 try
                 {
-                    return Letter.Run();
+                    return args[0] == "--question" ? Letter.Ask() : Letter.Run();
                 }
                 catch (Exception)
                 {
@@ -876,6 +983,15 @@ namespace Moonleaf
                 }
             }
 
+            if (args.Length == 1 && args[0] == "--undelivered")
+            {
+                MessageBox.Show("I couldn't confirm your answer. Please check the question in Hermes.", "Moonleaf · Question", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return 0;
+            }
+#if LETTER_HELPER
+            // A pinned helper must never start an unpaired library from the plugin folder.
+            return 2;
+#else
             bool smoke = args.Length > 0 && args[0] == "--smoke";
             bool fresh;
             using (restore = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\MoonleafMiniRestore" + (smoke ? "Test" : "")))
@@ -905,6 +1021,7 @@ namespace Moonleaf
                     return 1;
                 }
             }
+#endif
         }
     }
 }

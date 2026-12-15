@@ -8,7 +8,12 @@ if (-not (Test-Path -LiteralPath $compiler)) {
 }
 & $compiler /nologo /target:winexe /optimize+ /platform:anycpu /win32icon:src\Moonleaf.ico /out:Hermes-chan.exe src\*.cs
 if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-Copy-Item -LiteralPath .\Hermes-chan.exe -Destination .\optional\moonleaf-cues\MoonleafLetter.exe
+& $compiler /nologo /target:winexe /optimize+ /platform:anycpu /define:LETTER_HELPER /win32icon:src\Moonleaf.ico /out:optional\moonleaf-cues\MoonleafLetter.exe src\*.cs
+if ($LASTEXITCODE -ne 0) { throw 'Letter helper build failed.' }
+# Pin the pair, including builds made twice with the same version number.
+$paths = @('.\Hermes-chan.exe', '.\optional\moonleaf-cues\MoonleafLetter.exe')
+$paths | ForEach-Object { (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash } |
+    Set-Content -LiteralPath .\Familiar-pair.sha256 -Encoding Ascii
 Get-Item -LiteralPath .\Hermes-chan.exe
 
 

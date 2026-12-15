@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Moonleaf
 {
@@ -34,7 +34,12 @@ namespace Moonleaf
                     P(a + 2 * s, y - 1, dk);
                 }
                 else
+                {
                     R(a - 1, y - 1, 2, 3, ink);
+                    P(a - 1, y - 1, light);
+                }
+                L(x+8*s, y+1, x+12*s, y, tan);
+                L(x+8*s, y+2, x+11*s, y+3, tan);
                 R(a - 1, y + 2, 3, 1, peach);
                 O(a, y + 6, 3, 2, paper);
             }
@@ -52,10 +57,10 @@ namespace Moonleaf
             E(x + 7, y - 4, 2, 2, wood);
             O(x, y, 10, 2, lace);
             R(x - 7, y - 1, 15, 2, white);
-            O(x, y - 5, 7, 6, mint);
-            B(x - 7, y - 9, 15, 6, leaf);
-            R(x - 6, y - 7, 12, 5, leaf);
-            R(x - 5, y - 6, 1, 4, mint);
+            O(x, y - 5, 7, 6, glazeLight);
+            B(x - 7, y - 9, 15, 6, glaze);
+            R(x - 6, y - 7, 12, 5, glaze);
+            R(x - 5, y - 6, 1, 4, glazeLight);
             O(x, y - 9, 7, 2, wood, gold);
             R(x - 5, y - 10, 8, 1, honey);
             D(x, y - 4, 2, 2, light);
@@ -85,8 +90,11 @@ namespace Moonleaf
             if (turn && t % 22 < 9)
             {
                 int v = t % 22, dx = 20 - 5 * v, h = 19 + Math.Min(v, 8 - v) * 2;
-                F(tan, x, y - 15, x + dx, y - h, x + dx, y - h - 2, x, y - 19);
-                L(x, y - 17, x + dx, y - h - 1, white, 2);
+                int crest = x + dx / 2 + (4 - v) / 2;
+                F(tan, x, y-15, x+dx, y-h, crest, y-h-3, x, y-19);
+                F(white, x, y-16, x+dx, y-h-1, crest, y-h-3, x, y-19);
+                L(x, y-16, crest, y-h, lace);
+                P(crest, y-h-3, light);
             }
         }
 
@@ -167,7 +175,7 @@ namespace Moonleaf
             for (int i = 0; i < 11; i++)
             {
                 int x = 62 + 5 * i;
-                R(x, 107, 4, 10, ((t / 2 * 3) % 11 == i || (t / 2 + 6) % 11 == i) ? gold : white);
+                R(x, 107, 4, 10, ((73 + Wave(11,6) - 62) / 5 == i && Wave(6,3) >= 0 || (101 + Wave(14,6) - 62) / 5 == i && Wave(8,3) >= 0) ? gold : white);
                 if (i % 7 != 2 && i % 7 != 6)
                     R(x + 3, 107, 3, 6, ink);
             }
@@ -186,9 +194,12 @@ namespace Moonleaf
             Array.Copy(room, px, px.Length);
             int f = ambient % 36;
             SkyScene(ambient);
+            if (!LampOn) Array.Copy(px, skylight, px.Length);
             Star(22, 14, f % 18 < 6 ? 2 : 1, gold);
             Star(154, 14, f % 16 > 9 ? 3 : 1, gold);
-            if (f % 14 < 7)
+            if (!LampOn)
+                Shade();
+            else if (f % 14 < 7)
                 R(29, 86, 8, 1, light);
             bool rest = m == Mood.Resting, done = m == Mood.Complete, err = m == Mood.Error, pet = m == Mood.Pet, tea = m == Mood.Tea;
             int b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2);
@@ -206,10 +217,29 @@ namespace Moonleaf
 
             if (m == Mood.Idle && Variant >= 2)
                 gaze = 1;
+            if (m == Mood.Art)
+            {
+                gaze = Variant == 2 ? Wave(32, 1) : 1;
+                x -= Variant == 2 ? 0 : 6;
+                y += Wave(16, 1);
+            }
+            if (m == Mood.Study || (m == Mood.Idle && Variant == 5))
+            {
+                y += Variant == 0 ? 2 + Math.Max(0, Wave(48, 2)) : 1;
+                gaze = Variant == 0 ? 0 : Variant == 1 ? Wave(32, 1) : 1;
+            }
+            if (rest && Variant == 0)
+            {
+                x -= 5;
+                y += 2 - Math.Max(0, Wave(22, 3));
+            }
+            Mood expression = m;
+            if (m == Mood.Downloading)
+                DownloadPose(ref x, ref y, ref gaze, ref expression);
             Body(x, 90 + (done ? y - 76 : 0));
             Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
             RadioCabinet(ambient);
-            Head(x, y, m, ambient % 31 < 2 || ambient % 83 == 10, gaze);
+            Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze);
             if (!rest)
             {
                 Bow(x, y + 24, 1);
@@ -228,6 +258,21 @@ namespace Moonleaf
                 Headphones(x, y);
             if (m == Mood.Reading || m == Mood.Writing || (m == Mood.Researching && Variant != 2) || (m == Mood.Composing && Variant == 2) || (m == Mood.Thinking && Variant == 2) || (m == Mood.Approval && Variant == 0))
                 Glasses(x, y);
+            if (m == Mood.Art)
+            {
+                Studio(x, y);
+                return;
+            }
+            if (m == Mood.Study || (m == Mood.Idle && Variant == 5))
+            {
+                Study(x, y);
+                return;
+            }
+            if (m == Mood.Downloading)
+            {
+                Download(x, y);
+                return;
+            }
             if (Variant > 0 && Encore(m, x, y, b, u))
                 return;
             if (m == Mood.Reading)
@@ -267,26 +312,6 @@ namespace Moonleaf
                     Note((i == 1 ? 44 : 123) + i * 3 + Wave(16, 3), 81 - j * 2, i == 0 ? pink : i == 1 ? gold : mint);
                 }
             }
-            else if (m == Mood.Downloading)
-            {
-                Hand(69, 103 + u, 62, 107);
-                Hand(106, 103 + u, 114, 107);
-                B(70, 104, 36, 13, pine);
-                R(72, 106, 32, 2, mint);
-                B(73, 110, 30, 5, ink);
-                R(74, 111, 1 + (t % 28), 3, gold);
-                for (int j = 0; j < 2; j++)
-                {
-                    int v = (t + 9 * j) % 18;
-                    int xx = 120 - 2 * v, yy = 62 + v * 2;
-                    B(xx, yy, 11, 9, honey);
-                    R(xx + 1, yy + 1, 9, 6, paper);
-                    L(xx + 1, yy + 1, xx + 5, yy + 4, red);
-                    L(xx + 5, yy + 4, xx + 9, yy + 1, red);
-                }
-
-                Bubble(132, 52 + u, m);
-            }
             else if (m == Mood.Thinking)
             {
                 Hand(x + 4, y + 16 + u / 2, 107, 106);
@@ -324,6 +349,17 @@ namespace Moonleaf
                 }
 
                 Heart(88, 32 + u, pink);
+                if (PlayingRibbon)
+                {
+                    int cy=44+Wave(14,2);
+                    Bow(132,cy,1);
+                    Bow(132,cy,-1);
+                    O(132,cy,7,6,0xffd6d7);
+                    R(129,cy-1,1,2,ink); R(135,cy-1,1,2,ink);
+                    R(128,cy+1,2,1,pink); R(135,cy+1,2,1,pink);
+                    P(132,cy+2,red);
+                    Heart(142,cy-10,pink);
+                }
             }
             else if (err)
             {
@@ -338,15 +374,25 @@ namespace Moonleaf
             }
             else if (rest)
             {
-                Hand(79, 112, 64, 110);
-                Hand(91, 112, 105, 110);
-                for (int i = 0; i < 3; i++)
+                // Her cheek sinks onto a half-read book. A sleepy bubble pops into a heart.
+                Tome(59,118,44,6,red);
+                Tome(60,112,41,6,pine);
+                R(68,111,3,10,pink);
+                Hand(72,111,60,109);
+                Hand(89,112,108,110);
+                int age=t%22, r=2+age/3;
+                int bx=x+4+r, by=y+11-r/2;
+                if (age<17)
                 {
-                    int j = (t + 7 * i) % 21;
-                    int a = 113 + j, c = 80 - j * 2, w = 3 + j / 5;
-                    R(a, c, w + 1, 2, white);
-                    L(a + w - 1, c + 1, a, c + w, white, 2);
-                    R(a, c + w, w + 1, 2, white);
+                    O(bx,by,r,r,0xb4e0ee,0x6489ad);
+                    E(bx-2,by-2,1,1,white);
+                    P(bx+2,by+1,white);
+                }
+                else
+                {
+                    Heart(x+14,by-(age-17)*3,pink);
+                    Star(x+5,by-4,1,white);
+                    Star(x+23,by,2,light);
                 }
             }
             else if (tea)

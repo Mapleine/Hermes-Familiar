@@ -12,7 +12,21 @@ namespace Moonleaf
     public class Activity
     {
         public Mood Last = Mood.Idle;
-        public int Count, Requests;
+        public int Count, Requests, Completions, ArtPose, StudyPose;
+        static int StudyKind(string name)
+        {
+            if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:reflect|reflection|self_reflect|background_review|review_memory)(?:$|[_.:-])")) return 0;
+            if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:learn|learning|skill_manage|skill_create|skill_update)(?:$|[_.:-])")) return 1;
+            if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:memory|remember|memorize)(?:$|[_.:-])")) return 2;
+            return -1;
+        }
+        public static int ArtKind(string name)
+        {
+            if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:forge_model3d|model3d|blender|generate_3d|mesh_generate)(?:$|[_.:-])")) return 2;
+            if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:forge_sprite|forge_tileset|pixelize|pixel_art|sprite_generate)(?:$|[_.:-])")) return 1;
+            if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:image_gen(?:erate|eration)?|generate_image|edit_image|image_edit|comfyui|model_forge_image|illustrate|draw_image)(?:$|[_.:-])")) return 0;
+            return -1;
+        }
         public bool Waiting
         {
             get
@@ -29,7 +43,9 @@ namespace Moonleaf
         public static Mood Category(string name)
         {
             string n = name.ToLowerInvariant();
-            if (Regex.IsMatch(n, "music|midi|utau|musescore|synthv|lilypond|compose_song|suno|udio_generate|synthesiz.*song"))
+            if (StudyKind(n) >= 0) return Mood.Study;
+            if (ArtKind(n) >= 0) return Mood.Art;
+            if (Regex.IsMatch(n, "rookery_|music|midi|utau|musescore|synthv|lilypond|compose_song|suno|udio_generate|synthesiz.*song"))
                 return Mood.Composing;
             if (Regex.IsMatch(n, "download|fetch_file|save_url|pull_artifact"))
                 return Mood.Downloading;
@@ -42,7 +58,7 @@ namespace Moonleaf
             return Mood.Thinking;
         }
 
-        public void Cue(Mood m, double now, bool start = false)
+        public void Cue(Mood m, double now, bool start = false, int pose = 0)
         {
             Count++;
             LastTime = now;
@@ -53,14 +69,17 @@ namespace Moonleaf
                 return;
             }
 
+            if (m == Mood.Art) ArtPose = pose;
+            if (m == Mood.Study) StudyPose = pose;
+            if (m == Mood.Complete) Completions++;
             Busy = m == Mood.Complete ? 0 : now + 90;
             // A generic completion often follows a more specific tool-start event.
-            if (Last == Mood.Composing && now < Until && (m == Mood.Writing || m == Mood.Thinking))
+            if ((Last == Mood.Composing || Last == Mood.Art) && now < Until && (m == Mood.Writing || m == Mood.Thinking))
                 return;
             if (m == Mood.Thinking && now < Until && Last != Mood.Complete && Last != Mood.Approval && Last != Mood.Idle)
                 return;
             Last = m;
-            Until = now + (m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : 3.6);
+            Until = now + (m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
         }
 
         public void Line(string line, double now)
@@ -68,7 +87,7 @@ namespace Moonleaf
             Match log = Log.Match(line);
             if (!log.Success)
                 return;
-            string source = log.Groups[1].Value, v = log.Groups[2].Value;
+            string source = log.Groups[1].Value, v = log.Groups[2].Value.TrimEnd('\r');
             if (source == "approval.gate")
             {
                 string id = Request.Match(v).Groups[1].Value;
@@ -85,12 +104,29 @@ namespace Moonleaf
                     Cue(v.Contains("interrupted") || v.Contains("resolved=False") || v.Contains("choice=deny") ? Mood.Error : Mood.Thinking, now);
                 }
             }
-            else if (source == "agent.turn_context" && v.StartsWith("conversation turn:") || source == "agent.conversation_loop" && v.StartsWith("API call #"))
+            else if (source == "agent.turn_context" && v.StartsWith("conversation turn:"))
+            {
+                if (v.EndsWith(" origin=background_review", StringComparison.Ordinal))
+                    Cue(Mood.Study, now, true);
+                else
+                {
+                    if (Last == Mood.Study) Until = now;
+                    Cue(Mood.Thinking, now);
+                }
+            }
+            else if (source == "agent.conversation_loop" && v.StartsWith("API call #"))
             {
                 Cue(Mood.Thinking, now);
             }
             else if ((source == "agent.conversation_loop" || source == "agent.turn_finalizer") && v.StartsWith("Turn ended: reason="))
             {
+                // A background review shares its parent's session ID. It never
+                // earns a second completion jingle or ends a new foreground turn.
+                if (v.EndsWith(" origin=background_review", StringComparison.Ordinal))
+                {
+                    if (Last == Mood.Study) { Until = Math.Min(Until, now + 2); Busy = 0; }
+                    return;
+                }
                 string reason = v.Substring("Turn ended: reason=".Length).Split(' ')[0];
                 if (reason.Contains("interrupt") || reason.Contains("cancel"))
                     Cue(Mood.Idle, now);
@@ -110,7 +146,14 @@ namespace Moonleaf
                 if (status == "cancelled")
                     Cue(Mood.Idle, now);
                 else if (status == "completed" || status == "started")
-                    Cue(Category(hit.Groups[1].Value), now, status == "started");
+                {
+                    string name = hit.Groups[1].Value.ToLowerInvariant();
+                    if (Last == Mood.Art && status == "completed" &&
+                        Regex.IsMatch(name, @"^(terminal|shell|bash|powershell|execute_code|run_python|write_file|edit_file|patch|apply_patch)$"))
+                        Until = Math.Min(Until, now + 5);
+                    var category = Category(name);
+                    Cue(category, now, status == "started", category == Mood.Study ? StudyKind(name) : ArtKind(name));
+                }
                 else
                     Cue(Mood.Error, now);
             }
@@ -244,17 +287,13 @@ namespace Moonleaf
     // Fixed event names only. No strings, paths or commands can enter via the bridge.
     public class Signals : IDisposable
     {
-        Dictionary<Mood, EventWaitHandle> handles = new Dictionary<Mood, EventWaitHandle>();
+        Dictionary<string, EventWaitHandle> handles = new Dictionary<string, EventWaitHandle>();
         public Signals()
         {
-            foreach (Mood m in new[]
+            foreach (string m in new[]
             {
-                Mood.Composing,
-                Mood.Downloading,
-                Mood.Writing,
-                Mood.Reading,
-                Mood.Researching,
-                Mood.Thinking
+                "Thinking", "Downloading", "Writing", "Reading", "Researching",
+                "Composing", "Painting", "PixelArt", "Sculpting", "Reflecting", "Learning", "Remembering"
             }
 
             )
@@ -276,7 +315,13 @@ namespace Moonleaf
         {
             foreach (var p in handles)
                 if (p.Value.WaitOne(0))
-                    a.Cue(p.Key, now, true);
+                {
+                    int pose = p.Key == "Painting" ? 0 : p.Key == "PixelArt" ? 1 : p.Key == "Sculpting" ? 2 : -1;
+                    int study = p.Key == "Reflecting" ? 0 : p.Key == "Learning" ? 1 : p.Key == "Remembering" ? 2 : -1;
+                    if (study >= 0) a.Cue(Mood.Study, now, true, study);
+                    else if (pose >= 0) a.Cue(Mood.Art, now, true, pose);
+                    else a.Cue((Mood)Enum.Parse(typeof(Mood), p.Key), now, true);
+                }
         }
 
         public void Dispose()
