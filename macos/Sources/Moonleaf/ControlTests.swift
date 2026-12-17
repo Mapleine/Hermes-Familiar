@@ -18,6 +18,18 @@ func testControls() {
                                        eventNumber: 1, clickCount: 1, pressure: 0)!
         controller.view.mouseUp(with: event)
     }
+    tap(43, 112)
+    func following() -> Bool {
+        let m=NSMenu()
+        controller.menuNeedsUpdate(m)
+        return m.item(withTitle: "Animations")!.submenu!.item(withTitle: "Follow Hermes")!.state == .on
+    }
+    precondition(!following())
+    RunLoop.main.run(until: Date().addingTimeInterval(2.8))
+    precondition(!following())
+    RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+    precondition(following())
+    print("PASS tea returns to Hermes between 2.8 and 4 seconds")
     tap(88, -17)
     precondition(Options().units == 5)
     tap(88, 132)

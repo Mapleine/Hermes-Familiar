@@ -89,7 +89,9 @@ extension Library {
         // A twelve-second crossing every seven minutes, independent of frame rate.
         let cal = Calendar.current
         let comps = cal.dateComponents([.hour, .minute, .second], from: local)
-        let seconds = Double((comps.hour ?? 0) * 3600 + (comps.minute ?? 0) * 60 + (comps.second ?? 0))
+        let hours = (comps.hour ?? 0) * 3600
+        let minutes = (comps.minute ?? 0) * 60
+        let seconds = Double(hours + minutes + (comps.second ?? 0))
         let p = seconds.truncatingRemainder(dividingBy: 420)
         if p >= 12 { return }
         let x = 10 + Int(p * 14), y = 32 + Int(2 * sin(p)), k = Int(p * 6)
