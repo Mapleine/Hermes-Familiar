@@ -43,6 +43,7 @@ namespace Moonleaf
         public static Mood Category(string name)
         {
             string n = name.ToLowerInvariant();
+            if (n == "computer_use" || n == "computer_use_run_steps") return Mood.Processing;
             if (StudyKind(n) >= 0) return Mood.Study;
             if (ArtKind(n) >= 0) return Mood.Art;
             if (Regex.IsMatch(n, "rookery_|music|midi|utau|musescore|synthv|lilypond|compose_song|suno|udio_generate|synthesiz.*song"))
@@ -72,14 +73,14 @@ namespace Moonleaf
             if (m == Mood.Art) ArtPose = pose;
             if (m == Mood.Study) StudyPose = pose;
             if (m == Mood.Complete) Completions++;
-            Busy = m == Mood.Complete ? 0 : now + 90;
+            Busy = m >= Mood.Pointer ? now + 4 : m == Mood.Complete ? 0 : now + 90;
             // A generic completion often follows a more specific tool-start event.
             if ((Last == Mood.Composing || Last == Mood.Art) && now < Until && (m == Mood.Writing || m == Mood.Thinking))
                 return;
             if (m == Mood.Thinking && now < Until && Last != Mood.Complete && Last != Mood.Approval && Last != Mood.Idle)
                 return;
             Last = m;
-            Until = now + (m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
+            Until = now + (m >= Mood.Pointer ? 3 : m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
         }
 
         public void Line(string line, double now)
@@ -292,7 +293,7 @@ namespace Moonleaf
         {
             foreach (string m in new[]
             {
-                "Thinking", "Downloading", "Writing", "Reading", "Researching",
+                "Pointer", "Typing", "Processing", "Permission", "Complete", "Error", "Thinking", "Downloading", "Writing", "Reading", "Researching",
                 "Composing", "Painting", "PixelArt", "Sculpting", "Reflecting", "Learning", "Remembering"
             }
 

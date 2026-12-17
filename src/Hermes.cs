@@ -132,9 +132,9 @@ namespace Moonleaf
             E(x - 1, y - 17, 25, 9, shade);
             for (int i = -22; i <= 20; i++)
             {
-                int yy = i < -14 ? -9 : i < -6 ? -7 : i < 1 ? -6 : i < 10 ? -8 : -7;
-                if (i == -15 || i == -14 || i == 0 || i == 1 || i == 11)
-                    yy -= 2;
+                int d = Math.Abs(i);
+                int yy = d >= 18 ? -8 : d >= 7 ? -10 : d >= 5 ? -9 : i < 1 ? -7 : -8;
+                if (i == -14 || i == 1 || i == 12) yy--;
                 R(x + i, y - 20, 1, 21 + yy, hair);
                 P(x + i, y + yy + 1, shade);
             }

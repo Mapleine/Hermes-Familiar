@@ -10,6 +10,11 @@ namespace Moonleaf
             return x >= -19 && x <= 20 && y >= 81 && y <= 115 || x >= -21 && x <= -10 && y >= 64 && y <= 83;
         }
 
+        public static bool HitsDial(int x, int y)
+        {
+            return x >= 3 && x <= 16 && y >= 90 && y <= 108;
+        }
+
         void Observatory()
         {
             // A high clerestory, two carved pilasters and gathered velvet.
@@ -166,8 +171,15 @@ namespace Moonleaf
             R(-12, 109, 24, 1, oak);
             P(11, 86, light);
             E(-5, 99, 4, 4, ink);
-            D(-5, 99, 3, 3, Playing ? mint : gold);
-            P(-5, 98, white);
+            if (Playing)
+            {
+                R(-7, 97, 2, 5, mint);
+                R(-4, 97, 2, 5, mint);
+            }
+            else
+                for (int i = 0; i <= 4; i++)
+                    R(-7 + i, 96 + (i + 1) / 2, 1, 7 - 2 * ((i + 1) / 2), mint);
+            P(-7, 98, white);
             if (Playing)
             {
                 for (int i = 0; i < 2; i++)

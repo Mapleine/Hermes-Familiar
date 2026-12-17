@@ -27,6 +27,18 @@ class WindowTest
             form.Show();
             Field<Timer>(form,"tick").Stop();
             var art=Field<Library>(form,"art");
+            var sound=Field<Options>(form,"sound");
+            int station=sound.Station;
+            Click(form,9,102);
+            if(sound.Station!=(station+1)%4 || Field<Radio>(form,"radio").Playing) throw new Exception("dial");
+            int scale=Field<int>(form,"scale");
+            var wheel=new MouseEventArgs(MouseButtons.None,0,(9+Library.X)*scale/2,(102+Library.Y)*scale/2,120);
+            typeof(Control).GetMethod("OnMouseWheel",Private).Invoke(form,new object[]{wheel});
+            if(sound.Station!=station || Library.HitsDial(-5,99) || !Library.HitsRadio(-5,99))
+                throw new Exception("wheel or power");
+            int palette=sound.Theme;
+            Click(form,88,132);
+            if(sound.Theme==palette) throw new Exception("desk diamond");
             bool on=art.LampOn;
             for(int step=0;step<8;step++)
             {
@@ -45,15 +57,19 @@ class WindowTest
             var entries=menu.Items.OfType<ToolStripMenuItem>().ToArray();
             Console.WriteLine(String.Join(" / ", entries.Select(i=>i.Text)));
             if(entries.Length!=8) throw new Exception("root menu");
+            var computer=entries.First(i=>i.Text=="Animations").DropDownItems.OfType<ToolStripMenuItem>()
+                .Single(i=>i.Text=="Computer use");
+            if(computer.DropDownItems.Count!=4) throw new Exception("computer menu");
             var forecast=entries.First(i=>i.Text.StartsWith("Weather"));
             foreach (var option in forecast.DropDownItems.OfType<ToolStripMenuItem>().Take(9))
             {
                 option.PerformClick();
                 if(Library.Skies[art.WeatherMode]!=option.Text) throw new Exception("weather selection");
             }
+            Console.WriteLine("Peak working set (bytes) " + System.Diagnostics.Process.GetCurrentProcess().PeakWorkingSet64);
             entries.Last().PerformClick();
             if(!form.IsDisposed) throw new Exception("close");
-            Console.WriteLine("PASS top diamond, lamp, weather menu and menu exit");
+            Console.WriteLine("PASS diamonds, dial, wheel, lamp, computer scenes, weather and exit");
         }
     }
 }

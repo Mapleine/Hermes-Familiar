@@ -39,7 +39,7 @@ namespace Moonleaf
         readonly Label countdown = new Label();
         readonly Button accept = new Button();
         readonly int limit;
-        internal bool Once;
+        internal bool Once, Session;
         Bitmap stamp;
         readonly Options audioPrefs = new Options();
         float zoom = 1;
@@ -234,7 +234,7 @@ namespace Moonleaf
 
         internal Action<string> CopyText = text => Clipboard.SetText(text, TextDataFormat.UnicodeText);
         readonly Risk risk;
-        public Letter(Rectangle a, string command = null, string description = null, string surface = null, int seconds = 0, bool demo = false, Question[] pages = null)
+        public Letter(Rectangle a, string command = null, string description = null, string surface = null, int seconds = 0, bool demo = false, Question[] pages = null, bool allowSession = false)
         {
             questions = pages;
             bool asking = questions != null;
@@ -303,14 +303,21 @@ namespace Moonleaf
                 if (direct)
                 {
                     var review = new Button();
-                    ButtonAt(review, "Review in Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
+                    ButtonAt(review, allowSession ? "This session" : "Review in Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
                     {
-                        if (demo)
+                        if (demo && !allowSession)
                         {
                             review.Text = "Sample only";
                             return;
                         }
 
+                        if (allowSession)
+                        {
+                            if (!accept.Enabled || shown.Elapsed.TotalSeconds < 1.2 || shown.Elapsed.TotalSeconds >= limit) return;
+                            Session = true;
+                            Close();
+                            return;
+                        }
                         if (!FocusHermes())
                             review.Text = "Open Hermes manually";
                     });
@@ -354,6 +361,7 @@ namespace Moonleaf
                     });
                     copy.AccessibleName = "Copy full approval request and risk estimate";
                     accept.Enabled = false;
+                    if (allowSession) review.Enabled = false;
                     timer.Interval = 200;
                     timer.Tick += delegate
                     {
@@ -365,7 +373,10 @@ namespace Moonleaf
                             Close();
                         }
                         else if (shown.Elapsed.TotalSeconds >= 1.2)
+                        {
                             accept.Enabled = true;
+                            if (allowSession) review.Enabled = true;
+                        }
                     };
                     Shown += delegate
                     {
@@ -482,7 +493,7 @@ namespace Moonleaf
             return Encoding.UTF8.GetString(Convert.FromBase64String(s));
         }
 
-        public static int Run()
+        public static int Run(bool allowSession = false)
         {
             using (var reader = new StreamReader(Console.OpenStandardInput(), Encoding.ASCII))
             {
@@ -506,21 +517,22 @@ namespace Moonleaf
                             owns = true;
                         }
 
-                        bool once = false;
+                        bool once = false, session = false;
                         if (owns && clock.Elapsed.TotalSeconds < timeout - 1)
                         {
                             using (var e = new EventWaitHandle(false, EventResetMode.ManualReset, Flag))
-                            using (var card = new Letter(FindLibrary(), command, reason, surface, timeout - (int)Math.Ceiling(clock.Elapsed.TotalSeconds)))
+                            using (var card = new Letter(FindLibrary(), command, reason, surface, timeout - (int)Math.Ceiling(clock.Elapsed.TotalSeconds), allowSession: allowSession))
                             {
                                 e.Set();
                                 Application.Run(card);
+                                session = allowSession && card.Session && clock.Elapsed.TotalSeconds < timeout;
                                 once = card.Once && clock.Elapsed.TotalSeconds < timeout;
                                 e.Reset();
                             }
                         }
 
                         using (var writer = new StreamWriter(Console.OpenStandardOutput(), Encoding.ASCII))
-                            writer.WriteLine(id + " " + digest + " " + (once ? "once" : "deny"));
+                            writer.WriteLine(id + " " + digest + " " + (session ? "session" : once ? "once" : "deny"));
                         return 0;
                     }
                     finally

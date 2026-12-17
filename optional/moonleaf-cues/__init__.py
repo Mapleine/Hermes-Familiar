@@ -1,4 +1,4 @@
-﻿"""Moonleaf on Windows. Tool cues, single-use approvals and local gateway questions."""
+"""Moonleaf on Windows. Tool cues, scoped approvals and local gateway questions."""
 import base64
 import asyncio
 import contextvars
@@ -106,7 +106,8 @@ def on_start(tool_name="", args=None, **kwargs):
     return None
 
 def _decode_decision(request, raw):
-    # Only an exact, explicit, single-use answer to this request grants consent.
+    if "session" in request.allowed_choices and raw.rstrip(b"\r\n") == f"{request.request_id} {request.digest} session".encode("ascii"):
+        return request.respond("session")
     expected = f"{request.request_id} {request.digest} once".encode("ascii")
     if raw.rstrip(b"\r\n") == expected and "once" in request.allowed_choices:
         return request.respond("once")
@@ -124,12 +125,16 @@ def present(request):
     if timeout < 3:
         return request.respond("deny")
     lines = [request.request_id.encode("ascii"), request.digest.encode("ascii"), str(timeout).encode("ascii")]
-    for field in (request.command, request.description, request.surface):
+    session = "session" in request.allowed_choices
+    reason = request.description
+    if session:
+        reason += "\nThis session covers matching requests: " + ", ".join(request.pattern_keys)
+    for field in (request.command, reason, request.surface):
         lines.append(base64.b64encode(field.encode("utf8")))
     # Neither the command line nor a temporary file ever contains the request.
     try:
         result = subprocess.run(
-            [str(helper), "--letter"], input=b"\n".join(lines)+b"\n",
+            [str(helper), "--letter-session" if session else "--letter"], input=b"\n".join(lines)+b"\n",
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
             cwd=str(helper.parent), creationflags=subprocess.CREATE_NO_WINDOW,
             timeout=timeout+0.3,

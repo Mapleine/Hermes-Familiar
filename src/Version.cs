@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 
 #if LETTER_HELPER
 [assembly: AssemblyTitle("Hermes Familiar letter helper")]
@@ -8,6 +8,6 @@ using System.Reflection;
 [assembly: AssemblyDescription("Hermes-chan desktop companion and Moonleaf Library letters")]
 [assembly: AssemblyCompany("Mapleine")]
 [assembly: AssemblyProduct("Hermes Familiar")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyInformationalVersion("1.4.0")]

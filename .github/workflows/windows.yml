@@ -1,0 +1,29 @@
+name: Familiar Windows
+on:
+  push:
+    branches: [main, 'familiar/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build companion and matched helper
+        run: .\Build.ps1
+      - name: Render every scene and synthesize every score
+        run: .\Test.ps1
+      - name: Test native controls and log peak memory
+        run: |
+          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $compiler /nologo /target:exe /optimize+ /out:window_test.exe /main:WindowTest window_test.cs src\*.cs
+          if ($LASTEXITCODE) { throw "Window test build failed" }
+          .\window_test.exe
+          if ($LASTEXITCODE) { throw "Control check failed" }
+          python test_bridge.py
+          if ($LASTEXITCODE) { throw "Cue test failed" }

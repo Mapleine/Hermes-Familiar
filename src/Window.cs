@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using EventWaitHandle = System.Threading.EventWaitHandle;
 using EventResetMode = System.Threading.EventResetMode;
 using System.Drawing;
@@ -165,7 +165,7 @@ namespace Moonleaf
             "Cat pats",
             "Hello!",
             "Art studio",
-            "Learning and reflection"
+            "Learning and reflection", "Pointing", "Typing", "Processing", "Permission"
         };
         IntPtr dc, dib, old, bits;
         int[] pixels;
@@ -470,7 +470,7 @@ namespace Moonleaf
             }
             if (letterLive || questionLive || activity.Waiting)
             {
-                m = Mood.Approval;
+                m = m == Mood.Permission && !questionLive ? m : Mood.Approval;
                 desired = -1;
             }
 
@@ -816,15 +816,25 @@ namespace Moonleaf
             }, notices);
             Add(mail, "Try a sample letter", delegate
             {
-                new Letter(Bounds, "Read the catalogue of spring flowers", "Preview only. No action will run.", "Library practice", 60, true).Show();
+                new Letter(Bounds, "Read the catalogue of spring flowers", "Preview only. No action will run.", "Library practice", 60, true, allowSession: true).Show();
             });
             Add(mail, "Try a sample question", delegate {
                 Letter.SampleQuestion(Bounds).Show();
             });
             poses.Add(new ToolStripSeparator());
+            var computer = Add(poses, "Computer use", delegate {}).DropDownItems;
             for (int i = 0; i < labels.Length; i++)
             {
                 var m = (Mood)i;
+                if (m >= Mood.Pointer)
+                {
+                    Add(computer, labels[i], delegate
+                    {
+                        if (!Visible) Show();
+                        Peek(m, 8, 0);
+                    });
+                    continue;
+                }
                 var entry = Add(poses, labels[i], delegate
                 {
                 });
@@ -929,6 +939,8 @@ namespace Moonleaf
                     SetPalette(sound.Theme >= Library.Automatic ? 0 : (sound.Theme + 1) % Library.Automatic);
                 else if (Math.Abs(LocalX(e.X)-33)<=13 && LocalY(e.Y)>=69 && LocalY(e.Y)<=103)
                     ToggleLamp();
+                else if (Library.HitsDial(LocalX(e.X), LocalY(e.Y)))
+                    Tune((sound.Station + 1) % Radio.Channels.Length);
                 else if (Library.HitsRadio(LocalX(e.X), LocalY(e.Y)))
                 {
                     radio.Toggle();
@@ -971,11 +983,11 @@ namespace Moonleaf
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-            if (args.Length == 1 && (args[0] == "--letter" || args[0] == "--question"))
+            if (args.Length == 1 && (args[0] == "--letter-session" || args[0] == "--letter" || args[0] == "--question"))
             {
                 try
                 {
-                    return args[0] == "--question" ? Letter.Ask() : Letter.Run();
+                    return args[0] == "--question" ? Letter.Ask() : Letter.Run(args[0] == "--letter-session");
                 }
                 catch (Exception)
                 {

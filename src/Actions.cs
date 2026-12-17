@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Moonleaf
 {
@@ -215,6 +215,7 @@ namespace Moonleaf
                 x += Wave(32, 2);
             }
 
+            if (m >= Mood.Pointer) gaze = 1;
             if (m == Mood.Idle && Variant >= 2)
                 gaze = 1;
             if (m == Mood.Art)
@@ -266,6 +267,11 @@ namespace Moonleaf
             if (m == Mood.Study || (m == Mood.Idle && Variant == 5))
             {
                 Study(x, y);
+                return;
+            }
+            if (m >= Mood.Pointer)
+            {
+                Computer(m);
                 return;
             }
             if (m == Mood.Downloading)
@@ -424,3 +430,4 @@ namespace Moonleaf
         }
     }
 }
+

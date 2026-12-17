@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Moonleaf
 {
@@ -85,7 +85,11 @@ namespace Moonleaf
                 "Deep reflection",
                 "Skill sparks",
                 null
-            }
+            },
+            {"Chasing the cursor",null,null},
+            {"Moonlight keys",null,null},
+            {"Counting stars",null,null},
+            {"Sealed with a star",null,null}
         };
         void Headphones(int x, int y)
         {
