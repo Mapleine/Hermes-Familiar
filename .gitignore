@@ -17,3 +17,10 @@ frames/
 *.7z
 .vs/
 /Familiar-pair.sha256
+
+.DS_Store
+macos/.build/
+*.app/
+tools/RadioBake/bin/
+tools/RadioBake/obj/
+dist/

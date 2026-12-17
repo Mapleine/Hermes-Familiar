@@ -11,6 +11,9 @@ def module(name,path):
     sys.modules[name]=mod
     spec.loader.exec_module(mod)
     return mod
+# Our subprocess is mocked. The platform flag is absent on non-Windows test hosts.
+if not hasattr(subprocess, "CREATE_NO_WINDOW") and "--window" not in sys.argv:
+    subprocess.CREATE_NO_WINDOW = 0
 root=Path(sys.argv[1])
 api=module("hermes_test_contract",root/"hermes_cli"/"approval_transport.py")
 plugin=module("moonleaf_test",Path(sys.argv[2])/"__init__.py")

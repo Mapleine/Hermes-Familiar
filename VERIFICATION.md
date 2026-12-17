@@ -1,43 +1,15 @@
-# Hermes Familiar 1.3.0 · Windows verification
+# Hermes Familiar 1.4.0 · verification
 
-Unsigned Windows build based on the 1.2.0 candidate. Testing used staged installations and synthetic requests. No live Hermes configuration, approval policy or installed helper was changed.
+Tested 17 December 2026. Results describe this release candidate. Test measurements include initialization and exercise different workloads.
 
-## Approval regressions
-
-The fixtures in `test.cs` reconstruct the operations described in seven advisory samples. They contain no private requests. Each fixture is passed as text to the static analyzer and request formatter. Each check covers the level, key effects and inclusion of the complete command and estimate in the copyable text.
-
-| Sample | Result | Effects |
-| --- | --- | --- |
-| #027 | CAUTION | Remote metadata download, saved response and Python JSON inspection |
-| #028 | LOW | Local CIM hardware and NVIDIA GPU queries |
-| #029 | CAUTION | Python here-document rewrites scripts |
-| #030 | LOW | Python reads local inventory JSON and prints metadata |
-| #031 | CAUTION | Script edit includes curl resume options and cleanup code as text |
-| #032 | CAUTION | Parallel ranges, file append and removal of named temporary chunks |
-| #033 | LOW | Local listeners and Windows firewall event records |
-
-Counterexamples include mixed temporary and permanent deletion, recursive removal, wildcard targets, unknown code, sensitive reads, dynamic filenames, GPU changes, output redirection and a destructive command after a Python block. Ratings are advisory and cannot establish the safety of a command.
-
-## Other checks
-
-- All 50 scenes passed a 2,400-frame render sweep with hand counts and desk opacity. Separate checks cover the drawer, meter timing, eight palettes, saved preferences, four automatic selections, seven sizes and 288 weather comparisons. At a fixed daylight setting the 46 unchanged Moonleaf scenes matched the previous source over 48 frames each.
-- All 20 scores and nine ambient loops passed the offline audio checks.
-- Practice Windows letters displayed all three ratings and Copy request. Closing returned deny. The clipboard retry test used an isolated sink. Zoom, selection, Unicode, scrolling, stale and duplicate responses, question batches, menu exit and smoke checks passed.
-- The installed Hermes transport contract was exercised with synthetic requests. Mismatched and overbroad responses failed closed. The plugin launches the letter helper from its own directory on demand.
-- Upgrade rehearsals used copies of 1.2.0 with a standalone library, an existing profile plugin and a missing profile helper. Rollback restored the original file inventories and hashes. The updater checks both binary hashes from `Familiar-pair.sha256`. The manifest checks package consistency and is not a code signature.
-
-## Windows build SHA-256
-
-| File | SHA-256 |
+| Target | Evidence |
 | --- | --- |
-| Hermes-chan.exe | `6CDEBCADE2FCD1B6E433E0F08DF201205756E789C61AA2736896CC9C90653019` |
-| MoonleafLetter.exe | `CBC157B9B0C892122056AA18BE2DAE3FB1F360AFFA4DDB8D982A73579A4FF2B5` |
+| Windows | [Native Windows run](https://github.com/Mapleine/Hermes-Familiar/actions/runs/50007412913) compiled the WinForms app and helper, exercised four stations and 20 scores, and checked 54 scenes across 2,592 renders. The control test passed both diamonds, lamp, tuning, wheel, computer submenu, weather and exit. It recorded 56,762,368 bytes peak working set |
+| Mac | The Apple silicon release passed 18 sweeps of 2,592 frames each, including every palette and both lamp states. The sheet was visually reviewed. The microbenchmark measured 0.88 ms per draw plus 4× bitmap conversion on this machine |
+| AppKit | The isolated debug harness clicked both diamonds including at half scale, toggled window level and reloaded preferences. It tested power, stopped and live tuning, wraparound and previous/next with player volume zero. Repeated sample approval, session and denial clicks closed cleanly. Peak resident set size during this exercise was 140,279,808 bytes |
+| Audio | Each of four stations loaded five stereo AAC files in the Mac bundle. The source is the Windows Orchestra at 24 kHz using 1,200-frame blocks and the default Windows gain |
+| Letters | The helper denied an unattended request. Malformed input, mismatched IDs, unauthorized session choices, timeout, stale requests and question encoding were tested. The host contract checks used synthetic requests. Desk tests covered a temporary Unix socket, grant and revocation, delivery-mode isolation and alternating SSH and native polls. Native status checks also succeeded against the live desk without answering any real requests |
 
-Each local rebuild creates a fresh pair manifest. The hashes above apply to the packaged binaries.
+The supplied Windows pair was cross-compiled with Roslyn and .NET Framework 4.8 references. Windows CI built the same application source with the Framework compiler. Those binaries can differ. Windows is unsigned. macOS is ad-hoc signed for local use. The audio checks do not establish perceptual equality through different speakers. Full interactive listening, sustained idle profiling, real desktop dispatch, in-place workstation upgrades and public signing remain outside these results.
 
-## Final release audit
-
-- The published 1.0.0 portable ZIP passed upgrade and full file-hash rollback. The 1.2.0 preview passed portable, paired and missing-helper rehearsals. Retired originals are recognized by relative path and SHA-256 and preserved in the rollback backup.
-- Cometline Sessions opens with Starfall Foundry on a fresh profile. The previous Cometline index migrated and survived a preferences save. Muted playback passed all four stations and all nine skies.
-- Live approval, Copy Request and clarification delivery were reported by the maintainer before the station swap. Automated tests used synthetic data. Complex read-only PowerShell may still draw a cautious rating.
-- MIT covers application and plugin code. See ASSET-LICENSE.md for creative content, including procedural work. No external runtime, Python package, third-party font, private audio master or retired archive is bundled.
+For reproduction and the final release checklist see [Release](docs/Release.md). Historic 1.3 evidence remains in Git.

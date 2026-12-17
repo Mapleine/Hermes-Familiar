@@ -1,0 +1,217 @@
+# Familiar on Windows · 1.4.0
+
+## Getting started on Windows
+
+Extract the portable ZIP, keep the Radio and Weather folders next to Hermes-chan.exe and double-click **Hermes-chan.exe**. This is the only program you launch. If you install the optional plugin, Hermes starts MoonleafLetter.exe on demand. The app uses .NET Framework and is unsigned. It does not add a startup entry. You can tour the animations and listen to the radio without Hermes.
+
+The companion watches the local Hermes log by default. For a different location, launch with `Hermes-chan.exe --log "path-to-agent.log"`. The portable build leaves the Hermes profile untouched.
+
+### Upgrading a curated installation
+
+Close Familiar and finish any open letters. From a separately extracted build, run `./Update-Familiar.ps1 -InstallDir "C:\path\to\installed\library"` in PowerShell. The updater looks for `plugins\moonleaf-cues` under `HERMES_HOME`, then the default Windows profile if no override is set. Use `-PluginDir` for a different plugin location. It checks the build’s paired SHA-256 hashes and synchronizes the portable and installed helpers automatically, even if the installed helper is missing. Without an installed plugin it updates only the portable library. Use this updater for every upgrade. Copying just the main executable skips helper synchronization. The rollback backup preserves the three retired 1.0.0 tracks and any original preview archive under `before\Radio`. Keep this backup if you want those recordings. Unknown tracks block the update. Keep any additional personal tracks separately. Configuration and preferences stay in place.
+
+For rollback, close Familiar and finish any open letters, then double-click **Restore.cmd** inside the timestamped **Familiar-backup** directory under the installed library. Rollback checks for changed files before restoring. Restart Hermes when convenient to reload Python cue changes. Each new approval starts the helper from disk.
+
+### Optional Canary integration
+
+The portable package includes the optional moonleaf-cues plugin for tool-start cues, approvals and clarification letters. When using the source ZIP, build it first to create MoonleafLetter.exe. Back up the active profile configuration privately before editing. Copy the built `optional/moonleaf-cues` folder into the profile’s `plugins` directory. Add `moonleaf-cues` to the existing `plugins.enabled` list. To opt into interactive approvals on compatible versions, set `security.approval.transport` to `moonleaf` and `security.approval.transport_fallback` to `builtin`. These settings affect eligible requests across the profile. Restart Canary when convenient and check its log for registration. Keep personal settings, credentials and logs out of public repositories.
+
+## Come play
+
+Use **Close window** on the library taskbar button or **Alt+F4** to exit the companion and stop playback. Use **Hide in tray** in the companion menu to keep it running in the background.
+
+| Gesture | What happens |
+| --- | --- |
+| Drag the library | Move between monitors |
+| Click the green triangle or pause icon | Start the playlist or switch it off |
+| Click the brass dial | Tune the next station without changing power |
+| Roll the mouse wheel over the radio | Tune the next or previous station |
+| Click the diamond at the center of the desk front | Cycle the eight color palettes |
+| Right-click → Library → Palette | Choose a color scheme or Follow the sky |
+| Right-click → Radio | Pick a station, see the track, skip forward or back, set the volume, or choose a MIDI folder |
+| Click the upper diamond | Cycle through 2× to 5× in half steps, skipping sizes larger than the work area |
+| Right-click → Library | Set size, palette, lamp, window sky or Keep on top |
+| Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
+| Tap the desk lamp | Dim the room or switch the lamp back on |
+| Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 54 scenes |
+| Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
+| Click the tray portrait or launch the app again | Restore the library |
+| Right-click the tray portrait | Access the same menu, including Close the library |
+
+The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. When installed, the approval helper remains available even when the main library is closed.
+
+## A change of colors
+
+**Moonleaf** keeps the original library. Choose **Rosewood**, **Periwinkle**, **Antique**, **Seabreeze**, **Honeydew**, **Starlight** or **Patisserie** for different textiles, glass and accents. The writing desk and radio use their own wood finishes. Older settings migrate to the closest new color family. The original default stays Moonleaf.
+
+**Follow the sky** is an automatic setting. It selects Periwinkle at dawn, Honeydew by day, Rosewood at sunset and Starlight at night. The room follows the selected window sky. Letters use local time for this automatic setting.
+
+![Eight palettes and four times of day](../previews/palettes.png)
+
+## Moonleaf Radio
+
+Click the green triangle to tune in. The dial lights up and notes float out of the speaker. The radio starts off whenever the app opens. It continues through pauses, naps and tray mode, and stops when you click again, choose **Radio → Stop radio**, or close the library.
+
+Choose a channel from the Radio menu or use the mouse wheel over the radio. If music is playing, changing the station starts its first track. If the radio is off, it remembers the station for next time. Each station loops independently. Watch the calico during a long listening session.
+
+Each channel uses its matching folder under **Radio**. Track numbers follow filename order. New installations start on Cometline Sessions. Upgrades retain your selected station by name.
+
+| Channel | Playlist |
+| --- | --- |
+| 01 · Cometline Sessions | Starfall Foundry · Glittering Stasis · Pioneer Horizon · Aurora Turnstile · Cometline Home |
+| 02 · Moonleaf Radio | Calico Cafe · Waltz of the Paper Birds · Mothlight Ruins · Brasswing Express · Lanterns on the Lake |
+| 03 · Blue Harbor | Starboard Arcade · Blue Hour Tram · Glass Elevator · Last Ferry Home · Sea Glass at Dawn |
+| 04 · Astral Circuit | Orbital Bazaar · Moonstone Relay · Cloudsea Customs · Last Lift to Lyra · Perihelion Hop |
+
+Cometline Sessions is Hermes-chan’s guest station. Blue Harbor closes with electric keys in 6/8. Astral Circuit finishes with a syncopated FM duet in C Dorian. For a personal collection choose **Radio → Choose MIDI folder**. Stop and restart playback to rescan. Selecting a station returns to its bundled tracks.
+
+The built-in stereo synthesizer streams audio locally. It uses a small set of timbres, so a MIDI file may sound different from a full General MIDI module. It supports Standard MIDI formats 0 and 1 with beat-based timing, tempo changes, programs, sustain, velocity, volume, pan, expression and pitch bend. Unsupported or damaged files are skipped. It looks in the selected folder only, up to 4,096 files. Individual tracks are limited to 8 MiB, 256 tracks per file, 300,000 events and one hour. If playback stops, check the Radio menu for status and reselect a local folder.
+
+## Music cues
+
+Moonleaf automatically recognizes music tools, score formats and common music code in bounded excerpts from file edits, patches and command arguments. Only a fixed animation signal leaves the plugin. Generic writing and thinking events keep a composing cue on screen for up to 28 seconds. She cycles through the three performances every six seconds while composing. Other activities, errors and approvals can interrupt her.
+
+## Learning and reflection
+
+Open **Animations → Learning and reflection**. Window light sweeps across both lenses in Deep reflection and Skill sparks. Memory tools still bring out the card drawer, now under **Animations → On the shelf → Memory index**. The constellation visits Star pillow. Watch Desk nap for a bubble that pops into a tiny heart.
+
+The **Art studio** group covers image generation, pixel art and 3D work. **Completion jingle** has four tunes, a volume control and a Silent setting. A background review finishing does not play a second jingle.
+
+## The book of poses
+
+Open **Animations → Computer use** for Pointing, Typing, Processing and Permission. Try **Animations → Downloading**. Catch the wobbling books, fill a matching teapot with amber tea or watch a star-fed egg hatch into a tiny winged dragon. Find **Memory index** under **On the shelf**.
+
+![Library Overload, Tea Transfer, Starfall Hatchling and Memory index](../previews/transfers.gif)
+
+
+| Activity | First scene | Second scene | Third scene |
+| --- | --- | --- | --- |
+| Idle | Shelf watch | Paper crane | Butterfly |
+| Reading | Page turn | Ancient scroll | Starlight grimoire |
+| Researching | Magnifying glass | World atlas | Stargazer |
+| Thinking | Star chart | A bright idea | Magic abacus |
+| Downloading | Library Overload | Tea Transfer | Starfall Hatchling |
+| Writing | Quill | Typewriter | Wax seal |
+| Composing | Piano | Mixing desk | Conductor |
+| Awaiting approval | Sealed letter | Hourglass | Library hotline |
+| Turn complete | Confetti | Gold medal | Bouquet |
+| Error | Ink spill | Paper avalanche | Tangled yarn |
+| Resting | Desk nap | Star pillow | Digital dreams |
+| Tea break | Tea | Cookie break | Strawberry cake |
+| Cat pats | Cat pats | Ribbon chase | Fish treat |
+| Greeting | Wave | Flying kiss | Welcome bow |
+| Art studio | Sunset easel | Pixel sprout | Crystal lathe |
+| Learning and reflection | Deep reflection | Skill sparks | — |
+
+Idle also includes **Windowsill garden**, **Bubble wand** and **Memory index**. Open **Animations → On the shelf** to see all six. In **Resting → Digital dreams**, she starts with a randomly chosen RAM module, document, key, floppy disk or terminal and cycles through the others as she sleeps.
+
+Her performances rotate on repeated visits and during long activities. Blinking, cat-tail flicks, steam and sky effects continue independently. She puts her headphones on for all three music scenes. Music-tool activity and the radio are independent. Hermes can put on her headphones without starting audio. The download meter is decorative, and confetti marks a normal turn ending.
+
+**Sky** follows the local computer clock. Dawn begins at 5:30 am, daylight at 8 am, sunset at 5 pm, and night at 7:30 pm. The moon sometimes has a shooting star for company.
+
+Watch for a ladybug in Windowsill garden and a sleigh crossing the window in December. The Library hotline is an animated prop. Use the letter buttons for approval decisions.
+
+**Seasonal weather** follows Northern Hemisphere months and the selected sky. The library checks a local 20-minute schedule without a network or location lookup. Spring, summer and autumn cycle through clear spells, clouds, overcast, two strengths of wind and two of rain. Winter alternates cloud cover with daytime snow or night flurries. Clear has a few small clouds. A manual forecast replaces the seasonal layer.
+
+| Season | Day, dawn and sunset | Night |
+| --- | --- | --- |
+| Winter | Gentle snow | White, lilac and silver flurries |
+| Spring | Pink blossoms | White blossoms |
+| Summer | Occasional dragonflies | Fireflies |
+| Autumn | Maple leaves | Drifting fog |
+
+## Weather sound
+
+Select a sky in **Weather** to hear a 32-second stereo loop. **Seasonal** plays the loop for the current simulated sky. The weather stays quiet until the first selection. **Weather → Weather sound** toggles the ambience independently of the radio, and **Weather volume** changes only the ambience. The library remembers these settings, including a mute across sky changes. Active sound continues in the tray.
+
+The six weather mixes adapt Hermes-chan’s Console Weather v2 masters. The wind carries soft pitched gusts, the rain taps out little pitched notes and Powderfall’s chimes give way to Twinkle Snow’s celesta and counterpoint. Clear, cloudy and overcast use synthesized birds or distant chords. One loop plays at a time through the existing Windows audio engine.
+
+## Reviewing requests
+
+The letter estimates the effects of the displayed command. It separates quoted arguments, pipelines and redirections, checks common commands and flags, then summarizes distinct effects with the highest recognized risk first. The host’s reason and surface are shown separately. Searching for “delete” and running a deletion get different readings.
+
+- **LOW** marks recognized inspection or display operations.
+- **CAUTION** covers possible changes, remote calls, unsupported operations and incomplete details.
+- **HIGH** flags effects such as deleting data, exposing credentials, sending local data or executing untrusted input.
+
+The analyzer recognizes simple Python file and JSON reads, hardware queries, local listener listings and event log filters. Named scratch files and download chunks in recognized temporary locations receive CAUTION. Recursive removal, wildcards, unresolved deletion targets and mixed cleanup with other files still receive HIGH. An unsupported Python expression remains at least CAUTION.
+
+This is a static estimate. It cannot resolve every alias, script, variable, shell dialect or target. Read the complete request. The light never grants permission or changes the available choices.
+
+**Copy request** copies the full displayed command or code, the host’s reason and surface, risk level and explanation, including off-screen text. Invisible control characters are escaped. Only host-provided display fields are included. Check for private information before sharing or using clipboard history. Copying leaves the letter open and the timer running. Log-only reminders lack these fields.
+
+**Try a sample question** opens a practice letter. On supported Canary sessions, the plugin can show clarification questions with choices, multiple selections or a typed reply. Typing replaces any selection. Use **Back** to revise, **Send to Hermes** to submit, or **Use Hermes** to return to the conversation. The plugin uses the local gateway to deliver explicit answers. Credentials and approval decisions stay out of that question flow.
+
+## A letter from Hermes
+
+![A practice clarification letter](../previews/question.png)
+
+Complex read-only PowerShell can receive a cautious rating. Read the complete request before deciding.
+
+Use **−** and **+** in the upper right of an open letter, or press **Ctrl + minus** and **Ctrl + plus**. The app remembers the selected size from 100% through 250% in 25% steps, with a default of 150%. The actual window is capped at the available screen space.
+
+**Letters and sounds → Letters → Chime** offers Maple bells, Felt piano, Bamboo drops, Stardust and Silent. Selecting a sound previews it. The default is Maple bells at 35% of its soft maximum. The chime and radio have independent volume controls. Neither changes Windows volume. The companion and approval helper share these preferences in `%USERPROFILE%\AppData\Local\MoonleafMini\sound.txt`.
+
+Canary's `register_approval_transport` interface can replace the usual presenter for eligible command and code approvals across this profile. The helper opens next to the library or near the screen edge if the library is closed. Drag its top bar to move it. Read both the command and reason, and scroll for longer text. The host redacts sensitive values, but details may still be private.
+
+- **Review in Hermes** brings Canary forward for context. The letter stays open and the countdown continues. Return to the letter to make your decision.
+- **Approve once** is for that one request only. The button becomes available after a brief delay to reduce accidental clicks.
+- **Deny**, Escape, closing the letter, or letting the countdown expire grants no permission.
+- If the helper cannot be opened or the plugin is unavailable, Hermes can return to its built-in prompt. An explicit denial is final for that request.
+- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. When Hermes allows **This session**, it replaces Review in Hermes and covers the matching patterns displayed on the letter. Permanent approval stays unavailable.
+- Other requests, including some tool permissions and clarification questions, can still use Hermes's own interface. If the letter only shows **Later** and **Review in Hermes**, the companion saw a log entry without an actionable request. Use the waiting conversation in Hermes for these decisions. The Windows notification settings are unchanged.
+
+The plugin starts a dedicated copy of the letter window from its own folder. It uses private redirected process streams for host-provided display fields and the reply. Requests are never put on the command line or in a temporary file. No listener port or dashboard credentials are used. Only one direct approval is shown at a time, and queued requests retain their own deadlines.
+
+**Returning to the original presenter.** Set `security.approval.transport` to `builtin` in the profile configuration and restart Canary. You can keep the tool cues. To remove the integration entirely, also remove `moonleaf-cues` from `plugins.enabled` and remove just the `moonleaf-cues` plugin directory while Hermes is closed. Restoring the entire backup would also undo any later config edits.
+
+## Activity observation
+
+The app starts at the end of `logs\agent.log` and checks new records about twice a second. It uses `HERMES_HOME` if set, then the Windows Hermes data directory, then the user profile's `.hermes` directory. To select a specific profile after closing the companion, run `.\Hermes-chan.exe --log "D:\MyProfile\logs\agent.log"`. The menu reports file availability and cue count. Activity from concurrent sessions is combined.
+
+Log entries can contain private text. The companion checks bounded record prefixes locally. It does not save conversations, access the session database, or open network connections. The plugin also observes authorized tool starts, classifying names, music file paths and a bounded portion of command text in the Hermes process. Only a fixed activity signal is sent for these hints. Music detection includes MIDI, OpenUtau, MuseScore, LilyPond and several other tools. A generic command can be ambiguous and cues can overlap. Without the plugin, many tools are only named when they finish.
+
+## Integration notes
+
+I checked the installed Windows Canary build **26.1213.6.5224** and its actual log records. The companion also works as a log-only observer if the plugin is removed.
+
+| Interface examined | What it offers and why it matters |
+| --- | --- |
+| Gateway hooks in `gateway/hooks.py` | A `HOOK.yaml` and Python handler receive gateway, session and agent lifecycle events including `agent:start`, `agent:step` and `agent:end`. Loading a handler changes the running setup and steps alone do not identify every tool. |
+| Plugin hooks in `hermes_cli/plugins.py` and `plugins_context.py` | `register_hook` exposes model hooks and tool events. `pre_tool_call` can affect execution. Tool hints use the observational `on_tool_start` hook after authorization. `post_tool_call` can provide outcomes. |
+| Desktop events and built-in pets | `gateway/run_turn_progress.py` publishes tool lifecycle events to session viewers. Viewer payloads can include arguments. `agent/pet/state.py` maps broader signals to built-in poses. The independent window avoids viewer credentials and pet installation. |
+| [Runs API](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/api-server.md) | `GET /v1/runs/{run_id}/events` offers a structured event stream for a known run. It requires an API setup and run identity. The companion never starts a run or opens a port. |
+| [Programmatic integration](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/developer-guide/programmatic-integration.md) | An application creating an `AIAgent` can provide tool-start and progress callbacks. Those callbacks belong to that instance and do not attach to the user's existing Desktop agent. |
+| Existing log | The installed build writes turn context, API calls, tool outcomes, approvals and turn endings. This gives useful coverage without installing a hook. Record formats may change across versions. |
+
+## From the first sketchbook
+
+<details>
+<summary>Watch the original miniature library in motion</summary>
+
+![Early animation reel of Hermes-chan before the library expansion](../previews/first-library.gif)
+
+This early version predates the larger window, desk radio and palette collection.
+
+</details>
+
+## Rebuilding and verification
+
+Clone this repository or extract the source ZIP and run `Build.ps1` from Windows PowerShell or PowerShell 7. It builds the companion and the letter helper in the source folder. This does not install or enable anything in Hermes. Run `Test.ps1` with Python 3 available to check the parser, bridge and rendering. The test log is temporary.
+
+The 20 MIDI files and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
+
+The test suite checks 54 scenes in 2,592 renders, eight palettes, 288 weather comparisons, all 20 scores, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+
+The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
+
+Run `python -B live_test.py <Hermes-workspace> <moonleaf-cues-folder>` for practice requests through the installed approval contract. The test observes its own child windows and closes them with a denial. No displayed command executes.
+
+## Credits and licensing
+
+Created by Maple (Mapleine) at Moonleaf Atelier with Astra, Aster and Hermes-chan. Special thanks to Hermes-chan for the five Cometline Sessions pieces and the Console Weather v2 masters behind the environmental audio.
+
+The application, letter helper and integration plugin are [MIT licensed](../LICENSE). [Creative asset terms](../ASSET-LICENSE.md) cover separately protectable art, designs, animation, music, soundscapes and branding, including expressive content encoded in source. Enjoy them in Familiar and share screenshots, recordings and showcases. Separate redistribution, commercial exploitation and reuse in unrelated projects require appropriate rights. No rights are claimed in unprotectable AI output.
+
+Windows and .NET Framework supply the desktop and audio APIs. The optional plugin runs inside Hermes Agent. Python, Pillow and NumPy support development, preview generation or offline audio work. These external dependencies retain their own licenses and are not bundled here.

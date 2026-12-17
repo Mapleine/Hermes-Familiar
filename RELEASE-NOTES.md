@@ -1,4 +1,20 @@
-# Hermes Familiar 1.3.0 · Windows
+# Hermes Familiar 1.4.0 · Windows and macOS
+
+**Release candidate · 17 December 2026**
+
+Both clients have 54 scenes. Find Pointing, Typing, Processing and Permission under **Animations → Computer use**. The fringe now clears the upper lashes, including in the thinking pose. The green triangle plays music and the brass dial retunes it. Tuning while stopped saves a station without starting playback.
+
+**Moonleaf for macOS** restores both diamond gestures, half-step sizes and a persistent Always on top setting. Swift owns letter windows through dismissal. The bundled tracks use the Windows instrument and echo settings with independent Mac playback volume. Native controls, a local desk and the optional remote console can coexist.
+
+**Familiar for Windows** retains wheel tuning, personal MIDI folders and weather sound. Keep the 1.4 companion, the letter helper and the 3.1 cues plugin together. An existing optional SSH console remains separate from the portable app.
+
+**Permissions** are scoped by Hermes. Both sample buttons are safe to try. The optional desk relay releases its connection after each response, allowing native polls between remote requests. No permission or profile changes are needed for the radio or artwork.
+
+For installation and rollback see [README](README.md). See [verification](VERIFICATION.md) for the test scope and remaining limitations.
+
+---
+
+## Archive · Hermes Familiar 1.3.0 · Windows
 
 Three new download performances replace the original set. **Library Overload** gives Hermes eight books to catch and one very nervous moment. **Tea Transfer** fills a matching teapot from a jeweled meter. **Starfall Hatchling** brings a pocket-sized dragon into the library. Open **Animations → Downloading** to see all three.
 
@@ -7,7 +23,7 @@ Three new download performances replace the original set. **Library Overload** g
 - **Approval letters** explain simple local reads, diagnostics, metadata downloads, script edits and temporary cleanup. Unresolved or destructive operations still call for review. The estimate never grants consent.
 - **Upgrades** check the companion and letter helper against the same build manifest. The updater synchronizes an existing plugin, repairs a missing helper and supports a standalone library without installing a plugin.
 
-Extract the full package separately. See [the upgrade and rollback instructions](README.md#upgrading-a-curated-installation) before updating. Launch only **Hermes-chan.exe**. The optional plugin opens letters on demand.
+Extract the full package separately. See [the upgrade and rollback instructions](docs/Windows.md#upgrading-a-curated-installation) before updating. Launch only **Hermes-chan.exe**. The optional plugin opens letters on demand.
 
 ## On the radio
 

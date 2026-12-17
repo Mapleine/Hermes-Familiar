@@ -22,6 +22,27 @@ class WindowTest
     [STAThread] static void Main()
     {
         Application.EnableVisualStyles();
+        foreach (string choice in new[] {"Approve once","This session","Deny"})
+        using (var card=new Letter(Rectangle.Empty,"Sample","Practice only","Practice",8,true,allowSession:true))
+        {
+            card.Show();
+            var button=card.Controls.OfType<Button>().Single(b=>b.Text==choice);
+            if(choice!="Deny" && button.Enabled) throw new Exception("grace period");
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            while(!button.Enabled && clock.Elapsed.TotalSeconds<4)
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(20);
+            }
+            button.PerformClick();
+            Application.DoEvents();
+            if(!card.IsDisposed || card.Once!=(choice=="Approve once") || card.Session!=(choice=="This session"))
+                throw new Exception("sample decision " + choice);
+        }
+        using (var unscoped=new Letter(Rectangle.Empty,"Sample","Test","Practice",8,false))
+            if(unscoped.Controls.OfType<Button>().Any(b=>b.Text=="This session"))
+                throw new Exception("unexpected session button");
+        Console.WriteLine("PASS sample choices and session gating");
         using(var form=new Window(new[]{"--smoke"}))
         {
             form.Show();
