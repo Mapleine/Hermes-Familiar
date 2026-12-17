@@ -105,6 +105,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var ambient = 0
     private var tick = 0
     private var variantSeed = 0
+    private var scene: (mood: Mood, variant: Int)?
+    private var pinnedPose: Int?
     private var pinned: (mood: Mood, expires: Date)?
     private let desk = Desk()
     private var chosenPose: Int?
@@ -195,7 +197,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         
         if let p = pinned, now < p.expires { mood = p.0 } else if pinned != nil { pinned = nil }
 
-        if pinned == nil { chosenPose = nil }
+        if pinned == nil {
+            chosenPose = nil
+            pinnedPose = nil
+        }
         if lettersUp && options.letters { mood = .approval }
         if desk.mood == .permission { mood = .permission }
         if !window.isVisible { schedule(interval: 0.30); return }
@@ -208,7 +213,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // screenshots are reproducible between builds.
         art.variant = poses <= 1 ? 0 : Int(now.timeIntervalSince1970 / 90) % poses + variantSeed % poses
         art.variant %= poses
-        if pinned?.0 == mood, let chosenPose { art.variant = chosenPose }
+        if pinned?.0 == mood, let chosenPose {
+            art.variant = chosenPose
+        } else if pinned?.0 == mood {
+            // Keep the pose selected for this reaction until it ends; the
+            // 90-second rotation must not swap scenes mid-animation.
+            if let held = pinnedPose { art.variant = held } else { pinnedPose = art.variant }
+        }
         if pinned == nil && mood == .art { art.variant = activity.artPose % poses }
         if pinned == nil && mood == .study { art.variant = activity.studyPose % poses }
 
@@ -220,7 +231,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         art.shift = 0
 
         let still = mood == .idle || mood == .resting
-        frame += 1
+        // Like ChangeScene/Peek on Windows, a new scene or pose starts at frame
+        // zero. Without this a click reaction resumed the global counter at an
+        // arbitrary phase and looped mid-gesture instead of playing in full.
+        if scene?.mood != mood || scene?.variant != art.variant {
+            scene = (mood, art.variant)
+            frame = 0
+        }
         ambient += still ? 1 : 2
         art.Draw(mood, frame, ambient)
         if options.crt {
@@ -228,6 +245,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             view.show(art.bitmap(scale: 1))
         }
+        frame += 1
 
         schedule(interval: still ? 0.30 : 0.125)
         if tick % 300 == 0 { statusItem?.button?.image = statusImage() }
@@ -293,6 +311,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func pin(_ m: Mood) {
         pinned = (m, Date().addingTimeInterval(3.3))
         chosenPose = nil
+        pinnedPose = nil
+        scene = nil
         lastMood = .idle
         step()
     }
@@ -576,11 +596,15 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
               let m = Mood(rawValue: pair[0]) else { return }
         pinned = (m, Date().addingTimeInterval(8))
         chosenPose = pair[1]
+        pinnedPose = nil
+        scene = nil
         step()
     }
 
     @objc private func resumeAuto() {
         pinned = nil
+        chosenPose = nil
+        pinnedPose = nil
         step()
     }
 
@@ -606,3 +630,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @objc private func quit() { NSApp.terminate(nil) }
 }
+
+#if FAMILIAR_TEST
+extension AppController {
+    var testPinned: Mood? { pinned?.mood }
+    var testMood: Mood { lastMood }
+    var testVariant: Int { art.variant }
+    var testDrawnFrame: Int { max(0, frame - 1) }
+    var testChosenPose: Int? { chosenPose }
+}
+#endif
