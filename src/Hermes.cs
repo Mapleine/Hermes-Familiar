@@ -4,6 +4,7 @@ namespace Moonleaf
 {
     public partial class Library
     {
+        static readonly int[] Fringe = { -8, -8, -8, -8, -8, -10, -10, -10, -11, -10, -10, -10, -10, -10, -10, -10, -9, -9, -7, -7, -7, -7, -7, -9, -8, -8, -8, -9, -9, -10, -10, -10, -10, -10, -11, -10, -10, -10, -10, -10, -8, -8, -8 };
         const int hair = 0x221d39, shade = 0x15142b, plum = 0x3e355c, lilac = 0x71608c, shine = 0xb5a4c7, skin = 0xffdfbd, peach = 0xf8ac8c, rose = 0xce696e, silk = 0xfff3dd, lace = 0xe1b4ae;
         int t;
         int Wave(double p, int a)
@@ -132,9 +133,7 @@ namespace Moonleaf
             E(x - 1, y - 17, 25, 9, shade);
             for (int i = -22; i <= 20; i++)
             {
-                int d = Math.Abs(i);
-                int yy = d >= 18 ? -8 : d >= 7 ? -10 : d >= 5 ? -9 : i < 1 ? -7 : -8;
-                if (i == -14 || i == 1 || i == 12) yy--;
+                int yy = Fringe[i + 22];
                 R(x + i, y - 20, 1, 21 + yy, hair);
                 P(x + i, y + yy + 1, shade);
             }

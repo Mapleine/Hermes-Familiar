@@ -1,3 +1,9 @@
+# Hermes Familiar 1.4.1 · verification
+
+The release workflow builds the Windows pair and the Apple silicon app from one commit. It checks direct computer menu actions, shared fringe geometry, native scene sweeps, the Mac approval contract, audio inventory, signature and ZIP integrity. See the [workflow runs](https://github.com/Mapleine/Hermes-Familiar/actions) for results. Measurements below refer to the earlier candidate.
+
+---
+
 # Hermes Familiar 1.4.0 · verification
 
 Tested 17 December 2026. Results describe this release candidate. Test measurements include initialization and exercise different workloads.

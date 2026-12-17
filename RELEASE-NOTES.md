@@ -1,3 +1,11 @@
+# Hermes Familiar 1.4.1
+
+Choose **Animations → Computer use** and click Pointing, Typing, Processing or Permission directly. Both clients use the same fringe outline. Mac room clicks now last 3.3 seconds and manual previews last 8 seconds before returning to Hermes.
+
+Extract the new package separately. On Windows, check the version under Hermes-chan and keep the paired helper with the app. On Apple silicon, quit the old app before opening Moonleaf build 142. The Mac app is ad-hoc signed, Windows is unsigned. See README.md for installation and rollback.
+
+---
+
 # Hermes Familiar 1.4.0 · Windows and macOS
 
 **Release candidate · 17 December 2026**

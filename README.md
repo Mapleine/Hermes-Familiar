@@ -1,8 +1,8 @@
-# Hermes Familiar 1.4.0
+# Hermes Familiar 1.4.1
 
 Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 54 scenes and four radio stations work without connecting to Hermes.
 
-**Release candidate** · [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
+[**Download 1.4.1**](https://github.com/Mapleine/Hermes-Familiar/releases/tag/v1.4.1) · [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
 ## Open the library
 

@@ -18,3 +18,9 @@ for file in ["README.md", "RELEASE-NOTES.md", "VERIFICATION.md"]:
     if version not in (root / file).read_text(encoding="utf-8-sig").splitlines()[0]:
         raise SystemExit("Update " + file)
 print("Familiar", version, "Mac build", info["CFBundleVersion"])
+def fringe(path, marker):
+    line = next(line for line in (root / path).read_text().splitlines() if marker in line)
+    return [int(x) for x in re.findall(r"-\d+", line)]
+outline = fringe("src/Hermes.cs", "int[] Fringe")
+if len(outline) != 43 or outline != fringe("macos/Sources/Moonleaf/Character.swift", "let fringe"):
+    raise SystemExit("Fringe outlines differ")

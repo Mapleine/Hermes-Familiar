@@ -80,7 +80,10 @@ class WindowTest
             if(entries.Length!=8) throw new Exception("root menu");
             var computer=entries.First(i=>i.Text=="Animations").DropDownItems.OfType<ToolStripMenuItem>()
                 .Single(i=>i.Text=="Computer use");
-            if(computer.DropDownItems.Count!=4) throw new Exception("computer menu");
+            var actions=computer.DropDownItems.OfType<ToolStripMenuItem>().ToArray();
+            if(!actions.Select(a=>a.Text).SequenceEqual(new[]{"Pointing","Typing","Processing","Permission"}) ||
+                actions.Any(a=>a.HasDropDownItems || !a.Enabled)) throw new Exception("computer menu");
+            foreach(var action in actions) action.PerformClick();
             var forecast=entries.First(i=>i.Text.StartsWith("Weather"));
             foreach (var option in forecast.DropDownItems.OfType<ToolStripMenuItem>().Take(9))
             {

@@ -29,3 +29,59 @@ jobs:
           if ($LASTEXITCODE) { throw "Control check failed" }
           python test_bridge.py
           if ($LASTEXITCODE) { throw "Cue test failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-pair
+          path: |
+            Hermes-chan.exe
+            optional/moonleaf-cues/MoonleafLetter.exe
+            Familiar-pair.sha256
+  package:
+    needs: native
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-pair
+      - name: Build and verify both packages
+        run: |
+          test "$(uname -m)" = arm64
+          ./macos/make-app.sh
+          bin=macos/.build/Moonleaf.app/Contents/MacOS/Moonleaf
+          "$bin" --selftest
+          "$bin" --sweep
+          "$bin" --sweep --lamp-off
+          python3 optional/test_relay.py
+          python3 tools/package.py
+          cd dist
+          shasum -a 256 -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-packages
+          path: dist/*
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-packages
+          path: dist
+      - name: Publish verified Familiar 1.4.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(cat VERSION)" = 1.4.1
+          (cd dist && sha256sum -c SHA256SUMS)
+          sed '/^---$/,$d' RELEASE-NOTES.md > notes.md
+          gh release create v1.4.1 dist/* --target "$GITHUB_SHA" --title "Hermes Familiar 1.4.1" --notes-file notes.md

@@ -105,7 +105,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var ambient = 0
     private var tick = 0
     private var variantSeed = 0
-    private var pinned: (Mood, Date)?
+    private var pinned: (mood: Mood, expires: Date)?
     private let desk = Desk()
     private var chosenPose: Int?
     private var lamp: Bool?
@@ -193,7 +193,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         #endif
         var mood = desk.mood ?? activity.get(stamp)
         
-        if let p = pinned, now.timeIntervalSince(p.1) < 60 { mood = p.0 } else if pinned != nil { pinned = nil }
+        if let p = pinned, now < p.expires { mood = p.0 } else if pinned != nil { pinned = nil }
 
         if pinned == nil { chosenPose = nil }
         if lettersUp && options.letters { mood = .approval }
@@ -287,7 +287,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func pin(_ m: Mood) {
-        pinned = (m, Date())
+        pinned = (m, Date().addingTimeInterval(3.3))
         chosenPose = nil
         lastMood = .idle
         step()
@@ -549,7 +549,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func playMood(_ sender: NSMenuItem) {
         guard let pair = sender.representedObject as? [Int], pair.count == 2,
               let m = Mood(rawValue: pair[0]) else { return }
-        pinned = (m, Date())
+        pinned = (m, Date().addingTimeInterval(8))
         chosenPose = pair[1]
         step()
     }

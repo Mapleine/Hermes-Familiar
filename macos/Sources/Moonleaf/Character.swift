@@ -5,6 +5,7 @@
 import Foundation
 
 extension Library {
+    static let fringe = [-8, -8, -8, -8, -8, -10, -10, -10, -11, -10, -10, -10, -10, -10, -10, -10, -9, -9, -7, -7, -7, -7, -7, -9, -8, -8, -8, -9, -9, -10, -10, -10, -10, -10, -11, -10, -10, -10, -10, -10, -8, -8, -8]
     func Eye(_ x: Int, _ y: Int, _ s: Int, _ m: Mood, _ gaze: Int, _ blink: Bool) {
         if m == .error {
             L(x + 4 * s, y - 4, x - 3 * s, y, ink, 2)
@@ -116,9 +117,7 @@ extension Library {
         // collar of bangs
         E(x - 1, y - 17, 25, 9, shade)
         for i in -22...20 {
-            let d = abs(i)
-            var yy = d >= 18 ? -8 : d >= 7 ? -10 : d >= 5 ? -9 : i < 1 ? -7 : -8
-            if i == -14 || i == 1 || i == 12 { yy -= 1 }
+            let yy = Library.fringe[i + 22]
             R(x + i, y - 20, 1, 21 + yy, hair)
             P(x + i, y + yy + 1, shade)
         }
