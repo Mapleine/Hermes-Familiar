@@ -16,13 +16,14 @@ Extract the ZIP first. The combined edition contains separate Windows and macOS 
 | Gesture | Result |
 | --- | --- |
 | Drag the room | Move the library |
-| Click the upper diamond | Cycle from 2× to 5× in half steps and wrap when the next size will not fit |
+| Click the upper diamond | Cycle from 2× to 5× in whole steps on Windows, or 1× to 5× on macOS, and wrap when the next size will not fit |
 | Click the diamond on the desk front | Cycle the eight palettes. Choose Follow the sky separately in the menu |
 | Click the lamp, cat or cup | Toggle the light, give pats or take a tea break |
 | Click the green triangle or pause bars | Start or stop the selected station |
 | Click the brass tuning wheel or the scale above it | Advance one station, keeping the current power state |
 | Scroll over the radio | Tune in either direction. The last station wraps to the first |
 | Right-click → Animations → Computer use | Preview Pointing, Typing, Processing or Permission. Follow Hermes returns to automatic behavior |
+| Right-click menu → CRT pixel filter | Optional subtle CRT-style scanline and soft-edge display filter for the room (off by default) |
 | Right-click → Always on top on Mac, or Library → Keep on top on Windows | Toggle the floating library. The choice survives relaunch |
 
 The radio starts silent. While playing, retuning starts track 01. Each of the four stations loops five original pieces in filename order. **Cometline Sessions** is Hermes-chan’s guest mix. The same C# synthesizer voices the scores live on Windows and renders them at build time for Mac. Mac plays stereo AAC and uses its own volume control. Custom MIDI folders, the weather mixer and the Windows updater remain Windows features.

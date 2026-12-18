@@ -37,7 +37,8 @@ final class Options {
 
     var theme = 0
     var size = 150          // letter zoom, percent
-    var units = 4           // library scale units (4...10) == 2.0x ... 5.0x
+    var units = 4           // library scale units (2, 4, 6, 8, 10) == 1.0x ... 5.0x
+    static let libraryScales = [2, 4, 6, 8, 10]
     var tune = 0          // chime choice
     var folder = ""
     var station = 0
@@ -46,17 +47,25 @@ final class Options {
     var jingleVolume = 60
     var letters = true
     var keepOnTop = true
+    var crt = false
 
     init() { load() }
 
-    /// Library scale in device pixels per art pixel (Windows scale units).
-    var pixelScale: Int { return max(4, min(10, units)) }
+    /// Library scale in half-units per art pixel (Windows scale units).
+    var pixelScale: Int { return max(2, min(10, units)) }
+
+    static func normalizedUnits(_ value: Int) -> Int {
+        let clamped = max(2, min(10, value))
+        if libraryScales.contains(clamped) { return clamped }
+        return max(2, (clamped / 2) * 2)
+    }
 
     func load() {
         let w = Prefs.readLines(Prefs.windowFile)
         if w.count > 3 { keepOnTop = Bool(w[3].lowercased()) ?? true }
-        if w.count >= 12, let u = Int(w[11]) { units = max(4, min(10, u)) }
-        else if w.count >= 3, let u = Int(w[2]) { units = max(4, min(10, u * 2)) }
+        if w.count >= 12, let u = Int(w[11]) { units = Options.normalizedUnits(u) }
+        else if w.count >= 3, let u = Int(w[2]) { units = Options.normalizedUnits(u * 2) }
+        if w.count >= 13 { crt = (w[12] == "True" || w[12].lowercased() == "true") }
 
         let v = Prefs.readLines(Prefs.soundFile)
         guard v.count >= 4 else { return }

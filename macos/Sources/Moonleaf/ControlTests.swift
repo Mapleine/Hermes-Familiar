@@ -30,8 +30,10 @@ func testControls() {
     RunLoop.main.run(until: Date().addingTimeInterval(1.2))
     precondition(following())
     print("PASS tea returns to Hermes between 2.8 and 4 seconds")
+    precondition(Options.normalizedUnits(5) == 4 && Options.normalizedUnits(3) == 2 &&
+                 Options.normalizedUnits(2) == 2 && Options.normalizedUnits(10) == 10)
     tap(88, -17)
-    precondition(Options().units == 5)
+    precondition(Options().units == 6)
     tap(88, 132)
     precondition(Options().theme == 1)
     let menu = NSMenu()
@@ -40,7 +42,7 @@ func testControls() {
     precondition(computer.items.map { $0.title } == ["Pointing", "Typing", "Processing", "Permission"])
     menu.performActionForItem(at: menu.indexOfItem(withTitle: "Always on top"))
     precondition(controller.window.level == .normal && !Options().keepOnTop)
-    print("PASS diamonds, half-size coordinates, persistent window level, computer menu")
+    print("PASS diamonds, whole-step sizes, persistent window level, computer menu")
     controller.options.volume = 0
     tap(9, 102)
     precondition(!controller.radio.isPlaying && controller.options.station == 1)

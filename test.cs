@@ -262,6 +262,20 @@ class Test
                 if(buffer[i]!=art.px[(i/w*2/units)*Library.W+i%w*2/units]) throw new Exception("interpolation");
             Check(true,"exact nearest pixel "+w+"x"+h);
         }
+        for(int units=4;units<=10;units+=2)
+        {
+            int w=Library.W*units/2,h=Library.H*units/2;
+            var plain=new int[w*h]; var filtered=new int[w*h];
+            Window.ScalePixels(art.px,plain,units);
+            Window.ScalePixels(art.px,filtered,units,true);
+            int changed=0;
+            for(int i=0;i<filtered.Length;i++)
+            {
+                if((plain[i]&unchecked((int)0xff000000))!=(filtered[i]&unchecked((int)0xff000000))) throw new Exception("CRT alpha");
+                if(plain[i]!=filtered[i]) changed++;
+            }
+            Check(changed>w*h/10,"CRT filter preserves alpha " + w + "x" + h);
+        }
         for(int theme=0;theme<Library.Themes.Length;theme++)
         {
             art.Theme=theme;

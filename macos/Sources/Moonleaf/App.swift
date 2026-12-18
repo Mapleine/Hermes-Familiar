@@ -223,7 +223,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         frame += 1
         ambient += still ? 1 : 2
         art.Draw(mood, frame, ambient)
-        view.show(art.bitmap(scale: 1))
+        if options.crt {
+            view.show(art.bitmap(scale: max(1, options.units / 2), crt: true))
+        } else {
+            view.show(art.bitmap(scale: 1))
+        }
 
         schedule(interval: still ? 0.30 : 0.125)
         if tick % 300 == 0 { statusItem?.button?.image = statusImage() }
@@ -249,7 +253,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func click(x: Int, y: Int, right: Bool) {
         if abs(x - 88) <= 10 && abs(y + 17) <= 10 {
-            resizeLibrary(options.units < 10 && fits(options.units + 1) ? options.units + 1 : 4)
+            cycleLibraryScale()
             return
         }
         if abs(x - 88) <= 9 && abs(y - 132) <= 9 {
@@ -262,7 +266,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         // The calico: pats.
-        if x >= 122 && x <= 165 && y >= 77 && y <= 114 {
+        if x >= 130 && x <= 185 && y >= 77 && y <= 115 {
             pin(.pet)
             return
         }
@@ -329,13 +333,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func rememberPosition() {
         var lines = Prefs.readLines(Prefs.windowFile)
-        while lines.count < 12 { lines.append("0") }
+        while lines.count < 13 { lines.append("0") }
         lines[0] = String(Int(window.frame.minX))
         lines[1] = String(Int(window.frame.minY))
         lines[2] = String(options.units / 2)
         lines[3] = options.keepOnTop ? "True" : "False"
         lines[10] = art.lampOn ? "True" : "False"
         lines[11] = String(options.units)
+        lines[12] = options.crt ? "True" : "False"
         Prefs.writeLines(Prefs.windowFile, lines)
     }
 
@@ -389,6 +394,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let light = menu.addItem(withTitle: "Desk lamp", action: #selector(toggleLamp), keyEquivalent: "")
         light.target = self
         light.state = art.lampOn ? .on : .off
+        let crtItem = menu.addItem(withTitle: "CRT pixel filter", action: #selector(toggleCrt), keyEquivalent: "")
+        crtItem.target = self
+        crtItem.state = options.crt ? .on : .off
         let palettes = NSMenuItem(title: "Palette", action: nil, keyEquivalent: "")
         let paletteMenu = NSMenu()
         for (i, name) in Library.themeTitles.enumerated() {
@@ -404,9 +412,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let sizeItem = NSMenuItem(title: "Library size", action: nil, keyEquivalent: "")
         let sizeMenu = NSMenu()
         sizeMenu.autoenablesItems = false
-        for units in stride(from: 4, through: 10, by: 1) {
-            let item = NSMenuItem(title: String(format: "%.1f×   ·   %d × %d",
-                                                Double(units) / 2, Library.W * units / 2, Library.H * units / 2),
+        for units in Options.libraryScales {
+            let item = NSMenuItem(title: "\(units / 2)×   ·   \(Library.W * units / 2) × \(Library.H * units / 2)",
                                   action: #selector(chooseUnits(_:)), keyEquivalent: "")
             item.target = self
             item.isEnabled = fits(units)
@@ -496,6 +503,12 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         setTheme(sender.tag)
     }
 
+    @objc private func toggleCrt() {
+        options.crt.toggle()
+        rememberPosition()
+        step()
+    }
+
     private func setTheme(_ value: Int) {
         options.theme = value
         options.save()
@@ -505,6 +518,18 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func chooseUnits(_ sender: NSMenuItem) {
         resizeLibrary(sender.tag)
+    }
+
+    private func cycleLibraryScale() {
+        let scales = Options.libraryScales
+        let start = scales.firstIndex(of: options.units) ?? 1
+        for step in 1...scales.count {
+            let candidate = scales[(start + step) % scales.count]
+            if fits(candidate) {
+                resizeLibrary(candidate)
+                return
+            }
+        }
     }
 
     private func fits(_ units: Int) -> Bool {

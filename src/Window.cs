@@ -84,7 +84,7 @@ namespace Moonleaf
         double changeAt, checkAt;
         int requestedVariant = -1, seenRequests;
 
-        bool notices = true, letterLive, questionLive;
+        bool notices = true, letterLive, questionLive, crt;
         Letter alert;
         EventWaitHandle liveFlag;
         void Letters(double now)
@@ -188,7 +188,14 @@ namespace Moonleaf
             }
         }
 
-        // Sizes are half-pixel units. Use the same nearest-neighbour mapping for clicks.
+        // Library size steps are whole display scales (2x to 5x), stored as
+        // twice the multiplier so clicks keep the same nearest-neighbour mapping.
+        static readonly int[] LibrarySizes = { 4, 6, 8, 10 };
+        static int WholeSize(int units)
+        {
+            units = Math.Max(4, Math.Min(10, units));
+            return units - units % 2;
+        }
         int LocalX(int x) { return x*2/scale-Library.X; }
         int LocalY(int y) { return y*2/scale-Library.Y; }
         bool Fits(int units)
@@ -227,6 +234,75 @@ namespace Moonleaf
                 for(int j=row+1;j<end;j++) Array.Copy(target,row*width,target,j*width,width);
             }
         }
+        static int MixRgb(int a, int b)
+        {
+            int ar=(a>>16)&255, ag=(a>>8)&255, ab=a&255;
+            int br=(b>>16)&255, bg=(b>>8)&255, bb=b&255;
+            int r=(ar*210+br*46+128)>>8, g=(ag*210+bg*46+128)>>8, bl=(ab*210+bb*46+128)>>8;
+            return (a&unchecked((int)0xff000000))|(r<<16)|(g<<8)|bl;
+        }
+        // Optional CRT-inspired display filter: nearest-neighbour pixels, then
+        // 1px seam softening across art-pixel borders, faint scanlines and a
+        // subtle three-column aperture grille. All work is linear in the
+        // already-allocated window buffer; alpha stays nearest and untouched.
+        internal static void ScalePixels(int[] source, int[] target, int units, bool crt)
+        {
+            if(!crt || (units&1)!=0)
+            {
+                ScalePixels(source,target,units);
+                return;
+            }
+            int s=units/2, width=Library.W*s, height=Library.H*s;
+            if(s<2)
+            {
+                ScalePixels(source,target,units);
+                return;
+            }
+            for(int y=0;y<height;y++)
+                for(int x=0;x<width;x++)
+                    target[y*width+x]=source[(y/s)*Library.W+x/s];
+            for(int ax=0;ax<Library.W-1;ax++)
+            {
+                int xl=(ax+1)*s-1, xr=xl+1;
+                for(int y=0;y<height;y++)
+                {
+                    int i=y*width;
+                    int a=target[i+xl], b=target[i+xr];
+                    if((a>>24)==0 || (b>>24)==0) continue;
+                    target[i+xl]=MixRgb(a,b);
+                    target[i+xr]=MixRgb(b,a);
+                }
+            }
+            for(int ay=0;ay<Library.H-1;ay++)
+            {
+                int yl=(ay+1)*s-1, yr=yl+1, top=yl*width, bottom=yr*width;
+                for(int x=0;x<width;x++)
+                {
+                    int a=target[top+x], b=target[bottom+x];
+                    if((a>>24)==0 || (b>>24)==0) continue;
+                    target[top+x]=MixRgb(a,b);
+                    target[bottom+x]=MixRgb(b,a);
+                }
+            }
+            for(int y=0;y<height;y++)
+            {
+                int row=y*width;
+                int rowGain=(y&1)==1?220:256;
+                for(int x=0;x<width;x++)
+                {
+                    int c=target[row+x];
+                    if((c>>24)==0) continue;
+                    int gain=(rowGain*((x%3)==0?261:253)+128)>>8;
+                    int r=((c>>16)&255)*gain+128>>8;
+                    int g=((c>>8)&255)*gain+128>>8;
+                    int b=(c&255)*gain+128>>8;
+                    if(r>255) r=255;
+                    if(g>255) g=255;
+                    if(b>255) b=255;
+                    target[row+x]=(c&unchecked((int)0xff000000))|(r<<16)|(g<<8)|b;
+                }
+            }
+        }
         internal static bool TourPose(int index, out Mood mood, out int pose)
         {
             foreach(Mood m in Enum.GetValues(typeof(Mood)))
@@ -261,7 +337,7 @@ namespace Moonleaf
             // Fit the whole transfer into a short tour stop.
             art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Idle && art.Variant == 5) ? Math.Min(47, frame * 2) : frame, ambient++);
             frame++;
-            ScalePixels(art.px, pixels, scale);
+            ScalePixels(art.px, pixels, scale, crt);
             Marshal.Copy(pixels, 0, bits, pixels.Length);
             Point pos = Location, origin = new Point();
             Size sz = Size;
@@ -288,7 +364,7 @@ namespace Moonleaf
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(prefs));
-                File.WriteAllLines(prefs, new[] { Left.ToString(), Top.ToString(), (scale/2).ToString(), TopMost.ToString(), art.TimeMode.ToString(), art.WeatherMode.ToString(), notices.ToString(), weatherSound.ToString(), weatherSelected.ToString(), weatherVolume.ToString(), art.LampOn.ToString(), scale.ToString() });
+                File.WriteAllLines(prefs, new[] { Left.ToString(), Top.ToString(), (scale/2).ToString(), TopMost.ToString(), art.TimeMode.ToString(), art.WeatherMode.ToString(), notices.ToString(), weatherSound.ToString(), weatherSelected.ToString(), weatherVolume.ToString(), art.LampOn.ToString(), scale.ToString(), crt.ToString() });
             }
             catch (IOException)
             {
@@ -317,13 +393,14 @@ namespace Moonleaf
                     var v = File.ReadAllLines(prefs);
                     if (v.Length >= 4)
                     {
-                        scale = v.Length >= 12 ? Math.Max(4,Math.Min(10,int.Parse(v[11]))) : 2*Math.Min(5, Math.Max(2, int.Parse(v[2])));
+                        scale = WholeSize(v.Length >= 12 ? int.Parse(v[11]) : 2*Math.Min(5, Math.Max(2, int.Parse(v[2]))));
                         TopMost = bool.Parse(v[3]);
                         if (v.Length >= 7)
                         {
                             art.TimeMode = Math.Max(0, Math.Min(4, int.Parse(v[4])));
                             art.WeatherMode = Library.LoadWeather(int.Parse(v[5]), v.Length<12);
                             if (v.Length>=11) art.LampOn=bool.Parse(v[10]);
+                            if (v.Length>=13) crt=bool.Parse(v[12]);
                             notices = bool.Parse(v[6]);
                             if (v.Length >= 10)
                             {
@@ -342,7 +419,7 @@ namespace Moonleaf
                 scale = 4;
             }
 
-            while(scale>4 && !Fits(scale)) scale--;
+            while(scale>4 && !Fits(scale)) scale-=2;
             Canvas();
             Fit();
         }
@@ -739,11 +816,17 @@ namespace Moonleaf
             });
             AudioMenu(list, room, mail);
             Add(room, "Desk lamp", ToggleLamp, art.LampOn);
+            Add(room, "CRT pixel filter", delegate
+            {
+                crt = !crt;
+                Save();
+                PaintPixels();
+            }, crt);
             var sizes = Add(room, "Library size", delegate {}).DropDownItems;
-            for (int i=4; i<=10; i++)
+            foreach (int i in LibrarySizes)
             {
                 int units=i;
-                var option=Add(sizes, (i/2.0)+"×   ·   "+Library.W*i/2+" × "+Library.H*i/2,
+                var option=Add(sizes, (i/2)+"×   ·   "+Library.W*i/2+" × "+Library.H*i/2,
                     delegate { ResizeLibrary(units, false); }, scale==i);
                 option.Enabled = Fits(i);
             }
@@ -934,7 +1017,16 @@ namespace Moonleaf
                     Save();
                 }
                 else if (Math.Abs(LocalX(e.X)-88)<=10 && Math.Abs(LocalY(e.Y)+17)<=10)
-                    ResizeLibrary(scale<10 && Fits(scale+1) ? scale+1 : 4, true);
+                {
+                    int next = 4;
+                    foreach (int candidate in LibrarySizes)
+                        if (candidate > scale && Fits(candidate))
+                        {
+                            next = candidate;
+                            break;
+                        }
+                    ResizeLibrary(next, true);
+                }
                 else if (Math.Abs(LocalX(e.X)-88)<=9 && Math.Abs(LocalY(e.Y)-132)<=9)
                     SetPalette(sound.Theme >= Library.Automatic ? 0 : (sound.Theme + 1) % Library.Automatic);
                 else if (Math.Abs(LocalX(e.X)-33)<=13 && LocalY(e.Y)>=69 && LocalY(e.Y)<=103)

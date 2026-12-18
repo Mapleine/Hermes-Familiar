@@ -42,6 +42,11 @@ class WindowTest
         using (var unscoped=new Letter(Rectangle.Empty,"Sample","Test","Practice",8,false))
             if(unscoped.Controls.OfType<Button>().Any(b=>b.Text=="This session"))
                 throw new Exception("unexpected session button");
+        using (var sample=new Letter(Rectangle.Empty,"Sample","Practice only","Practice",8,true))
+        {
+            if(!sample.Controls.OfType<Button>().Any(b=>b.Text=="This session"))
+                throw new Exception("sample missing session choice");
+        }
         Console.WriteLine("PASS sample choices and session gating");
         using(var form=new Window(new[]{"--smoke"}))
         {
@@ -68,9 +73,9 @@ class WindowTest
                 if(art.LampOn==on) throw new Exception("lamp");
                 Click(form,33,82);
                 if(art.LampOn!=on) throw new Exception("lamp return");
-                bool fit=(bool)typeof(Window).GetMethod("Fits",Private).Invoke(form,new object[]{units+1});
+                bool fit=(bool)typeof(Window).GetMethod("Fits",Private).Invoke(form,new object[]{units+2});
                 Click(form,88,-17);
-                int next=units==10 || !fit ? 4 : units+1;
+                int next=units==10 || !fit ? 4 : units+2;
                 if(form.Width!=Library.W*next/2 || form.Height!=Library.H*next/2) throw new Exception("cycle");
             }
             typeof(Window).GetMethod("MenuAt",Private).Invoke(form,new object[]{form.Location});

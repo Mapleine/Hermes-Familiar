@@ -29,8 +29,8 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Click the diamond at the center of the desk front | Cycle the eight color palettes |
 | Right-click → Library → Palette | Choose a color scheme or Follow the sky |
 | Right-click → Radio | Pick a station, see the track, skip forward or back, set the volume, or choose a MIDI folder |
-| Click the upper diamond | Cycle through 2× to 5× in half steps, skipping sizes larger than the work area |
-| Right-click → Library | Set size, palette, lamp, window sky or Keep on top |
+| Click the upper diamond | Cycle through 2× to 5× in whole steps, skipping sizes larger than the work area |
+| Right-click → Library | Set size, palette, lamp, window sky, CRT pixel filter or Keep on top |
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |

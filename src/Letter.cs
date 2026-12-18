@@ -237,6 +237,7 @@ namespace Moonleaf
         public Letter(Rectangle a, string command = null, string description = null, string surface = null, int seconds = 0, bool demo = false, Question[] pages = null, bool allowSession = false)
         {
             questions = pages;
+            allowSession = allowSession || demo;
             bool asking = questions != null;
             direct = command != null;
             risk = asking ? null : Risk.Assess(command, description, surface);
@@ -305,12 +306,6 @@ namespace Moonleaf
                     var review = new Button();
                     ButtonAt(review, allowSession ? "This session" : "Review in Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
                     {
-                        if (demo && !allowSession)
-                        {
-                            review.Text = "Sample only";
-                            return;
-                        }
-
                         if (allowSession)
                         {
                             if (!accept.Enabled || shown.Elapsed.TotalSeconds < 1.2 || shown.Elapsed.TotalSeconds >= limit) return;
