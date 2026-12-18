@@ -15,7 +15,7 @@ extension Library {
             return
         }
 
-        if m == .complete || m == .hello || m == .pet {
+        if m == .complete || m == .hello || m == .pet || (m == .idle && variant == 6 && t % 48 >= 40) {
             L(x - 4, y + 1, x - 1, y - 2, ink, 2)
             L(x, y - 2, x + 4, y + 1, ink, 2)
             P(x + 6 * s, y, ink)

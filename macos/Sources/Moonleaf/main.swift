@@ -20,12 +20,14 @@ func intValue(_ name: String, _ fallback: Int) -> Int {
 }
 
 func renderOne(_ mood: Mood, _ variant: Int, _ theme: Int, _ frame: Int, ambient: Int,
-               lampOn: Bool, daylight: Int) -> Library {
+               lampOn: Bool, daylight: Int, timeMode: Int = 0, weatherMode: Int = 0) -> Library {
     let art = Library()
     art.theme = theme
     art.variant = variant
     art.lampOn = lampOn
     art.daylight = daylight
+    art.timeMode = timeMode
+    art.weatherMode = weatherMode
     art.prepare()
     art.shift = 0
     art.Draw(mood, frame, ambient)
@@ -195,7 +197,7 @@ if args.contains("--cue") {
 
 // The author's own render sweep (test.cs): every scene must keep exactly two
 // hands drawn, must never leave a hole in the desk band, must animate, and all
-// 54 scenes must be distinct. Run with --sweep.
+// All scenes must be distinct. Run with --sweep.
 func sweep() -> Int32 {
     let art = Library()
     art.prepare()
@@ -261,7 +263,7 @@ func sweep() -> Int32 {
         || Library.lightAt(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 0))!) != 4 {
         failures.append("day/night thresholds")
     }
-    if seen.count != 54 { failures.append("distinct scenes \(seen.count) of 54") }
+    if seen.count != 55 { failures.append("distinct scenes \(seen.count) of 55") }
 
     print("\(frames) renders, \(seen.count) distinct scenes, \(failures.count) failures")
     for f in failures.prefix(20) { print("  FAIL \(f)") }
@@ -301,7 +303,9 @@ if args.contains("--png") {
     let frame = intValue("--frame", 7)
     let lamp = !args.contains("--lamp-off")
     let art = renderOne(mood, variation, theme, frame, ambient: frame, lampOn: lamp,
-                        daylight: intValue("--daylight", Library.lightAt(Date())))
+                        daylight: intValue("--daylight", Library.lightAt(Date())),
+                        timeMode: intValue("--time", 0),
+                        weatherMode: intValue("--weather", 0))
     exit(writeImage(art, out, scale: intValue("--scale", 4)) ? 0 : 1)
 }
 
