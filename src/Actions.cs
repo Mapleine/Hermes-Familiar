@@ -4,51 +4,82 @@ namespace Moonleaf
 {
     public partial class Library
     {
-        void Cat(bool pet, bool asleep)
+        void Cat(bool pet, bool asleep, bool dj, int ambient, bool compact)
         {
-            int x = 141, y = 94 + (pet ? -1 : 0);
-            int dy = Wave(20, 3);
-            for (int k = 0; k <= 1; k++)
+            int x = compact ? 167 : 149;
+            int nod = dj ? Wave(8, 2) : asleep ? 3 : pet ? -2 : 0;
+            int y = 98 + nod;
+            int tail = asleep ? 99 : 87 + Wave(20, 3);
+            E(compact ? 168 : 157, 111, compact ? 15 : 24, 3, dk);
+            // Ringed tail curling behind the haunch.
+            for (int layer = 0; layer <= 1; layer++)
             {
-                int c = k == 0 ? ink : tan;
-                L(151 + k, 96 + k, 158 + k, 92 + k, c, 5 - k * 2);
-                L(158 + k, 92 + k, 160 + k, 86 + dy + k, c, 5 - k * 2);
-                L(160 + k, 86 + dy + k, 158 + k, 84 + dy + k, c, 5 - k * 2);
+                int radius = 4 - layer;
+                for (int i = 0; i <= 18; i++)
+                {
+                    int tx = 179 - (i - 11) * (i - 11) / 14;
+                    int ty = 106 - i * (106 - tail) / 18;
+                    int stripe = i > 15 ? paper : i % 9 < 4 ? wood : 0xe99055;
+                    E(tx, ty, radius, radius, layer == 0 ? ink : stripe);
+                }
             }
-
-            O(147, 96, 11, 5, tan);
-            E(147, 96, 8, 4, paper);
-            E(152, 94, 4, 2, honey);
-            F(ink, x - 9, y, x - 9, y - 11, x - 3, y - 7, x + 3, y - 7, x + 9, y - 11, x + 9, y);
-            F(tan, x - 8, y, x - 8, y - 9, x - 1, y - 4, x + 8, y - 9, x + 8, y);
-            O(x, y, 10, 6, paper);
-            E(x - 5, y - 3, 4, 3, honey);
-            E(x + 5, y - 3, 4, 3, wood);
-            E(x, y - 4, 2, 2, paper);
+            int breath = Wave(18, 1);
+            O(compact ? 167 : 163, 101, 16, 11 + breath, paper);
+            E(167, 99, 9, 7 + breath, 0xe99055);
+            E(172, 102, 4, 4, 0x583142);
+            O(168, 109, 6, 3, paper);
             for (int s = -1; s <= 1; s += 2)
             {
-                int a = x + 4 * s;
-                if (asleep || pet || t % 29 < 3)
+                int ear = x + 11 * s;
+                int tip = y - 15 + (s > 0 && t % 28 < 3 ? 2 : 0);
+                F(ink, ear + s, y, ear + s, tip, ear - s, tip, x + 2 * s, y - 8, x, y);
+                F(peach, ear, y, ear, tip + 2, x + 4 * s, y - 7, x, y);
+                L(ear - s, tip + 4, ear - s, y - 6, rose, 2);
+            }
+            O(x, y, 13, 10, paper);
+            E(x - 6, y - 5, 5, 3, 0xe99055);
+            E(x + 6, y - 5, 5, 3, 0x583142);
+            E(x, y - 3, 2, 4, paper);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int a = x + 6 * s;
+                E(a, y, 4, 3, paper);
+                if (asleep || t % 29 < 2 || pet && Variant == 0 || dj && nod > 0)
                 {
-                    R(a - 1, y, 3, 1, dk);
-                    P(a + 2 * s, y - 1, dk);
+                    int lift = pet || dj ? -1 : 1;
+                    R(a - 1, y + lift, 3, 1, ink);
+                    P(a - 2, y, ink);
+                    P(a + 2, y, ink);
                 }
                 else
                 {
-                    R(a - 1, y - 1, 2, 3, ink);
-                    P(a - 1, y - 1, light);
+                    int eye = a - (pet ? 1 : 0);
+                    E(eye, y, 2, 3, ink);
+                    R(eye - 1, y + 1, 3, 1, mint);
+                    P(eye, y + 1, ink);
+                    P(eye - 1, y - 1, white);
                 }
-                L(x+8*s, y+1, x+12*s, y, tan);
-                L(x+8*s, y+2, x+11*s, y+3, tan);
-                R(a - 1, y + 2, 3, 1, peach);
-                O(a, y + 6, 3, 2, paper);
+                R(a - 2, y + 3, 5, 1, peach);
+                L(x + 10 * s, y + 2, x + 15 * s, y + 1, tan);
+                L(x + 10 * s, y + 3, x + 14 * s, y + 5, tan);
+                int paw = 109 - (dj && s == 1 ? Math.Max(0, nod * 2) : 0);
+                O(a, paw, 5, 4, paper);
+                R(a - 2, paw + 2, 5, 1, 0xe9bc91);
+                P(a - 1, paw + 1, tan);
+                P(a + 1, paw + 1, tan);
             }
-
-            P(x, y + 1, dk);
-            P(x - 1, y + 2, dk);
-            P(x + 1, y + 2, dk);
+            R(x - 1, y + 1, 3, 1, rose);
+            P(x, y + 2, dk);
+            P(x - 1, y + 3, dk);
+            P(x + 1, y + 3, dk);
             if (pet)
-                Heart(x + 7, y - 17 + Wave(12, 2), pink);
+            {
+                Heart(x + 12, y - 19 + Wave(12, 2), pink);
+            }
+            if (dj)
+            {
+                CatDJ(ambient, x, y);
+            }
         }
 
         void Cup(int x, int y)
@@ -181,9 +212,27 @@ namespace Moonleaf
             }
         }
 
+        void SleepingLocks(int x)
+        {
+            // Lay the ends over the outer sleeve seams after the nap props.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int root = x + s * 27;
+                int bend = x + s * 30;
+                int tip = x + s * 40;
+                F(shade, root - 3 * s, 101, root + 4 * s, 96, bend + 3 * s, 108, tip, 112, tip - 5 * s, 116, bend, 116, root - 3 * s, 110);
+                F(hair, root - 2 * s, 101, root + 2 * s, 97, bend + 2 * s, 109, tip - s, 112, bend, 114, root - 2 * s, 109);
+                L(root, 100, root + s, 108, plum, 2);
+                L(root + s, 108, bend + 2 * s, 112, plum, 2);
+                L(bend + 2 * s, 112, tip - 3 * s, 112, lilac);
+                P(root + s, 106, lilac);
+            }
+        }
+
         public void Draw(Mood m, int frame, int ambient)
         {
             Animate(m, frame, ambient);
+            if (m == Mood.Resting) SleepingLocks(Variant == 0 ? 79 : 84);
             Tint();
         }
 
@@ -250,11 +299,9 @@ namespace Moonleaf
                 D(x, y + 24, 2, 2, jewel);
             }
 
-            Cat(pet, rest);
-            if (Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing))
-                CatDJ(ambient);
+            Cat(pet, rest, Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing), ambient, m >= Mood.Pointer);
             if (!tea)
-                Cup(47, 114);
+                Cup(rest ? 29 : 47, 114);
             if (m == Mood.Composing)
                 Headphones(x, y);
             if (m == Mood.Reading || m == Mood.Writing || (m == Mood.Researching && Variant != 2) || (m == Mood.Composing && Variant == 2) || (m == Mood.Thinking && Variant == 2) || (m == Mood.Approval && Variant == 0))
@@ -411,7 +458,7 @@ namespace Moonleaf
             else if (pet)
             {
                 Hand(74, 110, 66, 106);
-                Hand(136 + Wave(10, 4), 84 + Wave(5, 1), 115, 103);
+                Hand(146 + Wave(10, 4), 86 + Wave(5, 1), 115, 103);
             }
             else if (m == Mood.Hello)
             {

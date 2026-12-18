@@ -447,7 +447,7 @@ namespace Moonleaf
                         O(92 + v, 108, 9, 9, red);
                         for (int i = -4; i <= 4; i += 3)
                             L(86 + v, 108 + i, 96 + v, 105 + i, pink);
-                        L(115, 99, 141, 98, red, 2);
+                        L(115, 99, 139, 109, red, 2);
                     }
 
                     Bubble(132, 55 + u, m);
@@ -512,7 +512,7 @@ namespace Moonleaf
                         Bow(139 + v, 74 + w, -1);
                     }
                     else
-                        Fish(127 + u, 91 + b);
+                        Fish(124 + u, 91 + b);
                     break;
                 case Mood.Hello:
                     if (!alt)

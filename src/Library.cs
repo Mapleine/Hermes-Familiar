@@ -146,13 +146,28 @@ namespace Moonleaf
 
         void Heart(int x, int y, int c)
         {
-            R(x - 3, y - 2, 3, 2, c);
-            R(x + 1, y - 2, 3, 2, c);
-            R(x - 3, y, 7, 1, c);
-            D(x, y, 3, 3, c);
-            P(x, y - 3, ink);
-            P(x, y - 2, c);
-            P(x - 2, y - 1, white);
+            // Two round lobes with a two-step notch and a tapered point.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                R(x + 2 * s - 1, y - 4, 3, 1, ink);
+                R(x + 2 * s - 2, y - 3, 5, 4, ink);
+                R(x + 5 * s, y - 2, 1, 2, ink);
+            }
+            for (int i = 0; i <= 4; i++)
+            {
+                R(x - 4 + i, y + i, 9 - 2 * i, 1, ink);
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                R(x + 2 * s - 1, y - 3, 3, 3, c);
+                R(x + 4 * s, y - 2, 1, 2, c);
+            }
+            P(x, y - 1, c);
+            for (int i = 0; i <= 3; i++)
+            {
+                R(x - 3 + i, y + i, 7 - 2 * i, 1, c);
+            }
+            P(x - 2, y - 2, white);
         }
 
         void Twig(int x, int y, int dir, int count)
@@ -353,8 +368,6 @@ namespace Moonleaf
             R(23, 74, 13, 1, gold);
             Star(28, 82, 2, white);
             shift = 0;
-            Tome(128, 114, 31, 6, red);
-            Tome(126, 108, 32, 6, pine);
             DeskGarden();
             room = (int[])px.Clone();
         }

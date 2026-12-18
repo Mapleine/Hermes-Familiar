@@ -97,6 +97,7 @@ namespace Moonleaf
 
         // Reserved sprite swatches keep the wardrobe independent of the wood and drapery.
         const int ribbon = 0x010101, ribbonLight = 0x010102, ribbonShade = 0x010103, jacket = 0x010104, vest = 0x010105, jewel = 0x010106, blouse = 0x010107, hem = 0x010108;
+        static readonly int[] Linings = { 0xe18391, 0xd99b9b, 0xbba7ec, 0xca7881, 0xf6ada1, 0xb8ca89, 0x92badf, 0xf69da6 };
         static readonly int[][] Wardrobes =
         {
             new[] { 0xc03955,0xff7580,0x802745,0x235261,0x38918a,0x7ce1bb,0xfff3dd,0xe1b4ae },
@@ -108,6 +109,7 @@ namespace Moonleaf
             new[] { 0x4271b1,0x99c3ed,0x243668,0x26345e,0x46588e,0xffbd54,0xfff3e2,0xb5bdd8 },
             new[] { 0xe04769,0xff9b9f,0x9b3454,0x563334,0xa86259,0xa9efcb,0xfff4dc,0xecafa1 }
         };
+        const int lining = 0x01010b;
         const int glaze = 0x010109, glazeLight = 0x01010a;
         // Joinery has its own timber ramp. A blue curtain or teal glaze
         // should not turn the writing surface or radio cabinet blue.
@@ -137,6 +139,7 @@ namespace Moonleaf
                     inks[C(ribbon + i)] = C(Wardrobes[selected][i]);
                 for (int i = 0; i < 4; i++)
                     inks[C(deskWood+i)] = C(Timber[selected][i]);
+                inks[C(lining)] = C(Linings[selected]);
                 inks[C(glaze)] = C(selected == 5 ? 0xffe6b4 : Colors[selected][10]);
                 inks[C(glazeLight)] = C(selected == 5 ? white : Colors[selected][11]);
                 lastTheme = selected;
@@ -243,21 +246,23 @@ namespace Moonleaf
                 Star(x + 16, y - 6, 1, white);
         }
 
-        void CatDJ(int a)
+        void CatDJ(int a, int x, int y)
         {
             for (int s = -1; s <= 1; s += 2)
             {
-                L(141, 83, 141 + 7 * s, 85, ink, 2);
-                L(141 + 7 * s, 85, 141 + 10 * s, 91, ink, 2);
-                L(141, 84, 141 + 6 * s, 85, gold);
-                O(141 + 10 * s, 94, 3, 5, pine);
-                R(141 + 10 * s - 1, 92, 3, 4, mint);
+                L(x, y - 14, x + 9 * s, y - 12, ink, 3);
+                L(x + 9 * s, y - 12, x + 13 * s, y - 4, ink, 3);
+                L(x, y - 13, x + 9 * s, y - 11, gold);
+                L(x + 9 * s, y - 11, x + 13 * s, y - 3, gold);
+                O(x + 13 * s, y, 4, 6, pine);
+                R(x + 13 * s - 1, y - 3, 3, 6, mint);
             }
 
-            int x = 151 + Wave(12, 2), y = 81 - a % 10;
-            E(x, y, 2, 1, light);
-            R(x + 1, y - 5, 1, 6, light);
-            R(x + 1, y - 5, 4, 2, gold);
+            int nx = x + 18 + Wave(12, 2);
+            int ny = 83 - a % 10;
+            E(nx, ny, 2, 1, light);
+            R(nx + 1, ny - 5, 1, 6, light);
+            R(nx + 1, ny - 5, 4, 2, gold);
         }
     }
 }

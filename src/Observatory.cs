@@ -75,20 +75,24 @@ namespace Moonleaf
             for (int s = -1; s <= 1; s += 2)
             {
                 int x = 88 + s * 53;
-                // Velvet follows the arch past the transom, down to the tieback.
-                F(ink, x - 21 * s, -3, x - 11 * s, 2, x + 10 * s, 24, x + 8 * s, 107, x - 7 * s, 107, x + s, 65, x - 16 * s, 21, x - 21 * s, 8);
-                F(0x842b51, x - 19 * s, 0, x - 11 * s, 5, x + 8 * s, 24, x + 6 * s, 105, x - 5 * s, 105, x + 2 * s, 65, x - 14 * s, 21, x - 19 * s, 8);
-                F(red, x - 18 * s, 1, x - 10 * s, 6, x + 4 * s, 26, x + 2 * s, 61, x - 9 * s, 33);
-                F(0x842b51, x - 12 * s, 7, x - 5 * s, 16, x + s, 54);
-                L(x - 19 * s, 2, x - 14 * s, 21, gold, 2);
-                L(x - 14 * s, 21, x + s, 60, gold, 2);
-                L(x - 16 * s, 6, x - 10 * s, 25, pink);
-                L(x - 10 * s, 25, x + 2 * s, 55, pink);
+                // Trace the lining and folds from the same curved hem, one row at a time.
+                for (int row = 0; row <= 106; row++)
+                {
+                    int edge = row < 63 ? -21 + (row * (row + 62) + 180) / 360 : -(row - 63) / 6;
+                    int back = Math.Min(9, row - 16);
+                    int width = back - edge;
+                    int start = x + edge * s;
+                    for (int i = 0; i <= width; i++)
+                    {
+                        int fold = i * 12 / width;
+                        int cloth = fold < 5 || (fold >= 8 && fold < 10) ? red : 0x842b51;
+                        int color = i == 0 || i == width ? ink : i <= 2 ? lining : cloth;
+                        P(start + s * i, row, color);
+                    }
+                }
                 D(x - 18 * s, 3, 4, 5, ink);
                 D(x - 18 * s, 3, 3, 4, gold);
                 D(x - 18 * s, 3, 1, 2, leaf);
-                L(x, 65, x - 3 * s, 102, honey, 2);
-                L(x + 2 * s, 65, x + s, 103, red, 2);
                 B(x - 5, 59, 13, 6, honey);
                 R(x - 4, 60, 11, 1, gold);
                 D(x + 1, 62, 4, 5, dk);
@@ -108,23 +112,6 @@ namespace Moonleaf
 
         void DeskGarden()
         {
-            Tome(160, 114, 27, 6, leaf);
-            Tome(163, 108, 24, 6, sky);
-            Tome(162, 102, 24, 5, red);
-            O(175, 90, 8, 7, pine);
-            E(175, 89, 6, 5, leaf);
-            R(170, 86, 2, 5, mint);
-            B(169, 81, 13, 4, tan);
-            for (int i = -2; i <= 2; i++)
-            {
-                int x = 175 + 6 * i, y = 68 + (i * i * 3);
-                L(175, 82, x, y, pine, 2);
-                E(x - 2, y + 4, 3, 1, 0x81a85b);
-                Flower(x, y, i % 2 == 0 ? paper : pink);
-            }
-
-            Twig(184, 82, 1, 7);
-            Star(175, 90, 2, gold);
             for (int j = 0; j < 2; j++)
             {
                 int x = j == 0 ? 26 : 148;

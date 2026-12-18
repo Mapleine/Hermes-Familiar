@@ -41,24 +41,42 @@ extension Library {
         return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : "Memory index"
     }
 
+    func SleepingLocks(_ x: Int) {
+        // Lay the ends over the outer sleeve seams after the nap props.
+        for s in stride(from: -1, through: 1, by: 2) {
+            let root = x + s * 27
+            let bend = x + s * 30
+            let tip = x + s * 40
+            F(shade, [root - 3 * s, 101, root + 4 * s, 96, bend + 3 * s, 108, tip, 112, tip - 5 * s, 116, bend, 116, root - 3 * s, 110])
+            F(hair, [root - 2 * s, 101, root + 2 * s, 97, bend + 2 * s, 109, tip - s, 112, bend, 114, root - 2 * s, 109])
+            L(root, 100, root + s, 108, plum, 2)
+            L(root + s, 108, bend + 2 * s, 112, plum, 2)
+            L(bend + 2 * s, 112, tip - 3 * s, 112, lilac)
+            P(root + s, 106, lilac)
+        }
+    }
+
     func Draw(_ m: Mood, _ frame: Int, _ ambient: Int) {
         Animate(m, frame, ambient)
+        if m == .resting { SleepingLocks(variant == 0 ? 79 : 84) }
         tint()
     }
 
-    func CatDJ(_ a: Int) {
+    func CatDJ(_ a: Int, _ x: Int, _ y: Int) {
         for s in stride(from: -1, through: 1, by: 2) {
-            L(141, 83, 141 + 7 * s, 85, ink, 2)
-            L(141 + 7 * s, 85, 141 + 10 * s, 91, ink, 2)
-            L(141, 84, 141 + 6 * s, 85, gold)
-            O(141 + 10 * s, 94, 3, 5, pine)
-            R(141 + 10 * s - 1, 92, 3, 4, mint)
+            L(x, y - 14, x + 9 * s, y - 12, ink, 3)
+            L(x + 9 * s, y - 12, x + 13 * s, y - 4, ink, 3)
+            L(x, y - 13, x + 9 * s, y - 11, gold)
+            L(x + 9 * s, y - 11, x + 13 * s, y - 3, gold)
+            O(x + 13 * s, y, 4, 6, pine)
+            R(x + 13 * s - 1, y - 3, 3, 6, mint)
         }
 
-        let x = 151 + Wave(12, 2), y = 81 - a % 10
-        E(x, y, 2, 1, light)
-        R(x + 1, y - 5, 1, 6, light)
-        R(x + 1, y - 5, 4, 2, gold)
+        let nx = x + 18 + Wave(12, 2)
+        let ny = 83 - a % 10
+        E(nx, ny, 2, 1, light)
+        R(nx + 1, ny - 5, 1, 6, light)
+        R(nx + 1, ny - 5, 4, 2, gold)
     }
 
     func Animate(_ m: Mood, _ frame: Int, _ ambient: Int) {
@@ -130,11 +148,8 @@ extension Library {
             D(x, y + 24, 2, 2, jewel)
         }
 
-        Cat(pet, rest)
-        if playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == .composing) {
-            CatDJ(ambient)
-        }
-        if !tea { Cup(47, 114) }
+        Cat(pet, rest, playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == .composing), ambient, m.computer)
+        if !tea { Cup(rest ? 29 : 47, 114) }
         if m == .composing { Headphones(x, y) }
         if m == .reading || m == .writing || (m == .researching && variant != 2)
             || (m == .composing && variant == 2) || (m == .thinking && variant == 2)
@@ -263,7 +278,7 @@ extension Library {
             Cup(87, yy)
         } else if pet {
             Hand(74, 110, 66, 106)
-            Hand(136 + Wave(10, 4), 84 + Wave(5, 1), 115, 103)
+            Hand(146 + Wave(10, 4), 86 + Wave(5, 1), 115, 103)
         } else if m == .hello {
             Hand(70, 110, 63, 106)
             Hand(119 + Wave(6, 5), 81 + u, 111, 105)
@@ -479,7 +494,7 @@ extension Library {
                 for i in stride(from: -4, through: 4, by: 3) {
                     L(86 + v, 108 + i, 96 + v, 105 + i, pink)
                 }
-                L(115, 99, 141, 98, red, 2)
+                L(115, 99, 139, 109, red, 2)
             }
             Bubble(132, 55 + u, m)
 
@@ -532,7 +547,7 @@ extension Library {
                 Bow(139 + v, 74 + w, 1)
                 Bow(139 + v, 74 + w, -1)
             } else {
-                Fish(127 + u, 91 + b)
+                Fish(124 + u, 91 + b)
             }
 
         case .hello:

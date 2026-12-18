@@ -14,46 +14,77 @@ namespace Moonleaf
 
         void Eye(int x, int y, int s, Mood m, int gaze, bool blink)
         {
+            int beat = t % 24;
+            bool focus = m == Mood.Reading || m == Mood.Writing || m == Mood.Study || m == Mood.Typing;
+            bool dream = m == Mood.Thinking || m == Mood.Art || m == Mood.Composing;
+            bool alert = m == Mood.Permission || m == Mood.Approval || m == Mood.Processing || m == Mood.Pointer;
+            bool wonder = m == Mood.Hello || m == Mood.Downloading || m == Mood.Complete;
             if (m == Mood.Error)
             {
-                L(x + 4 * s, y - 4, x - 3 * s, y, ink, 2);
-                L(x - 3 * s, y, x + 4 * s, y + 4, ink, 2);
-                R(x + s * 5, y + 4, 2, 4, 0x61bcd1);
-                P(x + s * 5, y + 5, white);
+                if (beat < 6)
+                {
+                    O(x, y, 5, 6, white);
+                    E(x + s, y, 1, 3, ink);
+                }
+                else
+                {
+                    L(x + 4 * s, y - 4, x - 3 * s, y, ink, 2);
+                    L(x - 3 * s, y, x + 4 * s, y + 4, ink, 2);
+                }
+                int tear = y + 4 + t % 6;
+                E(x + s * 6, tear, 1, 2, 0x61bcd1);
+                P(x + s * 6, tear - 1, white);
                 return;
             }
 
-            if (m == Mood.Complete || m == Mood.Hello || m == Mood.Pet)
+            bool wink = m == Mood.Hello && beat >= 8 && (s > 0 || beat >= 15);
+            bool smile = m == Mood.Complete && beat < 17 || m == Mood.Pet && beat >= 7;
+            if (wink || smile || m == Mood.Tea && beat >= 9 && beat < 19)
             {
                 L(x - 4, y + 1, x - 1, y - 2, ink, 2);
                 L(x, y - 2, x + 4, y + 1, ink, 2);
                 P(x + 6 * s, y, ink);
+                R(x + s * 5 - 2, y + 6, 5, 1, rose);
+                P(x + s * 5 - 2, y + 6, silk);
                 return;
             }
 
-            if (blink || m == Mood.Resting)
+            if (blink || m == Mood.Resting || dream && beat >= 18 && beat < 22)
             {
-                L(x - 4, y + 1, x - 1, y + 2, ink);
-                L(x, y + 2, x + 4, y + 1, ink);
-                R(x - 3, y + 1, 7, 1, ink);
-                L(x + 3 * s, y + 1, x + 6 * s, y, ink);
+                int lid = y + (m == Mood.Resting ? Wave(18, 1) : 0);
+                R(x - 3, lid + 2, 7, 1, ink);
+                L(x - 4, lid, x - 3, lid + 1, ink);
+                L(x + 4, lid, x + 3, lid + 1, ink);
+                L(x + 3 * s, lid + 1, x + 6 * s, lid, ink);
                 return;
             }
 
-            int v = m == Mood.Reading || m == Mood.Writing ? 2 : m == Mood.Thinking ? -1 : 0;
+            int v = focus ? 2 : dream || m == Mood.Hello ? -1 : 0;
+            int look = alert && beat >= 14 ? 0 : focus && beat >= 16 ? -1 : gaze;
             E(x, y + 1, 5, 6, white);
-            E(x + gaze, y + v, 4, 6, ink);
-            E(x + gaze, y + 1 + v, 3, 5, 0x813c49);
-            E(x + gaze, y + 3 + v, 3, 3, 0xda7145);
-            E(x + gaze, y + 4 + v, 2, 1, gold);
-            E(x + gaze, y + v, 2, 3, 0x41223c);
+            E(x + look, y + v, 4, 6, ink);
+            E(x + look, y + 1 + v, 3, 5, 0x813c49);
+            E(x + look, y + 3 + v, 3, 3, 0xda7145);
+            E(x + look, y + 4 + v, 2, 1, gold);
+            E(x + look, y + v, 2, 3, 0x41223c);
             R(x - 4, y - 5 + Math.Max(0, v), 9, 2, ink);
             R(x - 3, y - 6 + Math.Max(0, v), 7, 1, ink);
             L(x + 3 * s, y - 4 + Math.Max(0, v), x + 6 * s, y - 4 + Math.Max(0, v), shade, 2);
             L(x + 4 * s, y - 4 + Math.Max(0, v), x + 7 * s, y - 6 + Math.Max(0, v), shade);
-            R(x - 2 + gaze, y - 3 + v, 3, 3, white);
-            P(x - 1 + gaze, y + v, light);
-            R(x + 2 + gaze, y + 2 + v, 2, 2, white);
+            R(x - 2 + look, y - 3 + v, 3, 3, white);
+            P(x - 1 + look, y + v, light);
+            R(x + 2 + look, y + 2 + v, 2, 2, white);
+            if (focus || m == Mood.Researching)
+            {
+                int low = beat < 15 ? 2 : 0;
+                R(x - 5, y - 6, 11, 2 + low, skin);
+                R(x - 4, y - 5 + low, 9, 2, shade);
+                L(x - 4 * s, y - 3 + low, x + 4 * s, y - 6 + low, ink, 2);
+            }
+            if (wonder || dream || alert && beat < 6)
+            {
+                Star(x + look, y + 1 + v, beat < 12 ? 2 : 1, wonder ? light : white);
+            }
         }
 
         void Bow(int x, int y, int s)
@@ -71,6 +102,10 @@ namespace Moonleaf
             E(x, y - 9, 31, 28, hair);
             for (int s = -1; s <= 1; s += 2)
             {
+                if (m == Mood.Resting)
+                {
+                    continue;
+                }
                 F(shade, x + s * 31, y - 11, x + s * 34, y + 12, x + s * 37, y + 15, x + s * 39, y + 11, x + s * 39, y + 18, x + s * 34, y + 24, x + s * 16, y + 24, x + s * 13, y - 6);
                 E(x + s * 25, y + 12, 9, 12, hair);
                 L(x + 32 * s, y + 4, x + 34 * s, y + 16, plum, 2);
@@ -92,14 +127,33 @@ namespace Moonleaf
                 Eye(x + s * 11, y, s, m, gaze, blink);
             }
 
-            if (m == Mood.Approval || m == Mood.Downloading || m == Mood.Resting || m == Mood.Idle && Variant == 4 && t % 24 < 9)
-                O(x, y + 10, 2, 2, rose, 0x963c4b);
-            else if (m == Mood.Error)
+            int phase = t % 24;
+            bool nibble = m == Mood.Tea && phase >= 9 && phase < 19;
+            bool intent = m == Mood.Reading || m == Mood.Study || m == Mood.Writing || m == Mood.Researching || m == Mood.Typing;
+            bool listen = m == Mood.Approval || m == Mood.Permission || m == Mood.Pointer || m == Mood.Processing;
+            bool sing = m == Mood.Composing && t % 10 < 5 || m == Mood.Complete && phase < 14;
+            if (m == Mood.Error)
             {
-                L(x - 3, y + 12, x, y + 10, 0x60283e);
-                L(x, y + 10, x + 3, y + 12, 0x60283e);
+                O(x, y + 11, 4, phase < 6 ? 3 : 2, rose, 0x60283e);
+                R(x - 2, y + 10, 5, 1, white);
             }
-            else if (m == Mood.Hello || m == Mood.Complete || m == Mood.Composing && t % 10 < 5)
+            else if (nibble || m == Mood.Pet && phase >= 7 || m == Mood.Complete && phase >= 14)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    L(x, y + 10, x + 2 * s, y + 11, 0x60283e);
+                    P(x + 3 * s, y + 10, 0x60283e);
+                }
+            }
+            else if (intent && phase < 16 || m == Mood.Resting && t % 18 < 7)
+            {
+                R(x - 2, y + 11, 5, 1, 0x963c4b);
+            }
+            else if (listen && phase < 14 || m == Mood.Downloading || m == Mood.Resting || m == Mood.Thinking && phase < 12 || m == Mood.Hello && phase >= 20 || m == Mood.Idle && Variant == 4 && phase < 9)
+            {
+                O(x, y + 10, 2, 2, rose, 0x963c4b);
+            }
+            else if (sing || m == Mood.Hello || m == Mood.Tea && phase < 9)
             {
                 E(x, y + 10, 3, 3, 0x60283e);
                 R(x - 2, y + 11, 5, 2, 0xff7d88);
@@ -111,7 +165,6 @@ namespace Moonleaf
                 P(x - 2, y + 10, 0x60283e);
                 P(x + 2, y + 10, 0x60283e);
             }
-
             // swept white hairband & glossy blunt fringe
             E(x, y - 22, 25, 14, plum);
             E(x, y - 20, 27, 13, hair);
@@ -165,18 +218,27 @@ namespace Moonleaf
                 P(x + i + 2, y - 17 + i * i / 150, white);
             }
 
-            for (int j = -36; j < -9; j++)
+            // Nested arcs keep the crown as wide as the sides.
+            for (int j = 1; j <= 28; j++)
             {
-                int a = (int)(26 * Math.Sqrt(1 - Math.Pow((j + 9) / 27.1, 2)));
-                int b = (int)(23 * Math.Sqrt(1 - Math.Pow((j + 9) / 27.1, 2)));
-                R(x + a - 2, y + j, 5, 1, lace);
-                R(x + a - 2, y + j, 3, 1, white);
-                R(x - b - 4, y + j, 3, 1, lace);
-                R(x - b - 3, y + j, 2, 1, white);
+                int outer = (int)Math.Sqrt(798 - j * j);
+                int inner = (int)Math.Sqrt(Math.Max(0, 587 - j * j));
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    // A pearl rim, a warm core and a reflected stripe from the lamp.
+                    for (int i = inner; i <= outer; i++)
+                    {
+                        int radius2 = i * i + j * j;
+                        int stripe = s * i - j / 3;
+                        bool glint = (stripe >= -24 && stripe <= -23) || stripe == -20;
+                        int baseTone = j < 8 ? 0xe3d5da : j < 15 ? 0xf5e6da : silk;
+                        int tone = radius2 < 596 ? 0xb59eb2 : radius2 < 644 ? 0xe2cfc6 : baseTone;
+                        if (radius2 > 760) tone = 0xe5d8de;
+                        if (glint && radius2 >= 596) tone = 0xffffff;
+                        P(x + s * i, y - 9 - j, tone);
+                    }
+                }
             }
-
-            R(x - 4, y - 36, 10, 1, paper);
-            R(x - 2, y - 37, 6, 1, white);
             // asymmetrical garnet bow with a dangling star
             Bow(x + 26, y - 10, 1);
             Bow(x + 26, y - 10, -1);

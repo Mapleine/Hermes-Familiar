@@ -218,13 +218,24 @@ final class Library {
     }
 
     func Heart(_ x: Int, _ y: Int, _ c: Int) {
-        R(x - 3, y - 2, 3, 2, c)
-        R(x + 1, y - 2, 3, 2, c)
-        R(x - 3, y, 7, 1, c)
-        D(x, y, 3, 3, c)
-        P(x, y - 3, ink)
-        P(x, y - 2, c)
-        P(x - 2, y - 1, white)
+        // Two round lobes with a two-step notch and a tapered point.
+        for s in stride(from: -1, through: 1, by: 2) {
+            R(x + 2 * s - 1, y - 4, 3, 1, ink)
+            R(x + 2 * s - 2, y - 3, 5, 4, ink)
+            R(x + 5 * s, y - 2, 1, 2, ink)
+        }
+        for i in 0 ... 4 {
+            R(x - 4 + i, y + i, 9 - 2 * i, 1, ink)
+        }
+        for s in stride(from: -1, through: 1, by: 2) {
+            R(x + 2 * s - 1, y - 3, 3, 3, c)
+            R(x + 4 * s, y - 2, 1, 2, c)
+        }
+        P(x, y - 1, c)
+        for i in 0 ... 3 {
+            R(x - 3 + i, y + i, 7 - 2 * i, 1, c)
+        }
+        P(x - 2, y - 2, white)
     }
 
     func Twig(_ x0: Int, _ y0: Int, _ dir: Int, _ count: Int) {

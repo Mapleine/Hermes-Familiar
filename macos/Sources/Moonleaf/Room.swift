@@ -65,22 +65,22 @@ extension Library {
         Case(145, 1)
         for s in stride(from: -1, through: 1, by: 2) {
             let x = 88 + s * 53
-            // Velvet follows the arch past the transom, down to the tieback.
-            F(ink, [x - 21 * s, -3, x - 11 * s, 2, x + 10 * s, 24, x + 8 * s, 107, x - 7 * s, 107,
-                    x + s, 65, x - 16 * s, 21, x - 21 * s, 8])
-            F(0x842B51, [x - 19 * s, 0, x - 11 * s, 5, x + 8 * s, 24, x + 6 * s, 105, x - 5 * s, 105,
-                         x + 2 * s, 65, x - 14 * s, 21, x - 19 * s, 8])
-            F(red, [x - 18 * s, 1, x - 10 * s, 6, x + 4 * s, 26, x + 2 * s, 61, x - 9 * s, 33])
-            F(0x842B51, [x - 12 * s, 7, x - 5 * s, 16, x + s, 54])
-            L(x - 19 * s, 2, x - 14 * s, 21, gold, 2)
-            L(x - 14 * s, 21, x + s, 60, gold, 2)
-            L(x - 16 * s, 6, x - 10 * s, 25, pink)
-            L(x - 10 * s, 25, x + 2 * s, 55, pink)
+            // Trace the lining and folds from the same curved hem, one row at a time.
+            for row in 0 ... 106 {
+                let edge = row < 63 ? -21 + (row * (row + 62) + 180) / 360 : -(row - 63) / 6
+                let back = min(9, row - 16)
+                let width = back - edge
+                let start = x + edge * s
+                for i in 0 ... width {
+                    let fold = i * 12 / width
+                    let cloth = fold < 5 || (fold >= 8 && fold < 10) ? red : 0x842b51
+                    let color = i == 0 || i == width ? ink : i <= 2 ? lining : cloth
+                    P(start + s * i, row, color)
+                }
+            }
             D(x - 18 * s, 3, 4, 5, ink)
             D(x - 18 * s, 3, 3, 4, gold)
             D(x - 18 * s, 3, 1, 2, leaf)
-            L(x, 65, x - 3 * s, 102, honey, 2)
-            L(x + 2 * s, 65, x + s, 103, red, 2)
             B(x - 5, 59, 13, 6, honey)
             R(x - 4, 60, 11, 1, gold)
             D(x + 1, 62, 4, 5, dk)
@@ -177,29 +177,11 @@ extension Library {
         R(23, 74, 13, 1, gold)
         Star(28, 82, 2, white)
         shift = 0
-        Tome(128, 114, 31, 6, red)
-        Tome(126, 108, 32, 6, pine)
         DeskGarden()
         room = px
     }
 
     func DeskGarden() {
-        Tome(160, 114, 27, 6, leaf)
-        Tome(163, 108, 24, 6, sky)
-        Tome(162, 102, 24, 5, red)
-        O(175, 90, 8, 7, pine)
-        E(175, 89, 6, 5, leaf)
-        R(170, 86, 2, 5, mint)
-        B(169, 81, 13, 4, tan)
-        for i in -2...2 {
-            let x = 175 + 6 * i, y = 68 + (i * i * 3)
-            L(175, 82, x, y, pine, 2)
-            E(x - 2, y + 4, 3, 1, 0x81A85B)
-            Flower(x, y, i % 2 == 0 ? paper : pink)
-        }
-
-        Twig(184, 82, 1, 7)
-        Star(175, 90, 2, gold)
         for j in 0..<2 {
             let x = j == 0 ? 26 : 148
             D(x, 132, 9, 4, tan)
@@ -270,44 +252,72 @@ extension Library {
 
     // MARK: - Props (src/Actions.cs)
 
-    func Cat(_ pet: Bool, _ asleep: Bool) {
-        let x = 141, y = 94 + (pet ? -1 : 0)
-        let dy = Wave(20, 3)
-        for k in 0...1 {
-            let c = k == 0 ? ink : tan
-            L(151 + k, 96 + k, 158 + k, 92 + k, c, 5 - k * 2)
-            L(158 + k, 92 + k, 160 + k, 86 + dy + k, c, 5 - k * 2)
-            L(160 + k, 86 + dy + k, 158 + k, 84 + dy + k, c, 5 - k * 2)
-        }
-
-        O(147, 96, 11, 5, tan)
-        E(147, 96, 8, 4, paper)
-        E(152, 94, 4, 2, honey)
-        F(ink, [x - 9, y, x - 9, y - 11, x - 3, y - 7, x + 3, y - 7, x + 9, y - 11, x + 9, y])
-        F(tan, [x - 8, y, x - 8, y - 9, x - 1, y - 4, x + 8, y - 9, x + 8, y])
-        O(x, y, 10, 6, paper)
-        E(x - 5, y - 3, 4, 3, honey)
-        E(x + 5, y - 3, 4, 3, wood)
-        E(x, y - 4, 2, 2, paper)
-        for s in stride(from: -1, through: 1, by: 2) {
-            let a = x + 4 * s
-            if asleep || pet || t % 29 < 3 {
-                R(a - 1, y, 3, 1, dk)
-                P(a + 2 * s, y - 1, dk)
-            } else {
-                R(a - 1, y - 1, 2, 3, ink)
-                P(a - 1, y - 1, light)
+    func Cat(_ pet: Bool, _ asleep: Bool, _ dj: Bool, _ ambient: Int, _ compact: Bool) {
+        let x = compact ? 167 : 149
+        let nod = dj ? Wave(8, 2) : asleep ? 3 : pet ? -2 : 0
+        let y = 98 + nod
+        let tail = asleep ? 99 : 87 + Wave(20, 3)
+        E(compact ? 168 : 157, 111, compact ? 15 : 24, 3, dk)
+        // Ringed tail curling behind the haunch.
+        for layer in 0 ... 1 {
+            let radius = 4 - layer
+            for i in 0 ... 18 {
+                let tx = 179 - (i - 11) * (i - 11) / 14
+                let ty = 106 - i * (106 - tail) / 18
+                let stripe = i > 15 ? paper : i % 9 < 4 ? wood : 0xe99055
+                E(tx, ty, radius, radius, layer == 0 ? ink : stripe)
             }
-            L(x + 8 * s, y + 1, x + 12 * s, y, tan)
-            L(x + 8 * s, y + 2, x + 11 * s, y + 3, tan)
-            R(a - 1, y + 2, 3, 1, peach)
-            O(a, y + 6, 3, 2, paper)
         }
-
-        P(x, y + 1, dk)
-        P(x - 1, y + 2, dk)
-        P(x + 1, y + 2, dk)
-        if pet { Heart(x + 7, y - 17 + Wave(12, 2), pink) }
+        let breath = Wave(18, 1)
+        O(compact ? 167 : 163, 101, 16, 11 + breath, paper)
+        E(167, 99, 9, 7 + breath, 0xe99055)
+        E(172, 102, 4, 4, 0x583142)
+        O(168, 109, 6, 3, paper)
+        for s in stride(from: -1, through: 1, by: 2) {
+            let ear = x + 11 * s
+            let tip = y - 15 + (s > 0 && t % 28 < 3 ? 2 : 0)
+            F(ink, [ear + s, y, ear + s, tip, ear - s, tip, x + 2 * s, y - 8, x, y])
+            F(peach, [ear, y, ear, tip + 2, x + 4 * s, y - 7, x, y])
+            L(ear - s, tip + 4, ear - s, y - 6, rose, 2)
+        }
+        O(x, y, 13, 10, paper)
+        E(x - 6, y - 5, 5, 3, 0xe99055)
+        E(x + 6, y - 5, 5, 3, 0x583142)
+        E(x, y - 3, 2, 4, paper)
+        for s in stride(from: -1, through: 1, by: 2) {
+            let a = x + 6 * s
+            E(a, y, 4, 3, paper)
+            if (asleep || t % 29 < 2 || pet && variant == 0 || dj && nod > 0) {
+                let lift = pet || dj ? -1 : 1
+                R(a - 1, y + lift, 3, 1, ink)
+                P(a - 2, y, ink)
+                P(a + 2, y, ink)
+            } else {
+                let eye = a - (pet ? 1 : 0)
+                E(eye, y, 2, 3, ink)
+                R(eye - 1, y + 1, 3, 1, mint)
+                P(eye, y + 1, ink)
+                P(eye - 1, y - 1, white)
+            }
+            R(a - 2, y + 3, 5, 1, peach)
+            L(x + 10 * s, y + 2, x + 15 * s, y + 1, tan)
+            L(x + 10 * s, y + 3, x + 14 * s, y + 5, tan)
+            let paw = 109 - (dj && s == 1 ? max(0, nod * 2) : 0)
+            O(a, paw, 5, 4, paper)
+            R(a - 2, paw + 2, 5, 1, 0xe9bc91)
+            P(a - 1, paw + 1, tan)
+            P(a + 1, paw + 1, tan)
+        }
+        R(x - 1, y + 1, 3, 1, rose)
+        P(x, y + 2, dk)
+        P(x - 1, y + 3, dk)
+        P(x + 1, y + 3, dk)
+        if (pet) {
+            Heart(x + 12, y - 19 + Wave(12, 2), pink)
+        }
+        if (dj) {
+            CatDJ(ambient, x, y)
+        }
     }
 
     func Cup(_ x: Int, _ y: Int) {

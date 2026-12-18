@@ -10,6 +10,7 @@ let hair = 0x221D39, shade = 0x15142B, plum = 0x3E355C, lilac = 0x71608C, shine 
 let skin = 0xFFDFBD, peach = 0xF8AC8C, rose = 0xCE696E, silk = 0xFFF3DD, lace = 0xE1B4AE
 let ribbon = 0x010101, ribbonLight = 0x010102, ribbonShade = 0x010103, jacket = 0x010104
 let vest = 0x010105, jewel = 0x010106, blouse = 0x010107, hem = 0x010108
+let lining = 0x01010b
 let glaze = 0x010109, glazeLight = 0x01010A
 let deskWood = 0x010110, deskOak = 0x010111, deskGrain = 0x010112, deskTop = 0x010113
 
@@ -56,6 +57,7 @@ extension Library {
          0xCB9072, 0xFFE9CD, 0x6B3934, 0xD87769, 0xFFB188, 0xFFDC92],
     ]
 
+    static let linings = [0xe18391, 0xd99b9b, 0xbba7ec, 0xca7881, 0xf6ada1, 0xb8ca89, 0x92badf, 0xf69da6]
     static let wardrobes: [[Int]] = [
         [0xC03955, 0xFF7580, 0x802745, 0x235261, 0x38918A, 0x7CE1BB, 0xFFF3DD, 0xE1B4AE],
         [0xB66478, 0xF6A9A6, 0x73384D, 0x49415D, 0x966071, 0xFFDFAD, 0xFFF6DF, 0xE4B9AC],
@@ -128,6 +130,7 @@ extension Library {
             }
             for i in 0..<8 { inks[C(ribbon + i)] = C(Library.wardrobes[selected][i]) }
             for i in 0..<4 { inks[C(deskWood + i)] = C(Library.timber[selected][i]) }
+            inks[C(lining)] = C(Library.linings[selected])
             inks[C(glaze)] = C(selected == 5 ? 0xFFE6B4 : Library.colors[selected][10])
             inks[C(glazeLight)] = C(selected == 5 ? white : Library.colors[selected][11])
             lastTheme = selected
