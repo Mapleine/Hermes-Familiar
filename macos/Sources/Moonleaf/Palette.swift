@@ -165,7 +165,15 @@ extension Library {
         F(0x874256, [27, 74, 39, 74, 47, 88, 19, 88])
         F(0xAB5962, [29, 75, 37, 75, 43, 87, 22, 87])
         R(20, 88, 27, 1, wood)
-        E(33, 92, 5, 2, oak)
+        // Cool frosted glass and a dark filament beneath the shade.
+        R(28, 91, 11, 1, 0x92859e)
+        R(29, 92, 9, 1, 0xcec6db)
+        R(30, 93, 7, 1, 0xe1dcea)
+        R(31, 94, 5, 1, 0x92859e)
+        P(30, 92, white)
+        P(32, 91, plum)
+        P(34, 91, plum)
+        P(33, 92, plum)
         D(33, 82, 2, 3, honey)
         P(33, 81, light)
     }

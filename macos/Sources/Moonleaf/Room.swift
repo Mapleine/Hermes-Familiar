@@ -254,42 +254,42 @@ extension Library {
 
     func Cat(_ pet: Bool, _ asleep: Bool, _ dj: Bool, _ ambient: Int, _ compact: Bool) {
         let x = compact ? 165 : 149
-        let nod = dj ? Wave(8, 2) : asleep ? 3 : pet ? -2 : 0
-        let y = 101 + nod
-        // The 1.3.0 loaf, kept low and cat-like: a curled question-mark tail
-        // behind a slim body, with the wide flat-topped head in front.
+        // The desk, paws and tail root stay put while the head bobs.
+        let nod = dj ? Wave(8, 2) : asleep ? 2 : pet ? -2 : 0
+        let y = 103 + nod
+        let baseY = 106
         let dyT = asleep ? 0 : Wave(20, 3)
-        // Soft shadow grounds the loaf on the desk.
-        E(x + (compact ? 4 : 8), 112, compact ? 14 : 19, 2, dk)
+        E(x + (compact ? 3 : 5), baseY + 7, compact ? 14 : 17, 2, deskWood)
+        E(x + 3, baseY + 6, compact ? 12 : 15, 1, dk)
         let tx0 = compact ? x + 9 : x + 12, tx1 = compact ? x + 15 : x + 21
         let tx2 = compact ? x + 16 : x + 24, tx3 = compact ? x + 13 : x + 21
-        let ty1 = y - 2, ty2 = compact ? y - 9 : y - 10, ty3 = compact ? y - 12 : y - 13
+        let ty1 = baseY - 5
+        let ty2 = baseY - (compact ? 12 : 13) + dyT
         for k in 0 ... 1 {
             let c = k == 0 ? ink : tan
-            L(tx0 + k, y + 2 + k, tx1 + k, ty1 + k, c, 6 - k * 2)
-            L(tx1 + k, ty1 + k, tx2 + k, ty2 + dyT + k, c, 6 - k * 2)
-            L(tx2 + k, ty2 + dyT + k, tx3 + k, ty3 + dyT + k, c, 6 - k * 2)
+            let stroke = 6 - k * 2
+            L(tx0 + k, baseY - 1 + k, tx1 + k, ty1 + k, c, stroke)
+            L(tx1 + k, ty1 + k, tx2 + k, ty2 + k, c, stroke)
+            L(tx2 + k, ty2 + k, tx3 + k, ty2 - 3 + k, c, stroke)
         }
-        if compact {
-            O(x + 5, y + 2, 11, 6, tan)
-            E(x + 5, y + 2, 8, 5, paper)
-            E(x + 10, y, 4, 3, honey)
-        } else {
-            O(x + 7, y + 2, 14, 7, tan)
-            E(x + 7, y + 2, 11, 6, paper)
-            E(x + 13, y - 1, 5, 3, honey)
-        }
+        E(tx3 + 2, ty2 - 1, 2, 2, paper)
+        let back = x + (compact ? 5 : 7)
+        let width = compact ? 11 : 14
+        O(back, baseY, width, 7, tan)
+        E(back, baseY, width - 3, 6, paper)
+        E(back + 5, baseY - 2, 4, 3, honey)
+        E(x, baseY + 2, 9, 4, paper)
         F(ink, [x - 11, y, x - 11, y - 13, x - 4, y - 8, x + 4, y - 8, x + 11, y - 13, x + 11, y])
         F(tan, [x - 10, y, x - 10, y - 11, x - 1, y - 5, x + 10, y - 11, x + 10, y])
         O(x, y, 12, 7, paper)
-        E(x - 6, y - 4, 4, 4, honey)
-        E(x + 6, y - 4, 4, 4, wood)
+        E(x - 6, y - 5, 4, 4, honey)
+        E(x + 6, y - 5, 4, 4, wood)
         E(x, y - 5, 2, 3, paper)
         for s in stride(from: -1, through: 1, by: 2) {
             let a = x + 5 * s
             if (asleep || t % 29 < 3 || pet && variant == 0 || dj && nod > 0) {
-                R(a - 2, y, 4, 1, dk)
-                P(a + 2 * s, y - 1, dk)
+                R(a - 2, y, 5, 1, ink)
+                P(a + 2 * s, y - 1, ink)
             } else {
                 R(a - 1, y - 1, 2, 4, ink)
                 P(a - 1, y - 1, light)
@@ -297,7 +297,9 @@ extension Library {
             L(x + 10 * s, y + 2, x + 15 * s, y + 1, tan)
             L(x + 10 * s, y + 3, x + 14 * s, y + 4, tan)
             R(a - 2, y + 3, 3, 1, peach)
-            O(a, y + 9, 3, 2, paper)
+            P(x + 9 * s, y - 9, peach)
+            O(a, baseY + 6, 3, 2, paper)
+            P(a + s, baseY + 7, tan)
         }
         P(x, y + 2, dk)
         P(x - 1, y + 3, dk)

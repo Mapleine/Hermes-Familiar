@@ -13,7 +13,15 @@ namespace Moonleaf
             F(0x874256, 27,74,39,74,47,88,19,88);
             F(0xab5962, 29,75,37,75,43,87,22,87);
             R(20,88,27,1,wood);
-            E(33,92,5,2,oak);
+            // Cool frosted glass and a dark filament beneath the shade.
+            R(28, 91, 11, 1, 0x92859e);
+            R(29, 92, 9, 1, 0xcec6db);
+            R(30, 93, 7, 1, 0xe1dcea);
+            R(31, 94, 5, 1, 0x92859e);
+            P(30, 92, white);
+            P(32, 91, plum);
+            P(34, 91, plum);
+            P(33, 92, plum);
             D(33,82,2,3,honey);
             P(33,81,light);
         }
@@ -250,14 +258,25 @@ namespace Moonleaf
         {
             for (int s = -1; s <= 1; s += 2)
             {
-                L(x, y - 14, x + 9 * s, y - 12, ink, 3);
-                L(x + 9 * s, y - 12, x + 13 * s, y - 4, ink, 3);
-                L(x, y - 13, x + 9 * s, y - 11, gold);
-                L(x + 9 * s, y - 11, x + 13 * s, y - 3, gold);
-                O(x + 13 * s, y, 4, 6, pine);
-                R(x + 13 * s - 1, y - 3, 3, 6, mint);
+                // Arched brass rail and padded teal cups echo her studio headset.
+                for (int i = 0; i <= 13; i++)
+                {
+                    int height = i * i / 24;
+                    int u = x + i * s;
+                    R(u, y - 17 + height, 1, 4, ink);
+                    R(u, y - 16 + height, 1, 2, i < 6 ? pine : gold);
+                    P(u, y - 16 + height, i < 5 ? mint : light);
+                }
+                int cup = x + 13 * s;
+                R(cup - 1, y - 10, 3, 7, ink);
+                R(cup, y - 10, 1, 5, gold);
+                O(cup - 2 * s, y, 4, 6, plum);
+                O(cup + s, y, 4, 6, gold);
+                E(cup + s, y, 3, 5, pine);
+                E(cup + 2 * s, y - 1, 2, 3, leaf);
+                D(cup + 2 * s, y, 1, 2, light);
+                P(cup + s, y - 3, white);
             }
-
             int nx = x + 18 + Wave(12, 2);
             int ny = 83 - a % 10;
             E(nx, ny, 2, 1, light);

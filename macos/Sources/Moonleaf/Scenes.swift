@@ -41,37 +41,49 @@ extension Library {
         return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : "Calico scarf"
     }
 
-    func SleepingLocks(_ x: Int) {
-        // Lay the ends over the outer sleeve seams after the nap props.
+    func SleepingLocks(_ x: Int, _ y: Int) {
+        // The roots follow her breathing. The curled tips rest on the desk.
         for s in stride(from: -1, through: 1, by: 2) {
-            let root = x + s * 27
-            let bend = x + s * 30
-            let tip = x + s * 40
-            F(shade, [root - 3 * s, 101, root + 4 * s, 96, bend + 3 * s, 108, tip, 112, tip - 5 * s, 116, bend, 116, root - 3 * s, 110])
-            F(hair, [root - 2 * s, 101, root + 2 * s, 97, bend + 2 * s, 109, tip - s, 112, bend, 114, root - 2 * s, 109])
-            L(root, 100, root + s, 108, plum, 2)
-            L(root + s, 108, bend + 2 * s, 112, plum, 2)
-            L(bend + 2 * s, 112, tip - 3 * s, 112, lilac)
-            P(root + s, 106, lilac)
+            let a = x + s * 26
+            let tip = a + s * (s < 0 ? 16 : 14)
+            F(shade, [a - 4 * s, y + 8, a + 5 * s, y, a + 7 * s, 105, a + 10 * s, 110, tip, 109, tip - 2 * s, 113, a + 7 * s, 115, a, 113, a - 5 * s, 108])
+            F(hair, [a - 2 * s, y + 6, a + 4 * s, y, a + 6 * s, 106, a + 10 * s, 111, tip - 2 * s, 110, a + 9 * s, 113, a + 3 * s, 112, a - 2 * s, 107])
+            L(a + 3 * s, y + 4, a + 4 * s, 105, plum)
+            L(a + 4 * s, 105, a + 8 * s, 111, plum)
+            L(a + 6 * s, 108, a + 8 * s, 110, lilac)
+            R(a + 10 * s - 1, 111, 3, 1, plum)
+            // A finer lock spills across the cuff.
+            L(a - 4 * s, 105, a - 5 * s, 111, shade, 2)
+            L(a - 5 * s, 111, a - 2 * s, 114, shade)
+            L(a - 3 * s, 104, a - 4 * s, 109, plum)
         }
     }
 
     func Draw(_ m: Mood, _ frame: Int, _ ambient: Int) {
         Animate(m, frame, ambient)
-        if m == .resting { SleepingLocks(variant == 0 ? 79 : 84) }
         tint()
     }
 
     func CatDJ(_ a: Int, _ x: Int, _ y: Int) {
         for s in stride(from: -1, through: 1, by: 2) {
-            L(x, y - 14, x + 9 * s, y - 12, ink, 3)
-            L(x + 9 * s, y - 12, x + 13 * s, y - 4, ink, 3)
-            L(x, y - 13, x + 9 * s, y - 11, gold)
-            L(x + 9 * s, y - 11, x + 13 * s, y - 3, gold)
-            O(x + 13 * s, y, 4, 6, pine)
-            R(x + 13 * s - 1, y - 3, 3, 6, mint)
+            // Arched brass rail and padded teal cups echo her studio headset.
+            for i in 0 ... 13 {
+                let height = i * i / 24
+                let u = x + i * s
+                R(u, y - 17 + height, 1, 4, ink)
+                R(u, y - 16 + height, 1, 2, i < 6 ? pine : gold)
+                P(u, y - 16 + height, i < 5 ? mint : light)
+            }
+            let cup = x + 13 * s
+            R(cup - 1, y - 10, 3, 7, ink)
+            R(cup, y - 10, 1, 5, gold)
+            O(cup - 2 * s, y, 4, 6, plum)
+            O(cup + s, y, 4, 6, gold)
+            E(cup + s, y, 3, 5, pine)
+            E(cup + 2 * s, y - 1, 2, 3, leaf)
+            D(cup + 2 * s, y, 1, 2, light)
+            P(cup + s, y - 3, white)
         }
-
         let nx = x + 18 + Wave(12, 2)
         let ny = 83 - a % 10
         E(nx, ny, 2, 1, light)
@@ -103,7 +115,7 @@ extension Library {
         let pet = m == .pet, tea = m == .tea
         let b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2)
         var x = 88 + (err ? Wave(4, 2) : pet ? 7 : m == .thinking ? -4 : m == .researching ? Wave(24, 3)
-                       : rest ? -4 : m == .composing ? Wave(14, 3) : 0)
+                       : m == .composing ? Wave(14, 3) : 0)
         var y = 76 + b + (rest ? 17 : done ? -max(0, Wave(14, 7)) : m == .reading ? 3
                           : m == .writing ? 2 : err ? 3 : m == .composing ? Wave(7, 2) : 0)
         if m == .hello && variant == 2 { y += max(0, Wave(20, 10)) }
@@ -126,11 +138,6 @@ extension Library {
             y += variant == 0 ? 2 + max(0, Wave(48, 2)) : 1
             gaze = variant == 0 ? 0 : variant == 1 ? Wave(32, 1) : 1
         }
-        if rest && variant == 0 {
-            x -= 5
-            y += 2 - max(0, Wave(22, 3))
-        }
-
         var expression = m
         if m == .downloading { DownloadPose(&x, &y, &gaze, &expression) }
         Body(x, 90 + (done ? y - 76 : 0))
@@ -170,7 +177,10 @@ extension Library {
             Download(x, y)
             return
         }
-        if variant > 0 && Encore(m, x, y, b, u) { return }
+        if variant > 0 && Encore(m, x, y, b, u) {
+            if rest { SleepingLocks(x, y) }
+            return
+        }
 
         if m == .reading {
             Sleeve(65, 104, 63, 108)
@@ -255,12 +265,13 @@ extension Library {
             O(107, 111, 5, 5, pine)
             B(101, 108, 5, 7, ink)
         } else if rest {
-            // Her cheek sinks onto a half-read book. A sleepy bubble pops into a heart.
-            Tome(59, 118, 44, 6, red)
-            Tome(60, 112, 41, 6, pine)
-            R(68, 111, 3, 10, pink)
-            Hand(72, 111, 60, 109)
-            Hand(89, 112, 108, 110)
+            // Center the book stack and folded arms under her chin.
+            Tome(x - 22, 118, 45, 6, red)
+            Tome(x - 20, 112, 41, 6, pine)
+            R(x - 12, 111, 3, 9, pink)
+            Hand(x - 9, 111, x - 20, 112)
+            Hand(x + 9, 111, x + 20, 112)
+            SleepingLocks(x, y)
             let age = t % 22, r = 2 + age / 3
             let bx = x + 4 + r, by = y + 11 - r / 2
             if age < 17 {
@@ -291,6 +302,84 @@ extension Library {
             Tome(77, 116, 23, 6, red)
             R(94, 112, 2, 6, pink)
         }
+    }
+
+    func Hourglass(_ x: Int, _ y: Int, _ beat: Int) {
+        // Turned brass posts frame two curved glass bulbs.
+        for s in stride(from: -1, through: 1, by: 2) {
+            let post = x + s * 10
+            R(post - 1, y - 10, 3, 20, dk)
+            R(post, y - 9, 1, 19, gold)
+            O(post, y - 7, 2, 2, honey)
+            O(post, y + 7, 2, 2, honey)
+            P(post, y - 8, light)
+            P(post, y + 6, light)
+        }
+        // A flat layer drains into a peaked heap, which rises faster at first.
+        let level = beat / 3
+        let height = level == 0 ? 0 : min(7, level + 2)
+        for i in 0 ... 9 {
+            let r = min(8, 2 + i)
+            for s in stride(from: -1, through: 1, by: 2) {
+                let row = y + s * i
+                R(x - r, row, 2 * r + 1, 1, pine)
+                R(x - r + 1, row, 2 * r - 1, 1, 0x99c4cf)
+                R(x - r + 2, row, 2 * r - 3, 1, 0xd5f3e7)
+                if (i >= 4 && i <= 7) {
+                    P(x - r + 1, row, white)
+                }
+            }
+            if (i > 0 && i <= 8 - level) {
+                R(x - r + 2, y - i, 2 * r - 3, 1, i == 8 - level ? gold : honey)
+            }
+            if (i >= 9 - height) {
+                let pile = min(r - 2, 2 * (i + height - 9))
+                R(x - pile, y + i, 2 * pile + 1, 1, gold)
+                if (pile > 1) {
+                    R(x - pile + 1, y + i, 2 * pile - 2, 1, honey)
+                }
+            }
+        }
+        R(x, y, 1, 9 - height, honey)
+        P(x, y + beat % (9 - height), light)
+        for s in stride(from: -1, through: 1, by: 2) {
+            let rim = y + 11 * s
+            B(x - 12, rim - 2, 25, 5, wood)
+            R(x - 10, rim - 1, 21, 1, gold)
+            R(x - 8, rim - 1, 5, 1, light)
+            R(x - 10, rim + 1, 21, 1, oak)
+            D(x, rim, 2, 2, gold)
+            P(x, rim, white)
+        }
+    }
+
+    func TangledYarn(_ x: Int, _ tug: Int) {
+        // Slack loops follow the wrists and gather at the ball on the desk.
+        for s in stride(from: -1, through: 1, by: 2) {
+            let wrist = 88 + 26 * s
+            let h = 95 - s * tug
+            L(wrist - 4, h, wrist + 5, h - s * 2, ribbonShade, 2)
+            L(wrist - 4, h, wrist + 5, h - s * 2, ribbonLight)
+            L(wrist - 4, h + 3, wrist + 4, h + 3 - s, ribbon)
+            L(wrist, h + 3, x, 110, ribbon, 2)
+            L(wrist, h + 3, x, 110, ribbonLight)
+            L(wrist, h, 88, 106 + s, ribbon)
+        }
+        L(x + 5, 112, 117, 114, ribbonShade, 2)
+        L(117, 114, 126, 111, ribbonShade, 2)
+        L(126, 111, 140, 112, ribbon, 2)
+        E(x, 115, 11, 1, deskWood)
+        O(x, 107, 10, 10, ribbonShade)
+        E(x - 1, 106, 8, 8, ribbon)
+        for j in 0 ... 2 {
+            L(x - 5 + 3 * j, 101, x + 3 + 2 * j, 106 - j, ribbonLight)
+            L(x - 7 + 3 * j, 109 + j, x - 3 + 3 * j, 115, ribbonShade)
+        }
+        L(x - 7, 108, x + 5, 102, ribbonShade, 3)
+        L(x - 7, 108, x + 5, 102, ribbonLight)
+        L(x - 6, 110, x + 6, 104, ribbon)
+        L(x - 5, 112, x + 7, 106, ribbonLight)
+        R(x - 5, 103, 2, 1, silk)
     }
 
     @discardableResult
@@ -453,15 +542,7 @@ extension Library {
             if !alt {
                 Hand(73, 107, 63, 106)
                 Hand(104, 107, 112, 106)
-                F(ink, [78, 92, 98, 92, 79, 114, 97, 114])
-                F(light, [80, 93, 96, 93, 80, 113, 96, 113])
-                for j in 0..<7 {
-                    if j > k / 4 { R(81 + j, 94 + j, 15 - 2 * j, 1, honey) }
-                    if j < k / 4 { R(81 + j, 112 - j, 15 - 2 * j, 1, honey) }
-                }
-                R(88, 100, 1, 13, honey)
-                B(76, 90, 25, 5, wood)
-                B(76, 113, 25, 5, wood)
+                Hourglass(88, 104, k)
             } else {
                 Telephone(x, y)
             }
@@ -488,25 +569,18 @@ extension Library {
                 Sheet(85, 113, false)
                 Tome(95, 115, 24, 5, red)
             } else {
-                for i in 0..<6 {
-                    L(63, 94 + w + i * 2, 115, 104 - w - i * 2, i % 2 == 0 ? pink : red)
-                }
-                O(92 + v, 108, 9, 9, red)
-                for i in stride(from: -4, through: 4, by: 3) {
-                    L(86 + v, 108 + i, 96 + v, 105 + i, pink)
-                }
-                L(115, 99, 139, 109, red, 2)
+                TangledYarn(90 + v, w)
             }
             Bubble(132, 55 + u, m)
 
         case .resting:
-            Hand(77, 112, 64, 110)
-            Hand(94, 112, 105, 110)
+            Hand(x - 9, 112, x - 20, 112)
+            Hand(x + 9, 112, x + 20, 112)
             if !alt {
                 Constellation(x)
-                O(86, 112, 26, 7, lilac)
-                E(86, 110, 23, 5, 0xCAB2DF)
-                for j in -1...1 { Star(86 + 15 * j, 110, 2, light) }
+                O(x, 112, 26, 7, lilac)
+                E(x, 110, 23, 5, 0xCAB2DF)
+                for j in -1...1 { Star(x + 15 * j, 110, 2, light) }
             } else {
                 E(132, 55 + u, 15, 12, paper)
                 E(118, 68 + u, 4, 3, paper)

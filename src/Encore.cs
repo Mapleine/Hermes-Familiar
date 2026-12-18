@@ -205,6 +205,96 @@ namespace Moonleaf
             R(x - 2, y, 4, 1, light);
         }
 
+        void Hourglass(int x, int y, int beat)
+        {
+            // Turned brass posts frame two curved glass bulbs.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int post = x + s * 10;
+                R(post - 1, y - 10, 3, 20, dk);
+                R(post, y - 9, 1, 19, gold);
+                O(post, y - 7, 2, 2, honey);
+                O(post, y + 7, 2, 2, honey);
+                P(post, y - 8, light);
+                P(post, y + 6, light);
+            }
+            // A flat layer drains into a peaked heap, which rises faster at first.
+            int level = beat / 3;
+            int height = level == 0 ? 0 : Math.Min(7, level + 2);
+            for (int i = 0; i <= 9; i++)
+            {
+                int r = Math.Min(8, 2 + i);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int row = y + s * i;
+                    R(x - r, row, 2 * r + 1, 1, pine);
+                    R(x - r + 1, row, 2 * r - 1, 1, 0x99c4cf);
+                    R(x - r + 2, row, 2 * r - 3, 1, 0xd5f3e7);
+                    if (i >= 4 && i <= 7)
+                    {
+                        P(x - r + 1, row, white);
+                    }
+                }
+                if (i > 0 && i <= 8 - level)
+                {
+                    R(x - r + 2, y - i, 2 * r - 3, 1, i == 8 - level ? gold : honey);
+                }
+                if (i >= 9 - height)
+                {
+                    int pile = Math.Min(r - 2, 2 * (i + height - 9));
+                    R(x - pile, y + i, 2 * pile + 1, 1, gold);
+                    if (pile > 1)
+                    {
+                        R(x - pile + 1, y + i, 2 * pile - 2, 1, honey);
+                    }
+                }
+            }
+            R(x, y, 1, 9 - height, honey);
+            P(x, y + beat % (9 - height), light);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int rim = y + 11 * s;
+                B(x - 12, rim - 2, 25, 5, wood);
+                R(x - 10, rim - 1, 21, 1, gold);
+                R(x - 8, rim - 1, 5, 1, light);
+                R(x - 10, rim + 1, 21, 1, oak);
+                D(x, rim, 2, 2, gold);
+                P(x, rim, white);
+            }
+        }
+
+        void TangledYarn(int x, int tug)
+        {
+            // Slack loops follow the wrists and gather at the ball on the desk.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int wrist = 88 + 26 * s;
+                int h = 95 - s * tug;
+                L(wrist - 4, h, wrist + 5, h - s * 2, ribbonShade, 2);
+                L(wrist - 4, h, wrist + 5, h - s * 2, ribbonLight);
+                L(wrist - 4, h + 3, wrist + 4, h + 3 - s, ribbon);
+                L(wrist, h + 3, x, 110, ribbon, 2);
+                L(wrist, h + 3, x, 110, ribbonLight);
+                L(wrist, h, 88, 106 + s, ribbon);
+            }
+            L(x + 5, 112, 117, 114, ribbonShade, 2);
+            L(117, 114, 126, 111, ribbonShade, 2);
+            L(126, 111, 140, 112, ribbon, 2);
+            E(x, 115, 11, 1, deskWood);
+            O(x, 107, 10, 10, ribbonShade);
+            E(x - 1, 106, 8, 8, ribbon);
+            for (int j = 0; j <= 2; j++)
+            {
+                L(x - 5 + 3 * j, 101, x + 3 + 2 * j, 106 - j, ribbonLight);
+                L(x - 7 + 3 * j, 109 + j, x - 3 + 3 * j, 115, ribbonShade);
+            }
+            L(x - 7, 108, x + 5, 102, ribbonShade, 3);
+            L(x - 7, 108, x + 5, 102, ribbonLight);
+            L(x - 6, 110, x + 6, 104, ribbon);
+            L(x - 5, 112, x + 7, 106, ribbonLight);
+            R(x - 5, 103, 2, 1, silk);
+        }
+
         bool Encore(Mood m, int x, int y, int b, int u)
         {
             bool alt = Variant == 2;
@@ -393,19 +483,7 @@ namespace Moonleaf
                     {
                         Hand(73, 107, 63, 106);
                         Hand(104, 107, 112, 106);
-                        F(ink, 78, 92, 98, 92, 79, 114, 97, 114);
-                        F(light, 80, 93, 96, 93, 80, 113, 96, 113);
-                        for (int j = 0; j < 7; j++)
-                        {
-                            if (j > k / 4)
-                                R(81 + j, 94 + j, 15 - 2 * j, 1, honey);
-                            if (j < k / 4)
-                                R(81 + j, 112 - j, 15 - 2 * j, 1, honey);
-                        }
-
-                        R(88, 100, 1, 13, honey);
-                        B(76, 90, 25, 5, wood);
-                        B(76, 113, 25, 5, wood);
+                        Hourglass(88, 104, k);
                     }
                     else
                     {
@@ -442,26 +520,21 @@ namespace Moonleaf
                     }
                     else
                     {
-                        for (int i = 0; i < 6; i++)
-                            L(63, 94 + w + i * 2, 115, 104 - w - i * 2, i % 2 == 0 ? pink : red);
-                        O(92 + v, 108, 9, 9, red);
-                        for (int i = -4; i <= 4; i += 3)
-                            L(86 + v, 108 + i, 96 + v, 105 + i, pink);
-                        L(115, 99, 139, 109, red, 2);
+                        TangledYarn(90 + v, w);
                     }
 
                     Bubble(132, 55 + u, m);
                     break;
                 case Mood.Resting:
-                    Hand(77, 112, 64, 110);
-                    Hand(94, 112, 105, 110);
+                    Hand(x - 9, 112, x - 20, 112);
+                    Hand(x + 9, 112, x + 20, 112);
                     if (!alt)
                     {
                         Constellation(x);
-                        O(86, 112, 26, 7, lilac);
-                        E(86, 110, 23, 5, 0xcab2df);
+                        O(x, 112, 26, 7, lilac);
+                        E(x, 110, 23, 5, 0xcab2df);
                         for (int j = -1; j <= 1; j++)
-                            Star(86 + 15 * j, 110, 2, light);
+                            Star(x + 15 * j, 110, 2, light);
                     }
                     else
                     {

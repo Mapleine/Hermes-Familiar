@@ -8,35 +8,31 @@ extension Library {
     static let fringe = [-8, -8, -8, -8, -8, -10, -10, -10, -11, -10, -10, -10, -10, -10, -10, -10, -9, -9, -7, -7, -7, -7, -7, -9, -8, -8, -8, -9, -9, -10, -10, -10, -10, -10, -11, -10, -10, -10, -10, -10, -8, -8, -8]
     func Eye(_ x: Int, _ y: Int, _ s: Int, _ m: Mood, _ gaze: Int, _ blink: Bool) {
         let beat = t % 24
-        let focus = m == .reading || m == .writing || m == .study || m == .typing
+        let focus = m == .reading || m == .writing || m == .study || m == .typing || m == .researching
         let dream = m == .thinking || m == .art || m == .composing
         let alert = m == .permission || m == .approval || m == .processing || m == .pointer
         let wonder = m == .hello || m == .downloading || m == .complete
-        if (m == .error && variant == 2) {
-            // Kawaii struggle for Tangled yarn: squeezed > < eyes that wobble
-            // with effort and a little tear instead of wide bug eyes.
-            let squeeze = Wave(10, 1)
-            L(x + 4 * s, y - 3 + squeeze, x + 2 * s, y - 1 + squeeze, ink, 2)
-            L(x + 1 * s, y - 1 + squeeze, x - 1 * s, y, ink, 2)
-            L(x - 1 * s, y, x + 1 * s, y + 1 + squeeze, ink, 2)
-            L(x + 2 * s, y + 1 + squeeze, x + 4 * s, y + 3 + squeeze, ink, 2)
-            P(x + 5 * s, y + 4 + squeeze, ink)
-            let bead = y + 2 + (t % 12) / 3
-            E(x + s * 6, bead, 1, 2, 0x61BCD1)
-            P(x + s * 6, bead - 1, white)
-            return
-        }
-        if (m == .error) {
-            if (beat < 6) {
-                O(x, y, 5, 6, white)
-                E(x + s, y, 1, 3, ink)
-            } else {
-                L(x + 4 * s, y - 4, x - 3 * s, y, ink, 2)
-                L(x - 3 * s, y, x + 4 * s, y + 4, ink, 2)
+        // Yarn stays scrunched up. The other mishaps alternate a wince with a watery glance.
+        let yarn = m == .error && variant == 2
+        if (yarn || m == .error && beat >= 8) {
+            let lid = y + (yarn ? Wave(12, 1) : 0)
+            // Taper the outer lashes of the squeezed lids.
+            R(x - 2 - s, lid, 5, 2, ink)
+            for i in 0 ... 4 {
+                let a = x + i * s
+                R(a, lid - 1 - i / 2, 1, 2, ink)
+                R(a, lid + 1 + i / 2, 1, 2, ink)
             }
-            let tear = y + 4 + t % 6
-            E(x + s * 6, tear, 1, 2, 0x61bcd1)
-            P(x + s * 6, tear - 1, white)
+            P(x + 5 * s, lid - 4, dk)
+            P(x + 5 * s, lid - 1, ink)
+            if (!yarn || s < 0) {
+                let drop = lid + 3 + (yarn ? (t % 12) / 4 : (beat - 8) / 4)
+                let a = x + 5 * s
+                E(a, drop, 2, 2, 0x5096ba)
+                E(a, drop, 1, 2, 0x84e4fa)
+                R(a - 1, drop - 1, 2, 1, white)
+                P(a, drop + 1, 0xc6ffff)
+            }
             return
         }
 
@@ -53,45 +49,56 @@ extension Library {
         }
 
         if (blink || m == .resting || dream && beat >= 18 && beat < 22) {
-            let lid = y + (m == .resting ? Wave(18, 1) : 0)
-            R(x - 3, lid + 2, 7, 1, ink)
-            L(x - 4, lid, x - 3, lid + 1, ink)
-            L(x + 4, lid, x + 3, lid + 1, ink)
-            L(x + 3 * s, lid + 1, x + 6 * s, lid, ink)
+            R(x - 3, y + 2, 7, 1, ink)
+            L(x - 4, y, x - 3, y + 1, ink)
+            L(x + 4, y, x + 3, y + 1, ink)
+            L(x + 3 * s, y + 1, x + 6 * s, y, ink)
             return
         }
 
-        let v = focus ? 2 : dream || m == .hello ? -1 : 0
+        // Keep the lash arched even when she looks down into a book.
+        let low = focus && beat < 16 ? 1 : 0
         let look = alert && beat >= 14 ? 0 : focus && beat >= 16 ? -1 : gaze
-        E(x, y + 1, 5, 6, white)
-        E(x + look, y + v, 4, 6, ink)
-        E(x + look, y + 1 + v, 3, 5, 0x813C49)
-        E(x + look, y + 3 + v, 3, 3, 0xDA7145)
-        E(x + look, y + 4 + v, 2, 1, gold)
-        E(x + look, y + v, 2, 3, 0x41223C)
-        R(x - 4, y - 5 + max(0, v), 9, 2, ink)
-        R(x - 3, y - 6 + max(0, v), 7, 1, ink)
-        L(x + 3 * s, y - 4 + max(0, v), x + 6 * s, y - 4 + max(0, v), shade, 2)
-        L(x + 4 * s, y - 4 + max(0, v), x + 7 * s, y - 6 + max(0, v), shade)
-        R(x - 2 + look, y - 3 + v, 3, 3, white)
-        P(x - 1 + look, y + v, light)
-        R(x + 2 + look, y + 2 + v, 2, 2, white)
-        if (focus || m == .researching) {
-            let low = beat < 15 ? 2 : 0
-            R(x - 5, y - 6, 11, 2 + low, skin)
-            R(x - 4, y - 5 + low, 9, 2, shade)
-            L(x - 4 * s, y - 3 + low, x + 4 * s, y - 6 + low, ink, 2)
-        }
+        let iris = x + look
+        let b = y + low - (dream || m == .hello ? 1 : 0)
+        let lash = y - 5 + low
+        E(x, y + 1, 5, 5, white)
+        E(iris, b + 1, 4, 5, 0x582a42)
+        E(iris, b + 2, 3, 4, 0x9e4750)
+        E(iris, b + 4, 3, 2, 0xe87b45)
+        R(iris - 1, b + 5, 3, 1, 0xffcb68)
+        E(iris, b, 2, 3, 0x361d38)
+        R(x - 3, lash, 7, 2, ink)
+        R(x - 4, lash + 1, 9, 2, ink)
+        R(x + 5 * s, lash + 1, 1, 4, ink)
+        R(x + 4 * s, lash + 2, 1, 2, ink)
+        P(x + 6 * s, lash + 1, ink)
+        P(x + 7 * s, lash, ink)
+        P(x + 6 * s, lash + 3, dk)
         if (wonder || dream || alert && beat < 6) {
-            Star(x + look, y + 1 + v, beat < 12 ? 2 : 1, wonder ? light : white)
+            // Reserve the middle of the pupil for a single four-point reflection.
+            let ray = beat < 12 ? 3 : 2
+            R(iris - ray, b, 2 * ray + 1, 1, 0xffdf85)
+            R(iris, b - ray, 1, 2 * ray + 1, 0xffdf85)
+            D(iris, b, ray - 1, ray - 1, white)
+            P(iris + 2, b + 2, white)
+        } else {
+            R(iris - 2, b - 2, 3, 2, white)
+            R(iris - 2, b, 2, 1, white)
+            R(iris + 2, b + 2, 1, 2, white)
+            P(iris + 1, b + 3, light)
+        }
+        if (m == .error) {
+            R(x - 3, y + 5, 7, 1, 0x84e4fa)
+            R(x + 3 * s - 1, y + 4, 3, 1, white)
+            L(x - 4 * s, y - 7, x - s, y - 8, 0x963c4b)
         }
     }
 
     func Bow(_ x: Int, _ y: Int, _ s: Int) {
-        F(ink, [x, y, x + 7 * s, y - 7, x + 10 * s, y - 6, x + 9 * s, y + 3, x + 5 * s, y + 4,
-                x + 9 * s, y + 11, x + 4 * s, y + 10, x, y + 14, x - 1 * s, y + 3])
-        F(ribbon, [x, y, x + 7 * s, y - 5, x + 9 * s, y - 5, x + 8 * s, y + 2, x, y + 2,
-                   x + 7 * s, y + 9, x + 4 * s, y + 8, x + s, y + 11])
+        F(ribbonShade, [x, y, x + 7 * s, y - 6, x + 10 * s, y - 5, x + 9 * s, y + 3, x + 5 * s, y + 4, x + 9 * s, y + 11, x + 4 * s, y + 10, x, y + 13, x, y + 3])
+        F(ribbon, [x, y, x + 7 * s, y - 5, x + 9 * s, y - 4, x + 8 * s, y + 2, x, y + 2, x + 7 * s, y + 9, x + 4 * s, y + 8, x + s, y + 11])
+        L(x + 3 * s, y + 5, x + 5 * s, y + 7, ribbonLight)
         L(x + 2 * s, y - 1, x + 7 * s, y - 4, ribbonLight)
         L(x + 2 * s, y, x + 6 * s, y, ribbonShade)
     }
@@ -132,21 +139,25 @@ extension Library {
         let listen = m == .approval || m == .permission || m == .pointer || m == .processing
         let sing = m == .composing && t % 10 < 5 || m == .complete && phase < 14
         if (m == .error && variant == 2) {
-            let wob = Wave(8, 1)
-            // tiny trembling pout for the Tangled yarn tangle
-            R(x - 2 + wob, y + 11, 2, 1, 0x60283E)
-            R(x + wob, y + 12, 2, 1, 0x60283E)
-            P(x - 3 + wob, y + 11, 0x963C4B)
-            P(x + 2 + wob, y + 11, 0x963C4B)
+            let lip = y + 11 + Wave(8, 1)
+            for s in stride(from: -1, through: 1, by: 2) {
+                P(x + 3 * s, lip + 1, 0x963c4b)
+                R(x + (s < 0 ? -2 : 1), lip, 2, 1, 0x60283e)
+            }
+            P(x, lip + 1, 0x60283e)
         } else if (m == .error) {
-            O(x, y + 11, 4, phase < 6 ? 3 : 2, rose, 0x60283E)
-            R(x - 2, y + 10, 5, 1, white)
+            E(x, y + 11, 3, phase < 8 ? 2 : 3, 0x60283e)
+            R(x - 2, y + 11, 5, 2, 0xff7d88)
+            R(x - 1, y + 11, 3, 1, 0xffb097)
         } else if (nibble || m == .pet && phase >= 7 || m == .complete && phase >= 14) {
             for s in stride(from: -1, through: 1, by: 2) {
                 L(x, y + 10, x + 2 * s, y + 11, 0x60283e)
                 P(x + 3 * s, y + 10, 0x60283e)
             }
-        } else if (intent && phase < 16 || m == .resting && t % 18 < 7) {
+        } else if (intent && phase < 16) {
+            R(x - 1, y + 11, 3, 1, 0x963c4b)
+            P(x + 2, y + 10, 0x60283e)
+        } else if (m == .resting && t % 18 < 7) {
             R(x - 2, y + 11, 5, 1, 0x963c4b)
         } else if (listen && phase < 14 || m == .downloading || m == .resting || m == .thinking && phase < 12 || m == .hello && phase >= 20 || m == .idle && variant == 4 && phase < 9) {
             O(x, y + 10, 2, 2, rose, 0x963c4b)
@@ -259,12 +270,7 @@ extension Library {
         for s in stride(from: -1, through: 1, by: 2) {
             F(ink, [x, y + 6, x + 12 * s, y, x + 18 * s, y + 7, x + 8 * s, y + 15, x, y + 11])
             F(blouse, [x + s, y + 7, x + 12 * s, y + 2, x + 16 * s, y + 7, x + 8 * s, y + 13, x + s, y + 10])
-            Bow(x, y + 10, s)
         }
-
-        D(x, y + 10, 4, 5, dk)
-        D(x, y + 10, 3, 4, gold)
-        D(x, y + 10, 1, 2, jewel)
     }
 
     func Hand(_ x: Int, _ y: Int, _ bx: Int, _ by: Int) {

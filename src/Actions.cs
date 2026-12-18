@@ -7,48 +7,45 @@ namespace Moonleaf
         void Cat(bool pet, bool asleep, bool dj, int ambient, bool compact)
         {
             int x = compact ? 165 : 149;
-            int nod = dj ? Wave(8, 2) : asleep ? 3 : pet ? -2 : 0;
-            int y = 101 + nod;
-            // The 1.3.0 loaf, kept low and cat-like: a curled question-mark tail
-            // behind a slim body, with the wide flat-topped head in front.
+            // The desk, paws and tail root stay put while the head bobs.
+            int nod = dj ? Wave(8, 2) : asleep ? 2 : pet ? -2 : 0;
+            int y = 103 + nod;
+            int baseY = 106;
             int dyT = asleep ? 0 : Wave(20, 3);
-            // Soft shadow grounds the loaf on the desk.
-            E(x + (compact ? 4 : 8), 112, compact ? 14 : 19, 2, dk);
+            E(x + (compact ? 3 : 5), baseY + 7, compact ? 14 : 17, 2, deskWood);
+            E(x + 3, baseY + 6, compact ? 12 : 15, 1, dk);
             int tx0 = compact ? x + 9 : x + 12, tx1 = compact ? x + 15 : x + 21;
             int tx2 = compact ? x + 16 : x + 24, tx3 = compact ? x + 13 : x + 21;
-            int ty1 = y - 2, ty2 = compact ? y - 9 : y - 10, ty3 = compact ? y - 12 : y - 13;
+            int ty1 = baseY - 5;
+            int ty2 = baseY - (compact ? 12 : 13) + dyT;
             for (int k = 0; k <= 1; k++)
             {
                 int c = k == 0 ? ink : tan;
-                L(tx0 + k, y + 2 + k, tx1 + k, ty1 + k, c, 6 - k * 2);
-                L(tx1 + k, ty1 + k, tx2 + k, ty2 + dyT + k, c, 6 - k * 2);
-                L(tx2 + k, ty2 + dyT + k, tx3 + k, ty3 + dyT + k, c, 6 - k * 2);
+                int stroke = 6 - k * 2;
+                L(tx0 + k, baseY - 1 + k, tx1 + k, ty1 + k, c, stroke);
+                L(tx1 + k, ty1 + k, tx2 + k, ty2 + k, c, stroke);
+                L(tx2 + k, ty2 + k, tx3 + k, ty2 - 3 + k, c, stroke);
             }
-            if (compact)
-            {
-                O(x + 5, y + 2, 11, 6, tan);
-                E(x + 5, y + 2, 8, 5, paper);
-                E(x + 10, y, 4, 3, honey);
-            }
-            else
-            {
-                O(x + 7, y + 2, 14, 7, tan);
-                E(x + 7, y + 2, 11, 6, paper);
-                E(x + 13, y - 1, 5, 3, honey);
-            }
+            E(tx3 + 2, ty2 - 1, 2, 2, paper);
+            int back = x + (compact ? 5 : 7);
+            int width = compact ? 11 : 14;
+            O(back, baseY, width, 7, tan);
+            E(back, baseY, width - 3, 6, paper);
+            E(back + 5, baseY - 2, 4, 3, honey);
+            E(x, baseY + 2, 9, 4, paper);
             F(ink, x - 11, y, x - 11, y - 13, x - 4, y - 8, x + 4, y - 8, x + 11, y - 13, x + 11, y);
             F(tan, x - 10, y, x - 10, y - 11, x - 1, y - 5, x + 10, y - 11, x + 10, y);
             O(x, y, 12, 7, paper);
-            E(x - 6, y - 4, 4, 4, honey);
-            E(x + 6, y - 4, 4, 4, wood);
+            E(x - 6, y - 5, 4, 4, honey);
+            E(x + 6, y - 5, 4, 4, wood);
             E(x, y - 5, 2, 3, paper);
             for (int s = -1; s <= 1; s += 2)
             {
                 int a = x + 5 * s;
                 if (asleep || t % 29 < 3 || pet && Variant == 0 || dj && nod > 0)
                 {
-                    R(a - 2, y, 4, 1, dk);
-                    P(a + 2 * s, y - 1, dk);
+                    R(a - 2, y, 5, 1, ink);
+                    P(a + 2 * s, y - 1, ink);
                 }
                 else
                 {
@@ -58,7 +55,9 @@ namespace Moonleaf
                 L(x + 10 * s, y + 2, x + 15 * s, y + 1, tan);
                 L(x + 10 * s, y + 3, x + 14 * s, y + 4, tan);
                 R(a - 2, y + 3, 3, 1, peach);
-                O(a, y + 9, 3, 2, paper);
+                P(x + 9 * s, y - 9, peach);
+                O(a, baseY + 6, 3, 2, paper);
+                P(a + s, baseY + 7, tan);
             }
             P(x, y + 2, dk);
             P(x - 1, y + 3, dk);
@@ -203,27 +202,29 @@ namespace Moonleaf
             }
         }
 
-        void SleepingLocks(int x)
+        void SleepingLocks(int x, int y)
         {
-            // Lay the ends over the outer sleeve seams after the nap props.
+            // The roots follow her breathing. The curled tips rest on the desk.
             for (int s = -1; s <= 1; s += 2)
             {
-                int root = x + s * 27;
-                int bend = x + s * 30;
-                int tip = x + s * 40;
-                F(shade, root - 3 * s, 101, root + 4 * s, 96, bend + 3 * s, 108, tip, 112, tip - 5 * s, 116, bend, 116, root - 3 * s, 110);
-                F(hair, root - 2 * s, 101, root + 2 * s, 97, bend + 2 * s, 109, tip - s, 112, bend, 114, root - 2 * s, 109);
-                L(root, 100, root + s, 108, plum, 2);
-                L(root + s, 108, bend + 2 * s, 112, plum, 2);
-                L(bend + 2 * s, 112, tip - 3 * s, 112, lilac);
-                P(root + s, 106, lilac);
+                int a = x + s * 26;
+                int tip = a + s * (s < 0 ? 16 : 14);
+                F(shade, a - 4 * s, y + 8, a + 5 * s, y, a + 7 * s, 105, a + 10 * s, 110, tip, 109, tip - 2 * s, 113, a + 7 * s, 115, a, 113, a - 5 * s, 108);
+                F(hair, a - 2 * s, y + 6, a + 4 * s, y, a + 6 * s, 106, a + 10 * s, 111, tip - 2 * s, 110, a + 9 * s, 113, a + 3 * s, 112, a - 2 * s, 107);
+                L(a + 3 * s, y + 4, a + 4 * s, 105, plum);
+                L(a + 4 * s, 105, a + 8 * s, 111, plum);
+                L(a + 6 * s, 108, a + 8 * s, 110, lilac);
+                R(a + 10 * s - 1, 111, 3, 1, plum);
+                // A finer lock spills across the cuff.
+                L(a - 4 * s, 105, a - 5 * s, 111, shade, 2);
+                L(a - 5 * s, 111, a - 2 * s, 114, shade);
+                L(a - 3 * s, 104, a - 4 * s, 109, plum);
             }
         }
 
         public void Draw(Mood m, int frame, int ambient)
         {
             Animate(m, frame, ambient);
-            if (m == Mood.Resting) SleepingLocks(Variant == 0 ? 79 : 84);
             Tint();
         }
 
@@ -243,7 +244,7 @@ namespace Moonleaf
                 R(29, 86, 8, 1, light);
             bool rest = m == Mood.Resting, done = m == Mood.Complete, err = m == Mood.Error, pet = m == Mood.Pet, tea = m == Mood.Tea;
             int b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2);
-            int x = 88 + (err ? Wave(4, 2) : pet ? 7 : m == Mood.Thinking ? -4 : m == Mood.Researching ? Wave(24, 3) : rest ? -4 : m == Mood.Composing ? Wave(14, 3) : 0);
+            int x = 88 + (err ? Wave(4, 2) : pet ? 7 : m == Mood.Thinking ? -4 : m == Mood.Researching ? Wave(24, 3) : m == Mood.Composing ? Wave(14, 3) : 0);
             int y = 76 + b + (rest ? 17 : done ? -Math.Max(0, Wave(14, 7)) : m == Mood.Reading ? 3 : m == Mood.Writing ? 2 : err ? 3 : m == Mood.Composing ? Wave(7, 2) : 0);
             if (m == Mood.Hello && Variant == 2)
                 y += Math.Max(0, Wave(20, 10));
@@ -274,11 +275,6 @@ namespace Moonleaf
             {
                 y += Variant == 0 ? 2 + Math.Max(0, Wave(48, 2)) : 1;
                 gaze = Variant == 0 ? 0 : Variant == 1 ? Wave(32, 1) : 1;
-            }
-            if (rest && Variant == 0)
-            {
-                x -= 5;
-                y += 2 - Math.Max(0, Wave(22, 3));
             }
             Mood expression = m;
             if (m == Mood.Downloading)
@@ -324,7 +320,10 @@ namespace Moonleaf
                 return;
             }
             if (Variant > 0 && Encore(m, x, y, b, u))
+            {
+                if (rest) SleepingLocks(x, y);
                 return;
+            }
             if (m == Mood.Reading)
             {
                 Sleeve(65, 104, 63, 108);
@@ -424,12 +423,13 @@ namespace Moonleaf
             }
             else if (rest)
             {
-                // Her cheek sinks onto a half-read book. A sleepy bubble pops into a heart.
-                Tome(59,118,44,6,red);
-                Tome(60,112,41,6,pine);
-                R(68,111,3,10,pink);
-                Hand(72,111,60,109);
-                Hand(89,112,108,110);
+                // Center the book stack and folded arms under her chin.
+                Tome(x - 22, 118, 45, 6, red);
+                Tome(x - 20, 112, 41, 6, pine);
+                R(x - 12, 111, 3, 9, pink);
+                Hand(x - 9, 111, x - 20, 112);
+                Hand(x + 9, 111, x + 20, 112);
+                SleepingLocks(x, y);
                 int age=t%22, r=2+age/3;
                 int bx=x+4+r, by=y+11-r/2;
                 if (age<17)

@@ -94,6 +94,50 @@ class Test
         Check(true,"risk levels, quotes, redirections, chains, scripts, metadata and ambiguous requests");
     }
 
+    static int Pixel(Library art, int x, int y)
+    {
+        return art.px[(Library.Y + y) * Library.W + Library.X + x] & 0xffffff;
+    }
+
+    static void PoseDetails()
+    {
+        var art = new Library { TimeMode = 2, WeatherMode = Library.Clear, Playing = true };
+        for (int k = 0; k < 24; k++)
+        {
+            foreach (Mood mood in new[] { Mood.Idle, Mood.Composing, Mood.Typing, Mood.Pet, Mood.Resting })
+            {
+                art.Variant = 0;
+                art.Draw(mood, k, 80 + k);
+                int cat = mood == Mood.Typing ? 165 : 149;
+                // The calico's paws should stay on the desk, even on the highest DJ nod.
+                foreach (int paw in new[] { cat - 5, cat + 5 })
+                    if (Pixel(art, paw, 112) != 0xfff2d6 || Pixel(art, paw, 114) != 0x281932)
+                        throw new Exception("Calico paw " + mood + " frame " + k);
+            }
+            for (int v = 0; v < 3; v++)
+            {
+                art.Variant = v;
+                art.Draw(Mood.Resting, k, 5);
+                // The inner rim of the headband stays centered while she breathes.
+                int left = 88, right = 88;
+                while (left > 60 && Pixel(art, left, 64) != 0xb59eb2) left--;
+                while (right < 116 && Pixel(art, right, 64) != 0xb59eb2) right++;
+                if (left == 60 || right == 116 || left + right != 2 * 88)
+                    throw new Exception("Off-center nap " + v + " frame " + k);
+
+                art.Draw(Mood.Error, k, 5);
+                // A white oval with a pin pupil fills most of each eye with white.
+                int whites = 0;
+                for (int y = 73; y <= 85; y++)
+                    for (int x = 69; x <= 107; x++)
+                        if (Pixel(art, x, y) == 0xfffdf1) whites++;
+                if (whites > 100)
+                    throw new Exception("Oversized eye whites " + v + " frame " + k);
+            }
+        }
+        Check(true, "grounded paws, centered naps and error expressions");
+    }
+
     static void Main(string[] args)
     {
         var a = new Activity();
@@ -228,6 +272,7 @@ class Test
                 && Math.Abs(loop[0]-loop[loop.Length-2])<=jump && Math.Abs(loop[1]-loop[loop.Length-1])<=jump,
                 "stereo loop " + Library.Skies[w] + " peak " + peak);
         }
+        PoseDetails();
         Library art = new Library();
         Check(Library.LoadWeather(4,true)==0 && Library.LoadWeather(7,true)==Library.Overcast
             && Library.LoadWeather(2,true)==Library.Rain && Library.LoadWeather(4,false)==Library.Rain, "weather migration");

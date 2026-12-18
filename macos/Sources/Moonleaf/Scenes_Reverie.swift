@@ -160,9 +160,23 @@ extension Library {
             D(a, 103 - h, 2, 3, 0xF69C9B)
         }
         if f > 15 && f < 28 { Star(77, 89 + Wave(8, 2), 2, light) }
-        B(77, 106, 15, 11, 0xCD6849)
-        B(75, 104, 19, 5, 0xFFAB65)
-        Heart(84, 112, white)
+        // A tapered terracotta pot with a glazed lip and a tiny painted heart.
+        E(84, 116, 9, 1, deskWood)
+        F(dk, [75, 106, 93, 106, 90, 116, 78, 116])
+        F(0xa04748, [76, 107, 92, 107, 89, 115, 79, 115])
+        F(0xe4764e, [77, 108, 90, 108, 88, 114, 79, 114])
+        L(78, 109, 79, 112, 0xffae71)
+        R(75, 104, 19, 4, dk)
+        R(74, 105, 21, 2, dk)
+        R(75, 105, 19, 2, 0xf99656)
+        R(76, 105, 15, 1, 0xffce82)
+        R(78, 105, 3, 1, silk)
+        R(81, 110, 7, 2, silk)
+        P(82, 109, silk)
+        P(86, 109, silk)
+        R(82, 112, 5, 1, silk)
+        R(83, 113, 3, 1, silk)
+        P(84, 114, silk)
         if f >= 17 && f < 30 {
             let bug = 79 + (f - 17) / 2
             O(bug, 85, 3, 2, 0xF43843)
@@ -180,9 +194,23 @@ extension Library {
         let a = x + 7 + max(0, min(15, min(f - 6, 24 - f) * 3))
         Hand(71, 110, 63, 107)
         Hand(a + 3, 103, 112, 107)
-        B(71, 102, 12, 15, 0x488BBD)
-        B(72, 100, 10, 5, mint)
-        D(76, 110, 3, 3, white)
+        // Round glass, a meniscus, and a small bubble caught in the soap.
+        O(77, 110, 7, 7, 0x5582b7)
+        E(77, 109, 6, 5, 0xacedea)
+        E(77, 112, 5, 3, 0x3277ae)
+        E(77, 110, 5, 2, 0x63cef0)
+        R(73, 110, 7, 1, 0xc1fbf4)
+        R(73, 106, 2, 3, white)
+        P(72, 108, white)
+        O(78, 112, 2, 2, 0x499bd0, 0xc1fbf4)
+        P(77, 111, white)
+        P(81, 108, white)
+        P(74, 113, mint)
+        B(73, 101, 9, 4, pine)
+        R(74, 102, 6, 2, mint)
+        O(77, 101, 5, 2, mint)
+        R(74, 100, 7, 1, white)
+        R(74, 101, 7, 1, pine)
         L(a + 3, 102, a, y + 14, 0xFFBF56, 2)
         for i in -1...1 {
             let p = f + i * 24
