@@ -218,6 +218,12 @@ namespace Moonleaf
             if (m >= Mood.Pointer) gaze = 1;
             if (m == Mood.Idle && Variant >= 2)
                 gaze = 1;
+            if (m == Mood.Idle && Variant == 6)
+            {
+                gaze = t % 48 >= 36 ? 1 : 0;
+                if (t % 48 >= 36)
+                    x += 1;
+            }
             if (m == Mood.Art)
             {
                 gaze = Variant == 2 ? Wave(32, 1) : 1;

@@ -7,12 +7,12 @@ namespace Moonleaf
         public int Dream;
         public static int PoseCount(Mood m)
         {
-            return m >= Mood.Pointer ? 1 : m == Mood.Idle ? 6 : m == Mood.Study ? 2 : 3;
+            return m >= Mood.Pointer ? 1 : m == Mood.Idle ? 7 : m == Mood.Study ? 2 : 3;
         }
 
         public static string PoseTitle(int m, int v)
         {
-            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : "Memory index";
+            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : "Calico scarf";
         }
 
         void Medal(int x, int y)
@@ -260,6 +260,90 @@ namespace Moonleaf
 
             for (int j = 0; j < 32; j++)
                 P(a + (int)Math.Round(4 * Math.Cos(j * .2)), y + 10 + (int)Math.Round(4 * Math.Sin(j * .2)), 0xffcb6c);
+        }
+
+        // Idle variant 6: Calico scarf. Knits a striped scarf for the calico:
+        // four gentle stitches scroll the fabric down, then she glances at the
+        // cat and sends up a little heart. 48-tick loop.
+        void Scarf(int x, int y)
+        {
+            int k = t % 48;
+            int s = (int)Math.Round(4 * Math.Sin(2 * Math.PI * (k % 8) / 8));
+            int dip = Math.Max(0, s), lift = Math.Max(0, -s);
+
+            // Paws: right dips while left lifts, pushing loops along the needles.
+            int lx = 72, ly = 108 - lift;
+            int rx = 103, ry = 104 + dip;
+            Sleeve(lx, ly, 63, 106);
+            Sleeve(rx, ry, 112, 106);
+
+            // Yarn ball on the desk front, rocked by each tug. Three meridians
+            // wound around a tilted ball give it the classic wrapped-thread look.
+            int bx = 70 + Wave(24, 1), by = 112;
+            O(bx, by, 7, 7, mint, ink);
+            double[] phis = { -0.95, 0.0, 0.95 };
+            foreach (double phi in phis)
+                for (int i = 0; i <= 24; i++)
+                {
+                    double lat = -Math.PI / 2 + Math.PI * i / 24;
+                    P(bx + (int)Math.Round(5.4 * Math.Sin(phi) * Math.Cos(lat)), by + (int)Math.Round(5.4 * Math.Sin(lat)), leaf);
+                }
+            P(bx - 2, by - 4, white);
+            P(bx - 3, by - 3, white);
+            // The loose tail curls on the desk beside the ball.
+            L(bx - 6, by + 4, bx - 9, by + 5, leaf);
+            L(bx - 9, by + 5, bx - 11, by + 4, mint);
+            P(bx - 11, by + 3, mint);
+
+            // Loose strand climbing from the ball to the working row.
+            L(bx + 5, by - 5, 79, 104 - dip / 2, mint);
+            L(79, 104 - dip / 2, 81, 102, mint);
+
+            // Scarf: 3-row stripes scroll down one pixel every four ticks.
+            int fl = 80, fr = 96, ft = 100, fb = 115;
+            R(fl, ft, fr - fl + 1, fb - ft + 1, ink);
+            for (int j = 1; j < fb - ft; j++)
+            {
+                int yy = ft + j;
+                bool lightBand = ((j - k / 4) % 6 + 6) % 6 < 3;
+                R(fl + 1, yy, fr - fl - 1, 1, lightBand ? paper : mint);
+                for (int i = 2; i < fr - fl - 1; i += 3)
+                    P(fl + i, yy, lightBand ? tan : leaf);
+                P(fr - 1, yy, lightBand ? lace : leaf);
+            }
+            // Fringe: five strands sway under the cast-off edge.
+            bool bottomLight = ((fb - ft - 1 - k / 4) % 6 + 6) % 6 < 3;
+            int[] fringe = { 82, 85, 88, 91, 94 };
+            for (int i = 0; i < fringe.Length; i++)
+            {
+                int sway = (int)Math.Round(Math.Sin((k + i * 5) * Math.PI / 12));
+                R(fringe[i] + sway, fb + 1, 1, 2, bottomLight ? paper : mint);
+                P(fringe[i] + sway, fb + 3, bottomLight ? paper : mint);
+            }
+
+            // Needles: two pale pins crossing over the top of the work, with a
+            // pointed tip and a round gold knob at each far end.
+            int a0x = 64, a0y = 114 - lift, a1x = 94, a1y = 99 + lift;
+            int b0x = 111, b0y = 110 + dip, b1x = 83, b1y = 101 - dip;
+            L(a0x, a0y, a1x, a1y, ink, 2);
+            L(a0x, a0y, a1x, a1y, light, 1);
+            P(a1x + 1, a1y - 1, light);
+            L(b0x, b0y, b1x, b1y, ink, 2);
+            L(b0x, b0y, b1x, b1y, light, 1);
+            P(b1x - 1, b1y, light);
+            O(61, 115 - lift, 2, 2, gold);
+            O(114, 111 + dip, 2, 2, gold);
+
+            Paw(lx, ly);
+            Paw(rx, ry);
+
+            // A sparkle as the needles click at the bottom of each stroke.
+            if (Math.Abs(s) >= 4)
+                Star(90, 101, 1, white);
+
+            // Glance at the calico: a heart drifts up over her ears.
+            if (k >= 38)
+                Heart(141, 78 - (k - 38), pink);
         }
     }
 }

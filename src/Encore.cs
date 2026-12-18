@@ -544,6 +544,12 @@ namespace Moonleaf
                         break;
                     }
 
+                    if (Variant == 6)
+                    {
+                        Scarf(x, y);
+                        break;
+                    }
+
                     Hand(72, 110, 63, 106);
                     Hand(105, 103 + u, 112, 106);
                     int px0 = 110 + v, py0 = 95 + w;

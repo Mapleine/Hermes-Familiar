@@ -235,7 +235,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==54 && Library.PoseTitle(0,5)=="Memory index","complete tour");
+        Check(gallery.Count==55 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -434,8 +434,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 54, "54 distinct animated scenes");
-        Console.WriteLine("2592 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 55, "55 distinct animated scenes");
+        Console.WriteLine("2640 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 
