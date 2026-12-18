@@ -215,6 +215,87 @@ extension Library {
         }
     }
 
+    // MARK: - Calico scarf (idle variant 6)
+
+    /// Knits a striped scarf for the calico: four gentle stitches scroll the
+    /// fabric down, then she glances at the cat and sends up a little heart.
+    func Scarf(_ x: Int, _ y: Int) {
+        let k = t % 48
+        let s = csRound(4 * sin(2 * Double.pi * Double(k % 8) / 8))
+        let dip = max(0, s), lift = max(0, -s)
+
+        // Paws: right dips while left lifts, pushing loops along the needles.
+        let lx = 72, ly = 108 - lift
+        let rx = 103, ry = 104 + dip
+        Sleeve(lx, ly, 63, 106)
+        Sleeve(rx, ry, 112, 106)
+
+        // Yarn ball on the desk front, rocked by each tug. Three meridians
+        // wound around a tilted ball give it the classic wrapped-thread look.
+        let bx = 70 + Wave(24, 1), by = 112
+        O(bx, by, 7, 7, mint, ink)
+        for phi in [-0.95, 0.0, 0.95] {
+            for i in 0...24 {
+                let lat = -Double.pi / 2 + Double.pi * Double(i) / 24
+                P(bx + csRound(5.4 * sin(phi) * cos(lat)), by + csRound(5.4 * sin(lat)), leaf)
+            }
+        }
+        P(bx - 2, by - 4, white)
+        P(bx - 3, by - 3, white)
+        // The loose tail curls on the desk beside the ball.
+        L(bx - 6, by + 4, bx - 9, by + 5, leaf)
+        L(bx - 9, by + 5, bx - 11, by + 4, mint)
+        P(bx - 11, by + 3, mint)
+
+        // Loose strand climbing from the ball to the working row.
+        L(bx + 5, by - 5, 79, 104 - dip / 2, mint)
+        L(79, 104 - dip / 2, 81, 102, mint)
+
+        // Scarf: 3-row stripes scroll down one pixel every four ticks.
+        let fl = 80, fr = 96, ft = 100, fb = 115
+        R(fl, ft, fr - fl + 1, fb - ft + 1, ink)
+        for j in 1..<(fb - ft) {
+            let yy = ft + j
+            let lightBand = ((j - k / 4) % 6 + 6) % 6 < 3
+            R(fl + 1, yy, fr - fl - 1, 1, lightBand ? paper : mint)
+            for i in stride(from: 2, to: fr - fl - 1, by: 3) {
+                P(fl + i, yy, lightBand ? tan : leaf)
+            }
+            P(fr - 1, yy, lightBand ? lace : leaf)
+        }
+        // Fringe: five strands sway under the cast-off edge.
+        let bottom = ((fb - ft - 1 - k / 4) % 6 + 6) % 6 < 3 ? paper : mint
+        for (i, fx) in [82, 85, 88, 91, 94].enumerated() {
+            let sway = csRound(sin(Double(k + i * 5) * Double.pi / 12))
+            R(fx + sway, fb + 1, 1, 2, bottom)
+            P(fx + sway, fb + 3, bottom)
+        }
+
+        // Needles: two pale pins crossing over the top of the work, with a
+        // pointed tip and a round gold knob at each far end.
+        let a0x = 64, a0y = 114 - lift, a1x = 94, a1y = 99 + lift
+        let b0x = 111, b0y = 110 + dip, b1x = 83, b1y = 101 - dip
+        L(a0x, a0y, a1x, a1y, ink, 2)
+        L(a0x, a0y, a1x, a1y, light, 1)
+        P(a1x + 1, a1y - 1, light)
+        L(b0x, b0y, b1x, b1y, ink, 2)
+        L(b0x, b0y, b1x, b1y, light, 1)
+        P(b1x - 1, b1y, light)
+        O(61, 115 - lift, 2, 2, gold)
+        O(114, 111 + dip, 2, 2, gold)
+
+        Paw(lx, ly)
+        Paw(rx, ry)
+
+        // A sparkle as the needles click at the bottom of each stroke.
+        if abs(s) >= 4 { Star(90, 101, 1, white) }
+
+        // Glance at the calico: a heart drifts up over her ears.
+        if k >= 38 {
+            Heart(141, 78 - (k - 38), pink)
+        }
+    }
+
     // MARK: - Study.cs
 
     func Study(_ x: Int, _ y: Int) {

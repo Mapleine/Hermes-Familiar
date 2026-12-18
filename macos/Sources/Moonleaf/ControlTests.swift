@@ -158,6 +158,15 @@ func testControls() {
     }
     preview("Cat pats", "Ribbon chase", mood: .pet, variant: 1)
 
+    // The added idle pose is listed under On the shelf and previews like the rest.
+    let shelfMenu = NSMenu()
+    controller.menuNeedsUpdate(shelfMenu)
+    let shelfTitles = shelfMenu.item(withTitle: "Animations")!.submenu!
+        .item(withTitle: "On the shelf")!.submenu!.items.map { $0.title }
+    precondition(shelfTitles.count == 7 && shelfTitles.last == "Calico scarf",
+                 "On the shelf menu missing Calico scarf: \(shelfTitles)")
+    preview("On the shelf", "Calico scarf", mood: .idle, variant: 6)
+
     // The computer-use previews share the same path with a single pose.
     let computerMenu = NSMenu()
     controller.menuNeedsUpdate(computerMenu)

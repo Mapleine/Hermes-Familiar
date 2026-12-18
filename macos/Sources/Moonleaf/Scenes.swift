@@ -33,12 +33,12 @@ extension Library {
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        return m.computer ? 1 : m == .idle ? 6 : m == .study ? 2 : 3
+        return m.computer ? 1 : m == .idle ? 7 : m == .study ? 2 : 3
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
         if v < 3 { return titles[m][v] ?? "" }
-        return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : "Memory index"
+        return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : "Calico scarf"
     }
 
     func SleepingLocks(_ x: Int) {
@@ -116,6 +116,7 @@ extension Library {
         }
 
         if m == .idle && variant >= 2 { gaze = 1 }
+        if m == .idle && variant == 6 { gaze = t % 48 >= 36 ? 1 : 0; if t % 48 >= 36 { x += 1 } }
         if m == .art {
             gaze = variant == 2 ? Wave(32, 1) : 1
             x -= variant == 2 ? 0 : 6
@@ -570,6 +571,10 @@ extension Library {
             }
             if variant == 4 {
                 Bubbles(x, y)
+                break
+            }
+            if variant == 6 {
+                Scarf(x, y)
                 break
             }
             Hand(72, 110, 63, 106)

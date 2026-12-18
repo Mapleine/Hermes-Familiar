@@ -28,7 +28,8 @@ extension Library {
 
         let wink = m == .hello && beat >= 8 && (s > 0 || beat >= 15)
         let smile = m == .complete && beat < 17 || m == .pet && beat >= 7
-        if (wink || smile || m == .tea && beat >= 9 && beat < 19) {
+        let scarfGlance = m == .idle && variant == 6 && (t % 48) >= 40
+        if (wink || smile || scarfGlance || m == .tea && beat >= 9 && beat < 19) {
             L(x - 4, y + 1, x - 1, y - 2, ink, 2)
             L(x, y - 2, x + 4, y + 1, ink, 2)
             P(x + 6 * s, y, ink)
