@@ -39,7 +39,7 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
 
-The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. When installed, the approval helper remains available even when the main library is closed.
+The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. While the library is running, including hidden in the tray, approvals use the Moonleaf helper. If the library is closed, Hermes returns to its built-in approval prompt.
 
 ## A change of colors
 
@@ -153,7 +153,7 @@ Use **−** and **+** in the upper right of an open letter, or press **Ctrl + mi
 
 **Letters and sounds → Letters → Chime** offers Maple bells, Felt piano, Bamboo drops, Stardust and Silent. Selecting a sound previews it. The default is Maple bells at 35% of its soft maximum. The chime and radio have independent volume controls. Neither changes Windows volume. The companion and approval helper share these preferences in `%USERPROFILE%\AppData\Local\MoonleafMini\sound.txt`.
 
-Canary's `register_approval_transport` interface can replace the usual presenter for eligible command and code approvals across this profile. The helper opens next to the library or near the screen edge if the library is closed. Drag its top bar to move it. Read both the command and reason, and scroll for longer text. The host redacts sensitive values, but details may still be private.
+Canary's `register_approval_transport` interface can replace the usual presenter for eligible command and code approvals while Moonleaf is running. The helper opens next to the library (or near the screen edge when it is hidden in the tray). Closing the library returns Hermes to its built-in approval prompt. Drag its top bar to move it. Read both the command and reason, and scroll for longer text. The host redacts sensitive values, but details may still be private.
 
 - **Review in Hermes** brings Canary forward for context. The letter stays open and the countdown continues. Return to the letter to make your decision.
 - **Approve once** is for that one request only. The button becomes available after a brief delay to reduce accidental clicks.

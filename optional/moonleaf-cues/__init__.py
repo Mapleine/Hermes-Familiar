@@ -105,6 +105,17 @@ def on_start(tool_name="", args=None, **kwargs):
         pass
     return None
 
+def _library_running():
+    """Whether the Moonleaf companion is open (including hidden in the tray)."""
+    try:
+        user = ctypes.WinDLL("user32", use_last_error=True)
+        user.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+        user.FindWindowW.restype = wintypes.HWND
+        return bool(user.FindWindowW(None, "Hermes-chan \u00b7 Moonleaf Library"))
+    except Exception:
+        return False
+
+
 def _decode_decision(request, raw):
     if "session" in request.allowed_choices and raw.rstrip(b"\r\n") == f"{request.request_id} {request.digest} session".encode("ascii"):
         return request.respond("session")
@@ -117,6 +128,8 @@ def _decode_decision(request, raw):
 def present(request):
     """Use the host's immutable, redacted display fields and return a bound answer."""
     helper = Path(__file__).resolve().with_name("MoonleafLetter.exe")
+    if not _library_running():
+        raise RuntimeError("Moonleaf library is not running")
     if not helper.is_file() or request.schema_version != 1:
         raise RuntimeError("Moonleaf display unavailable")
     if not request.command.strip() or "deny" not in request.allowed_choices or "once" not in request.allowed_choices:
