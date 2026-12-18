@@ -39,7 +39,8 @@ namespace Moonleaf
 
             bool wink = m == Mood.Hello && beat >= 8 && (s > 0 || beat >= 15);
             bool smile = m == Mood.Complete && beat < 17 || m == Mood.Pet && beat >= 7;
-            if (wink || smile || m == Mood.Tea && beat >= 9 && beat < 19)
+            bool scarfGlance = m == Mood.Idle && Variant == 6 && (t % 48) >= 40;
+            if (wink || smile || scarfGlance || m == Mood.Tea && beat >= 9 && beat < 19)
             {
                 L(x - 4, y + 1, x - 1, y - 2, ink, 2);
                 L(x, y - 2, x + 4, y + 1, ink, 2);
