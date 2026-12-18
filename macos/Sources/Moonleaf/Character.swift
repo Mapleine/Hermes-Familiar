@@ -12,6 +12,20 @@ extension Library {
         let dream = m == .thinking || m == .art || m == .composing
         let alert = m == .permission || m == .approval || m == .processing || m == .pointer
         let wonder = m == .hello || m == .downloading || m == .complete
+        if (m == .error && variant == 2) {
+            // Kawaii struggle for Tangled yarn: squeezed > < eyes that wobble
+            // with effort and a little tear instead of wide bug eyes.
+            let squeeze = Wave(10, 1)
+            L(x + 4 * s, y - 3 + squeeze, x + 2 * s, y - 1 + squeeze, ink, 2)
+            L(x + 1 * s, y - 1 + squeeze, x - 1 * s, y, ink, 2)
+            L(x - 1 * s, y, x + 1 * s, y + 1 + squeeze, ink, 2)
+            L(x + 2 * s, y + 1 + squeeze, x + 4 * s, y + 3 + squeeze, ink, 2)
+            P(x + 5 * s, y + 4 + squeeze, ink)
+            let bead = y + 2 + (t % 12) / 3
+            E(x + s * 6, bead, 1, 2, 0x61BCD1)
+            P(x + s * 6, bead - 1, white)
+            return
+        }
         if (m == .error) {
             if (beat < 6) {
                 O(x, y, 5, 6, white)
@@ -117,8 +131,15 @@ extension Library {
         let intent = m == .reading || m == .study || m == .writing || m == .researching || m == .typing
         let listen = m == .approval || m == .permission || m == .pointer || m == .processing
         let sing = m == .composing && t % 10 < 5 || m == .complete && phase < 14
-        if (m == .error) {
-            O(x, y + 11, 4, phase < 6 ? 3 : 2, rose, 0x60283e)
+        if (m == .error && variant == 2) {
+            let wob = Wave(8, 1)
+            // tiny trembling pout for the Tangled yarn tangle
+            R(x - 2 + wob, y + 11, 2, 1, 0x60283E)
+            R(x + wob, y + 12, 2, 1, 0x60283E)
+            P(x - 3 + wob, y + 11, 0x963C4B)
+            P(x + 2 + wob, y + 11, 0x963C4B)
+        } else if (m == .error) {
+            O(x, y + 11, 4, phase < 6 ? 3 : 2, rose, 0x60283E)
             R(x - 2, y + 10, 5, 1, white)
         } else if (nibble || m == .pet && phase >= 7 || m == .complete && phase >= 14) {
             for s in stride(from: -1, through: 1, by: 2) {
@@ -201,6 +222,22 @@ extension Library {
                     if glint && radius2 >= 596 { tone = 0xffffff }
                     P(x + s * i, y - 9 - j, tone)
                 }
+            }
+        }
+        // On the left the band bends down and tucks behind the gold barrette.
+        for k in 0...5 {
+            let jj = -k
+            let xl = k == 0 ? -28 : k == 1 ? -27 : k == 2 ? -26 : k == 3 ? -24 : k == 4 ? -23 : -22
+            let ww = k < 2 ? 5 : k < 4 ? 4 : k < 5 ? 3 : 2
+            for q in 0..<ww {
+                let i = -(xl + q)
+                let radius2 = i * i + jj * jj
+                let stripe = -i - jj / 3
+                let glint = (stripe >= -24 && stripe <= -23) || stripe == -20
+                var tone = radius2 < 596 ? 0xb59eb2 : radius2 < 644 ? 0xe2cfc6 : 0xe3d5da
+                if radius2 > 760 { tone = 0xe5d8de }
+                if glint && radius2 >= 596 { tone = 0xffffff }
+                P(x + xl + q, y - 9 + k, tone)
             }
         }
         // asymmetrical garnet bow with a dangling star

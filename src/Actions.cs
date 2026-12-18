@@ -6,75 +6,66 @@ namespace Moonleaf
     {
         void Cat(bool pet, bool asleep, bool dj, int ambient, bool compact)
         {
-            int x = compact ? 167 : 149;
+            int x = compact ? 165 : 149;
             int nod = dj ? Wave(8, 2) : asleep ? 3 : pet ? -2 : 0;
-            int y = 98 + nod;
-            int tail = asleep ? 99 : 87 + Wave(20, 3);
-            E(compact ? 168 : 157, 111, compact ? 15 : 24, 3, dk);
-            // Ringed tail curling behind the haunch.
-            for (int layer = 0; layer <= 1; layer++)
+            int y = 101 + nod;
+            // The 1.3.0 loaf, kept low and cat-like: a curled question-mark tail
+            // behind a slim body, with the wide flat-topped head in front.
+            int dyT = asleep ? 0 : Wave(20, 3);
+            // Soft shadow grounds the loaf on the desk.
+            E(x + (compact ? 4 : 8), 112, compact ? 14 : 19, 2, dk);
+            int tx0 = compact ? x + 9 : x + 12, tx1 = compact ? x + 15 : x + 21;
+            int tx2 = compact ? x + 16 : x + 24, tx3 = compact ? x + 13 : x + 21;
+            int ty1 = y - 2, ty2 = compact ? y - 9 : y - 10, ty3 = compact ? y - 12 : y - 13;
+            for (int k = 0; k <= 1; k++)
             {
-                int radius = 4 - layer;
-                for (int i = 0; i <= 18; i++)
-                {
-                    int tx = 179 - (i - 11) * (i - 11) / 14;
-                    int ty = 106 - i * (106 - tail) / 18;
-                    int stripe = i > 15 ? paper : i % 9 < 4 ? wood : 0xe99055;
-                    E(tx, ty, radius, radius, layer == 0 ? ink : stripe);
-                }
+                int c = k == 0 ? ink : tan;
+                L(tx0 + k, y + 2 + k, tx1 + k, ty1 + k, c, 6 - k * 2);
+                L(tx1 + k, ty1 + k, tx2 + k, ty2 + dyT + k, c, 6 - k * 2);
+                L(tx2 + k, ty2 + dyT + k, tx3 + k, ty3 + dyT + k, c, 6 - k * 2);
             }
-            int breath = Wave(18, 1);
-            O(compact ? 167 : 163, 101, 16, 11 + breath, paper);
-            E(167, 99, 9, 7 + breath, 0xe99055);
-            E(172, 102, 4, 4, 0x583142);
-            O(168, 109, 6, 3, paper);
+            if (compact)
+            {
+                O(x + 5, y + 2, 11, 6, tan);
+                E(x + 5, y + 2, 8, 5, paper);
+                E(x + 10, y, 4, 3, honey);
+            }
+            else
+            {
+                O(x + 7, y + 2, 14, 7, tan);
+                E(x + 7, y + 2, 11, 6, paper);
+                E(x + 13, y - 1, 5, 3, honey);
+            }
+            F(ink, x - 11, y, x - 11, y - 13, x - 4, y - 8, x + 4, y - 8, x + 11, y - 13, x + 11, y);
+            F(tan, x - 10, y, x - 10, y - 11, x - 1, y - 5, x + 10, y - 11, x + 10, y);
+            O(x, y, 12, 7, paper);
+            E(x - 6, y - 4, 4, 4, honey);
+            E(x + 6, y - 4, 4, 4, wood);
+            E(x, y - 5, 2, 3, paper);
             for (int s = -1; s <= 1; s += 2)
             {
-                int ear = x + 11 * s;
-                int tip = y - 15 + (s > 0 && t % 28 < 3 ? 2 : 0);
-                F(ink, ear + s, y, ear + s, tip, ear - s, tip, x + 2 * s, y - 8, x, y);
-                F(peach, ear, y, ear, tip + 2, x + 4 * s, y - 7, x, y);
-                L(ear - s, tip + 4, ear - s, y - 6, rose, 2);
-            }
-            O(x, y, 13, 10, paper);
-            E(x - 6, y - 5, 5, 3, 0xe99055);
-            E(x + 6, y - 5, 5, 3, 0x583142);
-            E(x, y - 3, 2, 4, paper);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                int a = x + 6 * s;
-                E(a, y, 4, 3, paper);
-                if (asleep || t % 29 < 2 || pet && Variant == 0 || dj && nod > 0)
+                int a = x + 5 * s;
+                if (asleep || t % 29 < 3 || pet && Variant == 0 || dj && nod > 0)
                 {
-                    int lift = pet || dj ? -1 : 1;
-                    R(a - 1, y + lift, 3, 1, ink);
-                    P(a - 2, y, ink);
-                    P(a + 2, y, ink);
+                    R(a - 2, y, 4, 1, dk);
+                    P(a + 2 * s, y - 1, dk);
                 }
                 else
                 {
-                    int eye = a - (pet ? 1 : 0);
-                    E(eye, y, 2, 3, ink);
-                    R(eye - 1, y + 1, 3, 1, mint);
-                    P(eye, y + 1, ink);
-                    P(eye - 1, y - 1, white);
+                    R(a - 1, y - 1, 2, 4, ink);
+                    P(a - 1, y - 1, light);
                 }
-                R(a - 2, y + 3, 5, 1, peach);
                 L(x + 10 * s, y + 2, x + 15 * s, y + 1, tan);
-                L(x + 10 * s, y + 3, x + 14 * s, y + 5, tan);
-                int paw = 109 - (dj && s == 1 ? Math.Max(0, nod * 2) : 0);
-                O(a, paw, 5, 4, paper);
-                R(a - 2, paw + 2, 5, 1, 0xe9bc91);
-                P(a - 1, paw + 1, tan);
-                P(a + 1, paw + 1, tan);
+                L(x + 10 * s, y + 3, x + 14 * s, y + 4, tan);
+                R(a - 2, y + 3, 3, 1, peach);
+                O(a, y + 9, 3, 2, paper);
             }
-            R(x - 1, y + 1, 3, 1, rose);
             P(x, y + 2, dk);
             P(x - 1, y + 3, dk);
             P(x + 1, y + 3, dk);
             if (pet)
             {
-                Heart(x + 12, y - 19 + Wave(12, 2), pink);
+                Heart(x + 9, y - 19 + Wave(12, 2), pink);
             }
             if (dj)
             {

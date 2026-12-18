@@ -19,6 +19,22 @@ namespace Moonleaf
             bool dream = m == Mood.Thinking || m == Mood.Art || m == Mood.Composing;
             bool alert = m == Mood.Permission || m == Mood.Approval || m == Mood.Processing || m == Mood.Pointer;
             bool wonder = m == Mood.Hello || m == Mood.Downloading || m == Mood.Complete;
+            if (m == Mood.Error && Variant == 2)
+            {
+                // Kawaii struggle for Tangled yarn: squeezed > < eyes that wobble
+                // with effort and a little tear instead of wide bug eyes.
+                int squeeze = Wave(10, 1);
+                L(x + 4 * s, y - 3 + squeeze, x + 2 * s, y - 1 + squeeze, ink, 2);
+                L(x + 1 * s, y - 1 + squeeze, x - 1 * s, y, ink, 2);
+                L(x - 1 * s, y, x + 1 * s, y + 1 + squeeze, ink, 2);
+                L(x + 2 * s, y + 1 + squeeze, x + 4 * s, y + 3 + squeeze, ink, 2);
+                P(x + 5 * s, y + 4 + squeeze, ink);
+                int bead = y + 2 + (t % 12) / 3;
+                E(x + s * 6, bead, 1, 2, 0x61bcd1);
+                P(x + s * 6, bead - 1, white);
+                return;
+            }
+
             if (m == Mood.Error)
             {
                 if (beat < 6)
@@ -133,7 +149,16 @@ namespace Moonleaf
             bool intent = m == Mood.Reading || m == Mood.Study || m == Mood.Writing || m == Mood.Researching || m == Mood.Typing;
             bool listen = m == Mood.Approval || m == Mood.Permission || m == Mood.Pointer || m == Mood.Processing;
             bool sing = m == Mood.Composing && t % 10 < 5 || m == Mood.Complete && phase < 14;
-            if (m == Mood.Error)
+            if (m == Mood.Error && Variant == 2)
+            {
+                int wob = Wave(8, 1);
+                // tiny trembling pout for the Tangled yarn tangle
+                R(x - 2 + wob, y + 11, 2, 1, 0x60283e);
+                R(x + wob, y + 12, 2, 1, 0x60283e);
+                P(x - 3 + wob, y + 11, 0x963c4b);
+                P(x + 2 + wob, y + 11, 0x963c4b);
+            }
+            else if (m == Mood.Error)
             {
                 O(x, y + 11, 4, phase < 6 ? 3 : 2, rose, 0x60283e);
                 R(x - 2, y + 10, 5, 1, white);
@@ -238,6 +263,24 @@ namespace Moonleaf
                         if (glint && radius2 >= 596) tone = 0xffffff;
                         P(x + s * i, y - 9 - j, tone);
                     }
+                }
+            }
+            // On the left the band bends down and tucks behind the gold barrette.
+            for (int k = 0; k <= 5; k++)
+            {
+                int jj = -k;
+                int xl = k == 0 ? -28 : k == 1 ? -27 : k == 2 ? -26 : k == 3 ? -24 : k == 4 ? -23 : -22;
+                int ww = k < 2 ? 5 : k < 4 ? 4 : k < 5 ? 3 : 2;
+                for (int q = 0; q < ww; q++)
+                {
+                    int i = -(xl + q);
+                    int radius2 = i * i + jj * jj;
+                    int stripe = -i - jj / 3;
+                    bool glint = (stripe >= -24 && stripe <= -23) || stripe == -20;
+                    int tone = radius2 < 596 ? 0xb59eb2 : radius2 < 644 ? 0xe2cfc6 : 0xe3d5da;
+                    if (radius2 > 760) tone = 0xe5d8de;
+                    if (glint && radius2 >= 596) tone = 0xffffff;
+                    P(x + xl + q, y - 9 + k, tone);
                 }
             }
             // asymmetrical garnet bow with a dangling star
