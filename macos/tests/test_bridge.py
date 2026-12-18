@@ -53,6 +53,13 @@ def test_cues(plugin):
     plugin.signal("NotAMood")          # ignored, never raises
     plugin.signal("Reading")
     check(server.recv(8)[0] == plugin._CUES.index("Reading"), "unknown cue ignored")
+    plugin.child_started(child_session_id="one")
+    plugin.child_started(child_session_id="two")
+    check(server.recv(8)[0] == plugin._CUES.index("Delegating"), "Pip arrives")
+    plugin.child_stopped(child_session_id="one")
+    check(plugin._pulse is not None, "one child remains")
+    plugin.child_stopped(child_session_id="two")
+    check(server.recv(8)[0] == plugin._CUES.index("DelegationEnd"), "final child leaves")
     server.close()
     path.unlink()
 
@@ -165,9 +172,9 @@ def test_registration(plugin):
     names = [n for n, _ in ctx.transports]
     check(names == ["moonleaf"], f"transport registered as moonleaf (got {names})")
     check(ctx.transports[0][1] is plugin.present, "transport points at present()")
-    check(set(ctx.hooks) == {"on_tool_start", "on_session_prompt",
+    check(set(ctx.hooks) == {"on_tool_start", "subagent_start", "subagent_stop", "on_session_prompt",
                              "on_session_prompt_settled"},
-          f"three hooks registered (got {sorted(ctx.hooks)})")
+          f"five hooks registered (got {sorted(ctx.hooks)})")
 
 
 if __name__ == "__main__":

@@ -98,6 +98,35 @@ def signal(mood):
         finally:
             kernel.CloseHandle(handle)
 
+# Keep only child IDs locally. The library sees the lifetime of one named
+# object, even with parallel children or multiple Hermes processes.
+_children = set()
+_child_lock = threading.Lock()
+_delegation = None
+
+
+def child_started(child_session_id=None, **kwargs):
+    global _delegation
+    with _child_lock:
+        if _delegation is None:
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
+            kernel.CreateEventW.restype = wintypes.HANDLE
+            _delegation = kernel.CreateEventW(None, True, True, "Local\\Moonleaf_Hermes_Delegating")
+        _children.add(child_session_id)
+
+
+def child_stopped(child_session_id=None, **kwargs):
+    global _delegation
+    with _child_lock:
+        _children.discard(child_session_id)
+        if not _children and _delegation:
+            close = ctypes.WinDLL("kernel32").CloseHandle
+            close.argtypes = [wintypes.HANDLE]
+            close(_delegation)
+            _delegation = None
+
+
 def on_start(tool_name="", args=None, **kwargs):
     try:
         signal(classify(tool_name, args if isinstance(args, dict) else {}))
@@ -339,5 +368,7 @@ def settled(kind="", session_id="", prompt_id="", execution_generation=None, **k
 def register(ctx):
     ctx.register_approval_transport("moonleaf", present)
     ctx.register_hook("on_tool_start", on_start)
+    ctx.register_hook("subagent_start", child_started)
+    ctx.register_hook("subagent_stop", child_stopped)
     ctx.register_hook("on_session_prompt", prompt)
     ctx.register_hook("on_session_prompt_settled", settled)

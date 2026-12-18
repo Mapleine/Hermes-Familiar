@@ -11,6 +11,7 @@ struct DeskReply: Decodable {
     let count: Int?
     let elapsed_ms: Double?
   }
+  let delegating: Bool?
   let letters: [Letter]
   let grants: [[String]]
   let state: State
@@ -78,6 +79,7 @@ final class Desk: NSObject {
   private var pending: [String: Any]?
   private var reply: DeskReply?
   private var result = ""
+  var delegating: Bool { reply?.delegating == true }
   var mood: Mood? {
     if current != nil { return .permission }
     if let r = reply, r.running { return MoodNames.parse(r.state.mood ?? "") ?? .processing }

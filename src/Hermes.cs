@@ -25,12 +25,12 @@ namespace Moonleaf
             {
                 int lid = y + (yarn ? Wave(12, 1) : 0);
                 // Taper the outer lashes of the squeezed lids.
-                R(x - 2 - s, lid, 5, 2, ink);
+                R(x - 2 - s, lid - 1, 5, 3, ink);
                 for (int i = 0; i <= 4; i++)
                 {
                     int a = x + i * s;
-                    R(a, lid - 1 - i / 2, 1, 2, ink);
-                    R(a, lid + 1 + i / 2, 1, 2, ink);
+                    R(a, lid - 1 - i / 2, 1, 3, ink);
+                    R(a, lid + i / 2, 1, 3, ink);
                 }
                 P(x + 5 * s, lid - 4, dk);
                 P(x + 5 * s, lid - 1, ink);
@@ -59,7 +59,17 @@ namespace Moonleaf
                 return;
             }
 
-            if (blink || m == Mood.Resting || dream && beat >= 18 && beat < 22)
+            if (m == Mood.Resting)
+            {
+                R(x - 3, y + 1, 7, 2, ink);
+                R(x - 4, y, 2, 2, ink);
+                R(x + 3, y, 2, 2, ink);
+                P(x + 5 * s, y, ink);
+                P(x + 6 * s, y - 1, dk);
+                P(x + 4 * s, y + 2, dk);
+                return;
+            }
+            if (blink || dream && beat >= 18 && beat < 22)
             {
                 R(x - 3, y + 2, 7, 1, ink);
                 L(x - 4, y, x - 3, y + 1, ink);
@@ -169,9 +179,12 @@ namespace Moonleaf
             }
             else if (m == Mood.Error)
             {
-                E(x, y + 11, 3, phase < 8 ? 2 : 3, 0x60283e);
-                R(x - 2, y + 11, 5, 2, 0xff7d88);
-                R(x - 1, y + 11, 3, 1, 0xffb097);
+                // A little folded pout, drawn closed even on the startled beat.
+                int lip = y + (phase < 8 ? 11 : 10);
+                R(x - 2, lip, 5, 1, 0x60283e);
+                P(x - 3, lip + 1, 0x963c4b);
+                P(x + 3, lip + 1, 0x963c4b);
+                R(x - 1, lip + 1, 3, 1, 0xf69b8a);
             }
             else if (nibble || m == Mood.Pet && phase >= 7 || m == Mood.Complete && phase >= 14)
             {
@@ -186,19 +199,20 @@ namespace Moonleaf
                 R(x - 1, y + 11, 3, 1, 0x963c4b);
                 P(x + 2, y + 10, 0x60283e);
             }
-            else if (m == Mood.Resting && t % 18 < 7)
+            else if (listen && phase < 14 || m == Mood.Downloading || m == Mood.Thinking && phase < 12 || m == Mood.Idle && Variant == 4 && phase < 9)
             {
-                R(x - 2, y + 11, 5, 1, 0x963c4b);
-            }
-            else if (listen && phase < 14 || m == Mood.Downloading || m == Mood.Resting || m == Mood.Thinking && phase < 12 || m == Mood.Hello && phase >= 20 || m == Mood.Idle && Variant == 4 && phase < 9)
-            {
-                O(x, y + 10, 2, 2, rose, 0x963c4b);
+                R(x - 1, y + 10, 3, 1, 0x963c4b);
+                P(x + 2, y + 9, 0x60283e);
             }
             else if (sing || m == Mood.Hello || m == Mood.Tea && phase < 9)
             {
-                E(x, y + 10, 3, 3, 0x60283e);
-                R(x - 2, y + 11, 5, 2, 0xff7d88);
-                R(x - 3, y + 7, 7, 1, skin);
+                R(x - 2, y + 11, 5, 1, 0x60283e);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    P(x + 3 * s, y + 10, 0x60283e);
+                    P(x + 4 * s, y + 9, 0x963c4b);
+                    R(x + 14 * s - 1, y + 6, 2, 1, silk);
+                }
             }
             else
             {
@@ -328,7 +342,7 @@ namespace Moonleaf
             Paw(x, y);
         }
 
-        void Sleeve(int x, int y, int bx, int by)
+        void Sleeve(int x, int y, int bx, int by, int bend = 2)
         {
             // A single taper from the shoulder through a gently flexed elbow.
             // Paint each entire layer before the next, without a joint contour.
@@ -341,7 +355,7 @@ namespace Moonleaf
                 {
                     double k = i / (double)steps, curve = 4 * k * (1 - k);
                     int u = (int)Math.Round(ax + (x - ax) * k + sign * curve * 2);
-                    int v = (int)Math.Round(ay + (y - ay) * k + curve * 2);
+                    int v = (int)Math.Round(ay + (y - ay) * k + curve * bend);
                     int r = (k < .56 ? 6 : 5) - layer;
                     E(u, v - (layer == 2 ? 1 : 0), r, r, layer == 0 ? ink : layer == 1 ? hem : blouse);
                 }

@@ -225,6 +225,7 @@ namespace Moonleaf
         public void Draw(Mood m, int frame, int ambient)
         {
             Animate(m, frame, ambient);
+            if (m == Mood.Resting) Cup(47, 114);
             Tint();
         }
 
@@ -244,7 +245,7 @@ namespace Moonleaf
                 R(29, 86, 8, 1, light);
             bool rest = m == Mood.Resting, done = m == Mood.Complete, err = m == Mood.Error, pet = m == Mood.Pet, tea = m == Mood.Tea;
             int b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2);
-            int x = 88 + (err ? Wave(4, 2) : pet ? 7 : m == Mood.Thinking ? -4 : m == Mood.Researching ? Wave(24, 3) : m == Mood.Composing ? Wave(14, 3) : 0);
+            int x = 88 + (err ? Wave(4, 2) : pet ? (Variant == 0 ? 13 : 7) : m == Mood.Thinking ? -4 : m == Mood.Researching ? Wave(24, 3) : m == Mood.Composing ? Wave(14, 3) : 0);
             int y = 76 + b + (rest ? 17 : done ? -Math.Max(0, Wave(14, 7)) : m == Mood.Reading ? 3 : m == Mood.Writing ? 2 : err ? 3 : m == Mood.Composing ? Wave(7, 2) : 0);
             if (m == Mood.Hello && Variant == 2)
                 y += Math.Max(0, Wave(20, 10));
@@ -256,7 +257,7 @@ namespace Moonleaf
                 x += Wave(32, 2);
             }
 
-            if (m >= Mood.Pointer) gaze = 1;
+            if (IsComputer(m)) gaze = 1;
             if (m == Mood.Idle && Variant >= 2)
                 gaze = 1;
             if (m == Mood.Idle && Variant == 6)
@@ -277,6 +278,12 @@ namespace Moonleaf
                 gaze = Variant == 0 ? 0 : Variant == 1 ? Wave(32, 1) : 1;
             }
             Mood expression = m;
+            if (m == Mood.Delegating)
+            {
+                x -= 7;
+                gaze = t < 18 ? 0 : 1;
+                expression = t < 24 ? Mood.Thinking : (t - 22) % 36 < 25 ? Mood.Writing : Mood.Hello;
+            }
             if (m == Mood.Downloading)
                 DownloadPose(ref x, ref y, ref gaze, ref expression);
             Body(x, 90 + (done ? y - 76 : 0));
@@ -292,9 +299,14 @@ namespace Moonleaf
                 D(x, y + 24, 2, 2, jewel);
             }
 
-            Cat(pet, rest, Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing), ambient, m >= Mood.Pointer);
-            if (!tea)
-                Cup(rest ? 29 : 47, 114);
+            Cat(pet, rest, Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing), ambient, IsComputer(m));
+            if (!tea && !rest)
+                Cup(47, 114);
+            if (m == Mood.Delegating)
+            {
+                Summon(x);
+                return;
+            }
             if (m == Mood.Composing)
                 Headphones(x, y);
             if (m == Mood.Reading || m == Mood.Writing || (m == Mood.Researching && Variant != 2) || (m == Mood.Composing && Variant == 2) || (m == Mood.Thinking && Variant == 2) || (m == Mood.Approval && Variant == 0))
@@ -309,7 +321,7 @@ namespace Moonleaf
                 Study(x, y);
                 return;
             }
-            if (m >= Mood.Pointer)
+            if (IsComputer(m))
             {
                 Computer(m);
                 return;
@@ -454,8 +466,15 @@ namespace Moonleaf
             }
             else if (pet)
             {
-                Hand(74, 110, 66, 106);
-                Hand(146 + Wave(10, 4), 86 + Wave(5, 1), 115, 103);
+                Hand(80, 110, 76, 106);
+                // Bend the elbow and turn the cuff as she strokes the calico's ear.
+                int patX = 143 + Wave(10, 2);
+                int patY = 92 + Wave(10, 1);
+                Sleeve(patX, patY, 124, 101, 5);
+                L(patX - 7, patY - 1, patX, patY + 5, pine, 3);
+                L(patX - 7, patY - 1, patX, patY + 5, mint);
+                D(patX - 5, patY + 2, 1, 2, gold);
+                Paw(patX, patY);
             }
             else if (m == Mood.Hello)
             {

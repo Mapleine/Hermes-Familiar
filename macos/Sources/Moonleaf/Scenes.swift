@@ -17,23 +17,23 @@ extension Library {
         ["Sealed letter", "Hourglass", "Library hotline"],
         ["Confetti", "Gold medal", "Bouquet"],
         ["Ink spill", "Paper avalanche", "Tangled yarn"],
-        ["Desk nap", "Star pillow", "Digital dreams"],
+        ["Desk nap", "Star pillow", "Counting sheep"],
         ["Tea", "Cookie break", "Strawberry cake"],
         ["Cat pats", "Ribbon chase", "Fish treat"],
         ["Wave", "Flying kiss", "Welcome bow"],
         ["Sunset easel", "Pixel sprout", "Crystal lathe"],
         ["Deep reflection", "Skill sparks", nil],
-        ["Chasing the cursor"], ["Moonlight keys"], ["Counting stars"], ["Sealed with a star"],
+        ["Chasing the cursor"], ["Moonlight keys"], ["Counting stars"], ["Sealed with a star"], ["Summon Pip"],
     ]
 
     static let moodLabels = [
         "On the shelf", "Reading", "Researching", "Thinking", "Downloading", "Writing",
         "Composing", "Awaiting approval", "Turn complete", "Oops!", "Resting", "Tea break",
-        "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission",
+        "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation",
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        return m.computer ? 1 : m == .idle ? 7 : m == .study ? 2 : 3
+        return m.computer || m == .delegating ? 1 : m == .idle ? 7 : m == .study ? 2 : 3
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
@@ -61,6 +61,7 @@ extension Library {
 
     func Draw(_ m: Mood, _ frame: Int, _ ambient: Int) {
         Animate(m, frame, ambient)
+        if m == .resting { Cup(47, 114) }
         tint()
     }
 
@@ -114,7 +115,7 @@ extension Library {
         let rest = m == .resting, done = m == .complete, err = m == .error
         let pet = m == .pet, tea = m == .tea
         let b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2)
-        var x = 88 + (err ? Wave(4, 2) : pet ? 7 : m == .thinking ? -4 : m == .researching ? Wave(24, 3)
+        var x = 88 + (err ? Wave(4, 2) : pet ? (variant == 0 ? 13 : 7) : m == .thinking ? -4 : m == .researching ? Wave(24, 3)
                        : m == .composing ? Wave(14, 3) : 0)
         var y = 76 + b + (rest ? 17 : done ? -max(0, Wave(14, 7)) : m == .reading ? 3
                           : m == .writing ? 2 : err ? 3 : m == .composing ? Wave(7, 2) : 0)
@@ -139,6 +140,11 @@ extension Library {
             gaze = variant == 0 ? 0 : variant == 1 ? Wave(32, 1) : 1
         }
         var expression = m
+        if m == .delegating {
+            x -= 7
+            gaze = t < 18 ? 0 : 1
+            expression = t < 24 ? .thinking : (t - 22) % 36 < 25 ? .writing : .hello
+        }
         if m == .downloading { DownloadPose(&x, &y, &gaze, &expression) }
         Body(x, 90 + (done ? y - 76 : 0))
         let row = Library.W * (109 + Library.Y)
@@ -157,7 +163,8 @@ extension Library {
         }
 
         Cat(pet, rest, playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == .composing), ambient, m.computer)
-        if !tea { Cup(rest ? 29 : 47, 114) }
+        if !tea && !rest { Cup(47, 114) }
+        if m == .delegating { Summon(x); return }
         if m == .composing { Headphones(x, y) }
         if m == .reading || m == .writing || (m == .researching && variant != 2)
             || (m == .composing && variant == 2) || (m == .thinking && variant == 2)
@@ -289,8 +296,15 @@ extension Library {
             Hand(98, yy - 3, 111, 108)
             Cup(87, yy)
         } else if pet {
-            Hand(74, 110, 66, 106)
-            Hand(146 + Wave(10, 4), 86 + Wave(5, 1), 115, 103)
+            Hand(80, 110, 76, 106)
+            // Bend the elbow and turn the cuff as she strokes the calico's ear.
+            let patX = 143 + Wave(10, 2)
+            let patY = 92 + Wave(10, 1)
+            Sleeve(patX, patY, 124, 101, 5)
+            L(patX - 7, patY - 1, patX, patY + 5, pine, 3)
+            L(patX - 7, patY - 1, patX, patY + 5, mint)
+            D(patX - 5, patY + 2, 1, 2, gold)
+            Paw(patX, patY)
         } else if m == .hello {
             Hand(70, 110, 63, 106)
             Hand(119 + Wave(6, 5), 81 + u, 111, 105)
@@ -578,17 +592,10 @@ extension Library {
             Hand(x + 9, 112, x + 20, 112)
             if !alt {
                 Constellation(x)
-                O(x, 112, 26, 7, lilac)
-                E(x, 110, 23, 5, 0xCAB2DF)
-                for j in -1...1 { Star(x + 15 * j, 110, 2, light) }
+                StarPillow(x)
             } else {
-                E(132, 55 + u, 15, 12, paper)
-                E(118, 68 + u, 4, 3, paper)
-                E(111, 74 + u, 1, 1, paper)
-                DreamIcon(132, 54 + u)
-                Heart(141, 40 + u, pink)
+                CountingSheep(x)
             }
-
             for j in 0..<2 {
                 let p = (t + j * 9) % 18
                 let a = 54 - p / 2, c = 83 - p

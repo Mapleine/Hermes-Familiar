@@ -1,4 +1,4 @@
 name: moonleaf-desk
-version: "1.0.1"
+version: "1.1.0"
 description: "Moonleaf desktop letters and activity for the local gateway"
-provides_hooks: [on_tool_start, post_tool_call, pre_approval_request, post_approval_response]
+provides_hooks: [subagent_start, subagent_stop, on_tool_start, post_tool_call, pre_approval_request, post_approval_response]

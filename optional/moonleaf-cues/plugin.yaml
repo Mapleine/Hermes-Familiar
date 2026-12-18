@@ -1,7 +1,9 @@
 name: moonleaf-cues
-version: "3.1.1"
+version: "3.2.0"
 description: "Moonleaf Library Windows tool cues, clarification letters and the moonleaf approval transport."
 provides_hooks:
   - on_tool_start
+  - subagent_start
+  - subagent_stop
   - on_session_prompt
   - on_session_prompt_settled

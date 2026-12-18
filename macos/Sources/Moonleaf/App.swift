@@ -102,6 +102,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
     private var timer: Timer?
     private var frame = 0
+    private var summonFrame = 0
     private var ambient = 0
     private var tick = 0
     private var variantSeed = 0
@@ -193,7 +194,12 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         #if !FAMILIAR_TEST
         desk.poll()
         #endif
-        var mood = desk.mood ?? activity.get(stamp)
+        let reaction = activity.get(stamp)
+        let summoned = activity.delegating(stamp) || desk.delegating
+        if !summoned { summonFrame = 0 }
+        else if scene?.mood == .delegating { summonFrame = frame }
+        var mood = summoned ? Mood.delegating : (desk.mood ?? reaction)
+        if reaction == .approval { mood = .approval }
         
         if let p = pinned, now < p.expires { mood = p.0 } else if pinned != nil { pinned = nil }
 
@@ -236,7 +242,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // arbitrary phase and looped mid-gesture instead of playing in full.
         if scene?.mood != mood || scene?.variant != art.variant {
             scene = (mood, art.variant)
-            frame = 0
+            frame = mood == .delegating ? summonFrame : 0
         }
         ambient += still ? 1 : 2
         art.Draw(mood, frame, ambient)

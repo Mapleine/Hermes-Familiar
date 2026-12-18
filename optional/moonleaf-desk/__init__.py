@@ -7,6 +7,7 @@ home = Path.home()/".hermes"/"moonleaf-desk"
 guard = threading.RLock()
 sessions = OrderedDict()
 active = OrderedDict()
+children = set()
 last = {}
 server = None
 
@@ -57,6 +58,7 @@ def exchange(msg):
         known = dict(sessions)
         state = dict(last)
         running = list(active.values())
+        delegating = bool(children)
     letters, grants = [], []
     changed = False
     for tag,(key,grant_key) in known.items():
@@ -96,7 +98,10 @@ def exchange(msg):
             state.update(mood="Permission",approval="pending")
         elif state["elapsed_ms"]>1800:
             state["mood"]="Processing"
-    return dict(letters=letters,grants=grants,state=state,changed=changed,running=bool(running))
+    if delegating and not letters:
+        state = dict(mood="Delegating")
+    return dict(letters=letters,grants=grants,state=state,changed=changed,
+                delegating=delegating,running=bool(running) or delegating)
 
 def local():
     from approval import context
@@ -144,7 +149,20 @@ def finish(tool_name="",session_id="",tool_call_id="",duration_ms=0,status="",**
             last.update(item,elapsed_ms=duration_ms,activity=item["mood"],mood="Complete" if status=="ok" else "Error",
                         stamp=time.time_ns())
 
+def child_started(child_session_id=None, **kw):
+    if not local():
+        return
+    with guard:
+        ensure_server()
+        children.add(child_session_id)
+
+def child_stopped(child_session_id=None, **kw):
+    with guard:
+        children.discard(child_session_id)
+
 def register(ctx):
+    ctx.register_hook("subagent_start", child_started)
+    ctx.register_hook("subagent_stop", child_stopped)
     ctx.register_hook("on_tool_start",start)
     ctx.register_hook("post_tool_call",finish)
     ctx.register_hook("pre_approval_request",approval)

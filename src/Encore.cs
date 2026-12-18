@@ -59,7 +59,7 @@ namespace Moonleaf
             {
                 "Desk nap",
                 "Star pillow",
-                "Digital dreams"
+                "Counting sheep"
             },
             {
                 "Tea",
@@ -89,7 +89,8 @@ namespace Moonleaf
             {"Chasing the cursor",null,null},
             {"Moonlight keys",null,null},
             {"Counting stars",null,null},
-            {"Sealed with a star",null,null}
+            {"Sealed with a star",null,null},
+            {"Summon Pip",null,null}
         };
         void Headphones(int x, int y)
         {
@@ -183,19 +184,31 @@ namespace Moonleaf
 
         void Cake(int x, int y)
         {
-            O(x, y + 1, 13, 2, lace);
-            B(x - 9, y - 9, 19, 11, tan);
-            R(x - 8, y - 5, 17, 3, 0xd92e50);
-            R(x - 8, y - 8, 17, 3, silk);
-            for (int i = -7; i < 8; i += 5)
-                E(x + i, y - 9, 3, 2, white);
-            E(x, y - 13, 4, 4, 0xd92e50);
-            D(x, y - 11, 3, 4, 0xd92e50);
-            R(x - 3, y - 16, 7, 2, 0x418550);
-            P(x - 2, y - 13, 0xffefac);
-            P(x + 1, y - 12, 0xffbd66);
+            O(x, y + 1, 14, 3, lace);
+            E(x, y, 12, 2, silk);
+            B(x - 10, y - 9, 21, 11, 0xfaa35e, 0x80394a);
+            R(x - 9, y - 6, 19, 4, silk);
+            R(x - 9, y - 5, 19, 2, 0xe95470);
+            R(x - 9, y, 19, 1, 0xffdc90);
+            for (int i = -2; i <= 2; i++)
+            {
+                int a = x + 4 * i;
+                E(a, y - 8, 2, 2, 0xf493a0);
+                E(a, y - 9, 2, 2, white);
+                P(a - 1, y - 4, 0xffac8f);
+            }
+            // Heart-shaped berry with a leafy cap and three seed glints.
+            E(x, y - 14, 5, 4, 0x922742);
+            D(x, y - 13, 5, 5, 0x922742);
+            E(x, y - 14, 4, 3, 0xd92e50);
+            D(x, y - 13, 4, 4, 0xd92e50);
+            E(x - 2, y - 15, 2, 1, 0xff667c);
+            L(x - 3, y - 18, x + 2, y - 16, 0x44844d, 2);
+            L(x + 3, y - 18, x - 1, y - 16, 0x91c95e, 2);
+            P(x - 2, y - 14, silk);
+            P(x + 2, y - 14, light);
+            P(x, y - 11, light);
         }
-
         void Fish(int x, int y)
         {
             F(ink, x + 1, y, x + 9, y - 5, x + 9, y + 5);
@@ -531,20 +544,12 @@ namespace Moonleaf
                     if (!alt)
                     {
                         Constellation(x);
-                        O(x, 112, 26, 7, lilac);
-                        E(x, 110, 23, 5, 0xcab2df);
-                        for (int j = -1; j <= 1; j++)
-                            Star(x + 15 * j, 110, 2, light);
+                        StarPillow(x);
                     }
                     else
                     {
-                        E(132, 55 + u, 15, 12, paper);
-                        E(118, 68 + u, 4, 3, paper);
-                        E(111, 74 + u, 1, 1, paper);
-                        DreamIcon(132, 54 + u);
-                        Heart(141, 40 + u, pink);
+                        CountingSheep(x);
                     }
-
                     for (int j = 0; j < 2; j++)
                     {
                         int p = (t + j * 9) % 18;

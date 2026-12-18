@@ -1,5 +1,5 @@
 // Scenes_Reverie.swift
-// Port of src/Reverie.cs and src/Study.cs: medal, dream icons, star chart,
+// Port of src/Reverie.cs and src/Study.cs: medal, counting sheep, star chart,
 // abacus sums, windowsill garden, bubble wand, deep-reflection study and the
 // constellation pillow.
 
@@ -39,43 +39,85 @@ extension Library {
         Star(x + 6 + Wave(16, 2), y - 7, 2 + t % 3, white)
     }
 
-    func DreamIcon(_ x: Int, _ y: Int) {
-        switch (dream + t / 16) % 5 {
-        case 0:
-            B(x - 11, y - 5, 23, 10, 0x339677)
-            for i in stride(from: -9, through: 6, by: 5) {
-                B(x + i, y - 3, 4, 5, 0x242642)
-            }
-            for i in stride(from: -9, to: 10, by: 2) {
-                R(x + i, y + 3, 1, 3, 0xE69C35)
-            }
-        case 1:
-            B(x - 6, y - 8, 13, 17, white)
-            F(0x85BBDE, [x + 1, y - 8, x + 6, y - 3, x + 1, y - 3])
-            for j in 0..<3 {
-                R(x - 4, y - 2 + j * 3, 8 - j, 1, 0x52628B)
-            }
-        case 2:
-            O(x - 5, y - 3, 5, 5, 0xFFC13D)
-            E(x - 5, y - 3, 2, 2, paper)
-            L(x - 2, y, x + 5, y + 7, ink, 3)
-            L(x - 2, y, x + 5, y + 7, 0xFFAC32, 2)
-            L(x + 5, y + 6, x + 8, y + 3, 0x9B5421, 2)
-        case 3:
-            B(x - 8, y - 8, 17, 17, 0x5467B5)
-            B(x - 5, y - 7, 10, 5, 0xBBDFF9)
-            R(x + 1, y - 6, 2, 3, ink)
-            B(x - 5, y, 11, 8, white)
-            R(x - 3, y + 2, 7, 1, 0xD45C80)
-            R(x - 3, y + 4, 5, 1, 0x6489B4)
-        default:
-            B(x - 10, y - 7, 21, 14, 0x273053)
-            L(x - 7, y - 3, x - 4, y, 0x7AF3C1, 2)
-            L(x - 4, y, x - 7, y + 3, 0x7AF3C1, 2)
-            if t % 6 < 4 { R(x, y + 3, 6, 1, white) }
+    func StarPillow(_ x: Int) {
+        // A piped cushion with pinched corners and a sleepy embroidered star.
+        E(x, 117, 25, 2, deskWood)
+        for s in stride(from: -1, through: 1, by: 2) {
+            let edge = x + s * 22
+            O(edge, 106, 5, 4, 0xb693dc)
+            O(edge, 115, 5, 4, 0x9877c3)
         }
+        O(x, 111, 26, 9, 0x8262ae)
+        E(x, 110, 25, 8, 0xbc98e4)
+        E(x, 109, 22, 6, 0xd6baff)
+        for s in stride(from: -1, through: 1, by: 2) {
+            L(x + 24 * s, 105, x + 19 * s, 108, 0x8864ac)
+            L(x + 24 * s, 116, x + 20 * s, 113, 0x8864ac)
+            L(x + 14 * s, 105, x + 6 * s, 104, silk)
+            L(x + 15 * s, 116, x + 6 * s, 117, 0xfbe4ff)
+            Star(x + 15 * s, 110, 2, light)
+            P(x + 10 * s, 113, white)
+        }
+        F(0xa9677b, [x, 102, x + 3, 107, x + 8, 108, x + 5, 112, x + 5, 117, x, 115, x - 5, 117, x - 5, 112, x - 8, 108, x - 3, 107])
+        F(0xffda75, [x, 104, x + 2, 108, x + 6, 109, x + 3, 111, x + 4, 115, x, 113, x - 4, 115, x - 3, 111, x - 6, 109, x - 2, 108])
+        R(x - 3, 110, 2, 1, dk)
+        R(x + 2, 110, 2, 1, dk)
+        P(x, 111, rose)
+        P(x, 106, silk)
     }
 
+    func CountingSheep(_ x: Int) {
+        // Quilted blanket with a scalloped fleece edge, rising with each breath.
+        let top = 105 + Wave(18, 1)
+        O(x, 113, 26, 8, pine)
+        for i in -2 ... 2 {
+            let a = x + i * 9
+            R(a - 4, top + 1, 9, 12, i % 2 == 0 ? leaf : 0x7374b7)
+            R(a - 4, top + 4, 1, 8, pine)
+            D(a, top + 8, 3, 3, i % 2 == 0 ? mint : 0xc1b9fc)
+            P(a, top + 8, silk)
+            E(a, top, 5, 3, lace)
+            E(a, top - 1, 5, 2, silk)
+        }
+        // A tiny lamb vaults over a crescent, landing in a puff of stardust.
+        let k = t % 32
+        // Leave the cutout transparent to the changing sky.
+        for j in -10 ... 10 {
+            for i in -10 ... 10 {
+                let radius = i * i + j * j
+                let cutout = (i - 4) * (i - 4) + (j + 4) * (j + 4)
+                if (radius <= 105 && cutout > 76) {
+                    P(90 + i, 35 + j, radius > 78 ? gold : 0xffeb94)
+                }
+            }
+        }
+        Star(96, 29, 2, white)
+        let jump = min(k, 24)
+        let a0 = 51 + jump * 3
+        let d = jump - 12
+        let b0 = 12 + d * d / 6
+        if (k < 25) {
+            for s in stride(from: -1, through: 1, by: 2) {
+                R(a0 + s * 4, b0 + 4, 2, 4, dk)
+                E(a0 + 4 * s, b0, 5, 5, plum)
+                E(a0 + 4 * s, b0, 4, 4, silk)
+            }
+            E(a0, b0 - 1, 6, 7, plum)
+            E(a0, b0 - 1, 5, 6, silk)
+            E(a0, b0 + 3, 5, 2, lace)
+            E(a0, b0 + 1, 5, 3, silk)
+            O(a0 + 7, b0, 5, 4, plum)
+            E(a0 + 6, b0 - 4, 4, 2, white)
+            E(a0 + 3, b0 - 1, 2, 1, rose)
+            P(a0 + 8, b0 - 1, white)
+            P(a0 + 10, b0 + 1, pink)
+            Star(a0 - 13, b0 + Wave(8, 2), 1, mint)
+        } else {
+            Heart(124, 35 - (k - 25) * 2, pink)
+            Star(113, 32, 2, gold)
+            Star(135, 30, 2, white)
+        }
+    }
     func StarChart() {
         let f = t % 36
         for i in 0..<6 {
@@ -134,13 +176,25 @@ extension Library {
         } else {
             Hand(114, 99 + Wave(18, 2), 113, 107)
             let y = 96 + Wave(18, 2)
-            O(112, y, 6, 6, 0x7EDECB)
-            E(112, y, 4, 4, pine)
-            F(ink, [101, y, 91, y - 5, 90, y - 2, 100, y + 6])
-            L(92, y - 3, 101, y + 3, 0x78D9C7, 2)
-            B(98, y - 6, 13, 13, 0x31998C)
-            R(99, y - 4, 11, 2, 0x85F6DB)
-            D(104, y + 2, 2, 2, light)
+            // Porcelain can with a loop handle, flared rose and rolled lip.
+            O(113, y, 6, 6, mint)
+            E(113, y, 4, 4, pine)
+            E(113, y, 3, 3, peach)
+            F(ink, [100, y, 91, y - 6, 89, y - 3, 99, y + 6])
+            L(91, y - 4, 100, y + 2, leaf, 2)
+            L(91, y - 5, 100, y + 1, mint)
+            L(88, y - 3, 91, y - 7, dk, 3)
+            L(89, y - 3, 92, y - 7, gold)
+            O(105, y + 1, 8, 7, pine)
+            E(104, y + 1, 6, 6, 0x33afa0)
+            R(99, y - 4, 12, 3, 0x67ddbc)
+            R(100, y, 1, 4, 0xa8ffe2)
+            O(105, y - 5, 7, 2, mint)
+            R(100, y - 6, 10, 1, pine)
+            R(100, y - 4, 6, 1, silk)
+            R(101, y + 6, 9, 1, gold)
+            D(105, y + 2, 3, 3, pine)
+            Star(105, y + 2, 1, light)
             if f < 16 {
                 for i in 0..<3 {
                     let p = (i * 4 + f * 2) % 12
@@ -152,12 +206,32 @@ extension Library {
 
         let a = 84 + Wave(18, 1)
         L(84, 108, a, 104 - h, pine, 2)
-        E(80, 104 - h / 2, 4, 2, leaf)
-        E(88, 102 - h / 2, 4, 2, 0x76CE6C)
-        if h > 7 {
-            Flower(a, 103 - h, 0xFF83A5)
+        let stem = 103 - h / 2
+        for s in stride(from: -1, through: 1, by: 2) {
+            let u = 84 + 4 * s
+            let v = stem - s
+            E(u, v, 4, 2, pine)
+            E(u, v - 1, 3, 1, 0x69c86c)
+            L(u - s, v, u + 3 * s, v - 2, 0xb9ed75)
+        }
+        let bloom = 103 - h * 5 / 6
+        if (h > 7) {
+            // Two layers of scalloped petals open around a honey center.
+            for s in stride(from: -1, through: 1, by: 2) {
+                O(a + s * 3, bloom, 3, 3, 0xff8197, 0x953452)
+                O(a, bloom + s * 3, 3, 3, 0xff8197, 0x953452)
+            }
+            for s in stride(from: -1, through: 1, by: 2) {
+                E(a + s * 3, bloom, 2, 2, 0xff9fa5)
+                E(a, bloom + s * 3, 2, 2, 0xffb8bd)
+                R(a + s * 3 - 1, bloom - 1, 2, 1, silk)
+            }
+            O(a, bloom, 2, 2, gold, 0xc54859)
+            P(a, bloom - 1, light)
         } else {
-            D(a, 103 - h, 2, 3, 0xF69C9B)
+            O(a, bloom, 3, 3, 0xff8691, 0x9d3d54)
+            L(a - 2, bloom, a, bloom + 2, 0xffc3bc)
+            P(a - 1, bloom - 1, white)
         }
         if f > 15 && f < 28 { Star(77, 89 + Wave(8, 2), 2, light) }
         // A tapered terracotta pot with a glazed lip and a tiny painted heart.
@@ -211,7 +285,7 @@ extension Library {
         O(77, 101, 5, 2, mint)
         R(74, 100, 7, 1, white)
         R(74, 101, 7, 1, pine)
-        L(a + 3, 102, a, y + 14, 0xFFBF56, 2)
+        L(a + 3, 102, a, y + 14, 0x7042ac, 2)
         for i in -1...1 {
             let p = f + i * 24
             if p < 0 || p >= 32 { continue }
@@ -239,7 +313,7 @@ extension Library {
 
         for j in 0..<32 {
             P(a + csRound(4 * cos(Double(j) * 0.2)), y + 10 + csRound(4 * sin(Double(j) * 0.2)),
-              0xFFCB6C)
+              0x773dba)
         }
     }
 

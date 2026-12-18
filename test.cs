@@ -99,6 +99,39 @@ class Test
         return art.px[(Library.Y + y) * Library.W + Library.X + x] & 0xffffff;
     }
 
+    static void Delegation()
+    {
+        var a = new Activity();
+        a.Line(L("agent.tool_executor: tool delegate_task started"), 1);
+        a.Line(L("agent.tool_executor: tool spawn_agent started"), 2);
+        a.Line(L("agent.tool_executor: tool delegate_task completed"), 3);
+        a.Line(L("agent.tool_executor: tool read_file completed"), 4);
+        Check(a.Get(120) == Mood.Delegating, "last delegated call keeps Pip present");
+        a.Line(L("agent.tool_executor: tool spawn_agent timed out"), 122);
+        Check(a.Get(123) == Mood.Error, "failed delegation releases Pip");
+        a.SetChildren(true, 124);
+        a.Line(L("agent.tool_executor: tool delegate_task completed"), 125);
+        a.Line(L("agent.turn_finalizer: Turn ended: reason=completed"), 126);
+        Check(a.Get(2000) == Mood.Delegating, "detached child outlives tool and turn");
+        a.Line(L("approval.gate: Approval wait started request_id=pip"), 2001);
+        Check(a.Get(2002) == Mood.Approval, "approval takes priority over Pip");
+        a.Line(L("approval.gate: Approval wait ended request_id=pip"), 2003);
+        Check(a.Get(2004) == Mood.Delegating, "Pip resumes after approval");
+        a.SetChildren(false, 2005);
+        Check(a.Get(2006) != Mood.Delegating, "last child stopped");
+
+        var art = new Library { TimeMode = 2, WeatherMode = Library.Clear };
+        foreach (int k in new[] { 5, 22, 64, 211, 3600 })
+        {
+            art.Draw(Mood.Delegating, k, 5);
+            bool orb = Array.Exists(art.px, c => (c & 0xffffff) == 0x53fa70);
+            bool pip = Array.Exists(art.px, c => (c & 0xffffff) == 0x90f3cb);
+            if (orb != (k < 20) || pip != (k >= 22))
+                throw new Exception("Summoning phase at frame " + k);
+        }
+        Check(true, "single cast followed by a persistent helper");
+    }
+
     static void PoseDetails()
     {
         var art = new Library { TimeMode = 2, WeatherMode = Library.Clear, Playing = true };
@@ -118,6 +151,8 @@ class Test
             {
                 art.Variant = v;
                 art.Draw(Mood.Resting, k, 5);
+                if (Pixel(art, 47, 110) != 0xffedac)
+                    throw new Exception("Teacup moved during nap " + v + " frame " + k);
                 // The inner rim of the headband stays centered while she breathes.
                 int left = 88, right = 88;
                 while (left > 60 && Pixel(art, left, 64) != 0xb59eb2) left--;
@@ -272,6 +307,7 @@ class Test
                 && Math.Abs(loop[0]-loop[loop.Length-2])<=jump && Math.Abs(loop[1]-loop[loop.Length-1])<=jump,
                 "stereo loop " + Library.Skies[w] + " peak " + peak);
         }
+        Delegation();
         PoseDetails();
         Library art = new Library();
         Check(Library.LoadWeather(4,true)==0 && Library.LoadWeather(7,true)==Library.Overcast
@@ -280,7 +316,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==55 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf","complete tour");
+        Check(gallery.Count==56 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -405,7 +441,7 @@ class Test
             art.Theme = theme;
             art.Variant = 0;
             art.Draw(Mood.Hello, 3, 85);
-            if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0xff7d88)
+            if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0x60283e)
                 throw new Exception("Smile changed in " + theme);
             if (theme == Library.Automatic)
                 continue;
@@ -493,8 +529,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 55, "55 distinct animated scenes");
-        Console.WriteLine("2640 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 56, "56 distinct animated scenes");
+        Console.WriteLine("2688 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

@@ -9,10 +9,10 @@
 import Foundation
 
 struct MoodCue: RawRepresentable {
-    // Identical order to the Windows event names, so the plugin contract matches.
+    // Keep byte indices in sync with the macOS moonleaf-cues plugin.
     static let names = ["Thinking", "Downloading", "Writing", "Reading", "Researching",
                         "Composing", "Painting", "PixelArt", "Sculpting",
-                        "Reflecting", "Learning", "Remembering"]
+                        "Reflecting", "Learning", "Remembering", "Delegating", "DelegationEnd"]
     let rawValue: Int
     init(rawValue: Int) { self.rawValue = rawValue }
 }
@@ -47,6 +47,20 @@ final class Activity {
     var lastTime: Double = -100, until: Double = 0, busy: Double = 0
     private var pending: [String: Double] = [:]
 
+    private var childLease: Double = 0
+    private var loggedCalls = 0
+    private var lastStart: Double = 0
+
+    func setChildren(_ active: Bool, _ now: Double) {
+        childLease = active ? now + 10 : 0
+        loggedCalls = 0
+    }
+
+    func delegating(_ now: Double) -> Bool {
+        if now - lastStart > 1800 { loggedCalls = 0 }
+        return now < childLease || loggedCalls > 0
+    }
+
     var waiting: Bool { return !pending.isEmpty }
 
     static let logRe = #"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[,.]\d+ (?:INFO|WARNING|ERROR|CRITICAL) (?:\[[^\]]{1,160}\] )?([a-z_.]+): (.*)$"#
@@ -69,6 +83,7 @@ final class Activity {
 
     static func category(_ name: String) -> Mood {
         let n = name.lowercased()
+        if n == "delegate_task" || n == "spawn_agent" || n == "subagent" { return .delegating }
         if n == "computer_use" || n == "computer_use_run_steps" { return .processing }
         if studyKind(n) >= 0 { return .study }
         if artKind(n) >= 0 { return .art }
@@ -164,15 +179,27 @@ final class Activity {
             let ns2 = v as NSString
             guard let hit = tre.firstMatch(in: v, options: [], range: NSRange(location: 0, length: ns2.length)) else { return }
             let status = ns2.substring(with: hit.range(at: 2))
+            let name = ns2.substring(with: hit.range(at: 1)).lowercased()
+            var cat = Activity.category(name)
+            if cat == .delegating {
+                if now < childLease { return }
+                if status == "started" {
+                    lastStart = now
+                    loggedCalls += 1
+                    count += 1
+                    lastTime = now
+                    return
+                }
+                loggedCalls = max(0, loggedCalls - 1)
+                cat = .thinking
+            }
             if status == "cancelled" {
                 cue(.idle, now)
             } else if status == "completed" || status == "started" {
-                let name = ns2.substring(with: hit.range(at: 1)).lowercased()
                 if last == .art && status == "completed" &&
                     RegexCache.test(#"^(terminal|shell|bash|powershell|execute_code|run_python|write_file|edit_file|patch|apply_patch)$"#, name) {
                     until = min(until, now + 5)
                 }
-                let cat = Activity.category(name)
                 cue(cat, now, start: status == "started",
                     pose: cat == .study ? Activity.studyKind(name) : Activity.artKind(name))
             } else {
@@ -183,6 +210,7 @@ final class Activity {
         } else if source == "tools.vision_tools" && v.hasPrefix("vision_analyze") {
             cue(.reading, now, start: true)
         } else if source == "run_agent" && v.hasPrefix("Interrupt requested") {
+            loggedCalls = 0
             cue(.idle, now)
         }
     }
@@ -192,6 +220,7 @@ final class Activity {
             for (id, expiry) in pending where expiry <= now { pending.removeValue(forKey: id) }
             if !pending.isEmpty { return .approval }
         }
+        if delegating(now) { return .delegating }
         if now < until && last != .approval { return last }
         return now < busy ? .thinking : .idle
     }
@@ -345,6 +374,8 @@ final class Signals {
             guard idx >= 0 && idx < MoodCue.names.count else { continue }
             let name = MoodCue.names[idx]
             switch name {
+            case "Delegating", "DelegationEnd":
+                a.setChildren(name == "Delegating", now)
             case "Reflecting", "Learning", "Remembering":
                 let study = name == "Reflecting" ? 0 : name == "Learning" ? 1 : 2
                 a.cue(.study, now, start: true, pose: study)

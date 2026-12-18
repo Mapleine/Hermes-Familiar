@@ -17,11 +17,11 @@ extension Library {
         if (yarn || m == .error && beat >= 8) {
             let lid = y + (yarn ? Wave(12, 1) : 0)
             // Taper the outer lashes of the squeezed lids.
-            R(x - 2 - s, lid, 5, 2, ink)
+            R(x - 2 - s, lid - 1, 5, 3, ink)
             for i in 0 ... 4 {
                 let a = x + i * s
-                R(a, lid - 1 - i / 2, 1, 2, ink)
-                R(a, lid + 1 + i / 2, 1, 2, ink)
+                R(a, lid - 1 - i / 2, 1, 3, ink)
+                R(a, lid + i / 2, 1, 3, ink)
             }
             P(x + 5 * s, lid - 4, dk)
             P(x + 5 * s, lid - 1, ink)
@@ -48,7 +48,16 @@ extension Library {
             return
         }
 
-        if (blink || m == .resting || dream && beat >= 18 && beat < 22) {
+        if (m == .resting) {
+            R(x - 3, y + 1, 7, 2, ink)
+            R(x - 4, y, 2, 2, ink)
+            R(x + 3, y, 2, 2, ink)
+            P(x + 5 * s, y, ink)
+            P(x + 6 * s, y - 1, dk)
+            P(x + 4 * s, y + 2, dk)
+            return
+        }
+        if (blink || dream && beat >= 18 && beat < 22) {
             R(x - 3, y + 2, 7, 1, ink)
             L(x - 4, y, x - 3, y + 1, ink)
             L(x + 4, y, x + 3, y + 1, ink)
@@ -146,9 +155,12 @@ extension Library {
             }
             P(x, lip + 1, 0x60283e)
         } else if (m == .error) {
-            E(x, y + 11, 3, phase < 8 ? 2 : 3, 0x60283e)
-            R(x - 2, y + 11, 5, 2, 0xff7d88)
-            R(x - 1, y + 11, 3, 1, 0xffb097)
+            // A little folded pout, drawn closed even on the startled beat.
+            let lip = y + (phase < 8 ? 11 : 10)
+            R(x - 2, lip, 5, 1, 0x60283e)
+            P(x - 3, lip + 1, 0x963c4b)
+            P(x + 3, lip + 1, 0x963c4b)
+            R(x - 1, lip + 1, 3, 1, 0xf69b8a)
         } else if (nibble || m == .pet && phase >= 7 || m == .complete && phase >= 14) {
             for s in stride(from: -1, through: 1, by: 2) {
                 L(x, y + 10, x + 2 * s, y + 11, 0x60283e)
@@ -157,14 +169,16 @@ extension Library {
         } else if (intent && phase < 16) {
             R(x - 1, y + 11, 3, 1, 0x963c4b)
             P(x + 2, y + 10, 0x60283e)
-        } else if (m == .resting && t % 18 < 7) {
-            R(x - 2, y + 11, 5, 1, 0x963c4b)
-        } else if (listen && phase < 14 || m == .downloading || m == .resting || m == .thinking && phase < 12 || m == .hello && phase >= 20 || m == .idle && variant == 4 && phase < 9) {
-            O(x, y + 10, 2, 2, rose, 0x963c4b)
+        } else if (listen && phase < 14 || m == .downloading || m == .thinking && phase < 12 || m == .idle && variant == 4 && phase < 9) {
+            R(x - 1, y + 10, 3, 1, 0x963c4b)
+            P(x + 2, y + 9, 0x60283e)
         } else if (sing || m == .hello || m == .tea && phase < 9) {
-            E(x, y + 10, 3, 3, 0x60283e)
-            R(x - 2, y + 11, 5, 2, 0xff7d88)
-            R(x - 3, y + 7, 7, 1, skin)
+            R(x - 2, y + 11, 5, 1, 0x60283e)
+            for s in stride(from: -1, through: 1, by: 2) {
+                P(x + 3 * s, y + 10, 0x60283e)
+                P(x + 4 * s, y + 9, 0x963c4b)
+                R(x + 14 * s - 1, y + 6, 2, 1, silk)
+            }
         } else {
             R(x - 1, y + 11, 3, 1, 0x9e4a4c)
             P(x - 2, y + 10, 0x60283e)
@@ -278,7 +292,7 @@ extension Library {
         Paw(x, y)
     }
 
-    func Sleeve(_ x: Int, _ y: Int, _ bx: Int, _ by: Int) {
+    func Sleeve(_ x: Int, _ y: Int, _ bx: Int, _ by: Int, _ bend: Double = 2) {
         // A single taper from the shoulder through a gently flexed elbow.
         let sign = bx < 88 ? -1 : 1
         let ax = Double(bx - 3 * sign), ay = Double(by - 3)
@@ -288,7 +302,7 @@ extension Library {
                 let k = Double(i) / Double(steps)
                 let curve = 4 * k * (1 - k)
                 let u = csRound(ax + (Double(x) - ax) * k + Double(sign) * curve * 2)
-                let v = csRound(ay + (Double(y) - ay) * k + curve * 2)
+                let v = csRound(ay + (Double(y) - ay) * k + curve * bend)
                 let r = (k < 0.56 ? 6 : 5) - layer
                 E(u, v - (layer == 2 ? 1 : 0), r, r, layer == 0 ? ink : layer == 1 ? hem : blouse)
             }

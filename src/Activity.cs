@@ -13,6 +13,21 @@ namespace Moonleaf
     {
         public Mood Last = Mood.Idle;
         public int Count, Requests, Completions, ArtPose, StudyPose;
+        // Keep child lifetimes separate from the short-lived tool reactions.
+        bool liveChildren;
+        int loggedCalls;
+        double lastStart;
+        public bool Delegating { get { return liveChildren || loggedCalls > 0; } }
+
+        internal void SetChildren(bool active, double now)
+        {
+            if (liveChildren == active) return;
+            liveChildren = active;
+            loggedCalls = 0;
+            LastTime = now;
+            Count++;
+        }
+
         static int StudyKind(string name)
         {
             if (Regex.IsMatch(name, @"(?:^|[_.:-])(?:reflect|reflection|self_reflect|background_review|review_memory)(?:$|[_.:-])")) return 0;
@@ -43,6 +58,7 @@ namespace Moonleaf
         public static Mood Category(string name)
         {
             string n = name.ToLowerInvariant();
+            if (n == "delegate_task" || n == "spawn_agent" || n == "subagent") return Mood.Delegating;
             if (n == "computer_use" || n == "computer_use_run_steps") return Mood.Processing;
             if (StudyKind(n) >= 0) return Mood.Study;
             if (ArtKind(n) >= 0) return Mood.Art;
@@ -73,14 +89,14 @@ namespace Moonleaf
             if (m == Mood.Art) ArtPose = pose;
             if (m == Mood.Study) StudyPose = pose;
             if (m == Mood.Complete) Completions++;
-            Busy = m >= Mood.Pointer ? now + 4 : m == Mood.Complete ? 0 : now + 90;
+            Busy = Library.IsComputer(m) ? now + 4 : m == Mood.Complete ? 0 : now + 90;
             // A generic completion often follows a more specific tool-start event.
             if ((Last == Mood.Composing || Last == Mood.Art) && now < Until && (m == Mood.Writing || m == Mood.Thinking))
                 return;
             if (m == Mood.Thinking && now < Until && Last != Mood.Complete && Last != Mood.Approval && Last != Mood.Idle)
                 return;
             Last = m;
-            Until = now + (m >= Mood.Pointer ? 3 : m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
+            Until = now + (Library.IsComputer(m) ? 3 : m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
         }
 
         public void Line(string line, double now)
@@ -144,15 +160,31 @@ namespace Moonleaf
                 if (!hit.Success)
                     return;
                 string status = hit.Groups[2].Value;
+                // Some logs carry paired starts and finishes. A background
+                // dispatch can return early, so live hooks take precedence.
+                string name = hit.Groups[1].Value.ToLowerInvariant();
+                var category = Category(name);
+                if (category == Mood.Delegating)
+                {
+                    if (liveChildren) return;
+                    if (status == "started")
+                    {
+                        lastStart = now;
+                        loggedCalls++;
+                        Count++;
+                        LastTime = now;
+                        return;
+                    }
+                    if (loggedCalls > 0) loggedCalls--;
+                    category = Mood.Thinking;
+                }
                 if (status == "cancelled")
                     Cue(Mood.Idle, now);
                 else if (status == "completed" || status == "started")
                 {
-                    string name = hit.Groups[1].Value.ToLowerInvariant();
                     if (Last == Mood.Art && status == "completed" &&
                         Regex.IsMatch(name, @"^(terminal|shell|bash|powershell|execute_code|run_python|write_file|edit_file|patch|apply_patch)$"))
                         Until = Math.Min(Until, now + 5);
-                    var category = Category(name);
                     Cue(category, now, status == "started", category == Mood.Study ? StudyKind(name) : ArtKind(name));
                 }
                 else
@@ -163,7 +195,10 @@ namespace Moonleaf
             else if (source == "tools.vision_tools" && v.StartsWith("vision_analyze"))
                 Cue(Mood.Reading, now, true);
             else if (source == "run_agent" && v.StartsWith("Interrupt requested"))
+            {
+                loggedCalls = 0;
                 Cue(Mood.Idle, now);
+            }
         }
 
         public Mood Get(double now)
@@ -180,6 +215,8 @@ namespace Moonleaf
                     return Mood.Approval;
             }
 
+            if (now - lastStart > 1800) loggedCalls = 0; // Lost log tail after a crash.
+            if (Delegating) return Mood.Delegating;
             if (now < Until && Last != Mood.Approval)
                 return Last;
             return now < Busy ? Mood.Thinking : Mood.Idle;
@@ -314,6 +351,17 @@ namespace Moonleaf
 
         public void Poll(Activity a, double now)
         {
+            // The plugin owns this event. Close our probe immediately so a
+            // plugin exit also clears the cue, even after a crash.
+            EventWaitHandle probe;
+            bool active = false;
+            try
+            {
+                if (EventWaitHandle.TryOpenExisting(@"Local\Moonleaf_Hermes_Delegating", out probe))
+                    using (probe) active = probe.WaitOne(0);
+            }
+            catch (UnauthorizedAccessException) { }
+            a.SetChildren(active, now);
             foreach (var p in handles)
                 if (p.Value.WaitOne(0))
                 {

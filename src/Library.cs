@@ -22,11 +22,16 @@ namespace Moonleaf
         Pet,
         Hello,
         Art,
-        Study, Pointer, Typing, Processing, Permission
+        Study, Pointer, Typing, Processing, Permission, Delegating
     }
 
     public partial class Library
     {
+        public static bool IsComputer(Mood m)
+        {
+            return m >= Mood.Pointer && m <= Mood.Permission;
+        }
+
         public const int W = 224, H = 180, X = 24, Y = 28;
         int shift;
         public int[] px = new int[W * H];

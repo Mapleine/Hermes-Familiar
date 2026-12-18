@@ -96,7 +96,7 @@ def classify(tool_name, args):
 # No tool text, path, command or argument can cross it.
 _CUES = ("Thinking", "Downloading", "Writing", "Reading", "Researching",
          "Composing", "Painting", "PixelArt", "Sculpting",
-         "Reflecting", "Learning", "Remembering")
+         "Reflecting", "Learning", "Remembering", "Delegating", "DelegationEnd")
 
 
 def _socket_path():
@@ -114,6 +114,40 @@ def signal(mood):
             sock.sendto(bytes([index]), str(path))
     except OSError:
         pass
+
+# The receiver expires the cue if Hermes exits without a stop notification.
+_children = set()
+_child_lock = threading.Lock()
+_pulse = None
+
+
+def _renew(stop):
+    while not stop.wait(3):
+        with _child_lock:
+            if stop.is_set():
+                return
+            signal("Delegating")
+
+
+def child_started(child_session_id=None, **kwargs):
+    global _pulse
+    with _child_lock:
+        _children.add(child_session_id)
+        if _pulse is None:
+            signal("Delegating")
+            _pulse = threading.Event()
+            threading.Thread(target=_renew, args=(_pulse,), daemon=True).start()
+
+
+def child_stopped(child_session_id=None, **kwargs):
+    global _pulse
+    with _child_lock:
+        _children.discard(child_session_id)
+        if not _children and _pulse is not None:
+            _pulse.set()
+            _pulse = None
+            signal("DelegationEnd")
+
 
 def on_start(tool_name="", args=None, **kwargs):
     try:
@@ -362,5 +396,7 @@ def settled(kind="", session_id="", prompt_id="", execution_generation=None, **k
 def register(ctx):
     ctx.register_approval_transport("moonleaf", present)
     ctx.register_hook("on_tool_start", on_start)
+    ctx.register_hook("subagent_start", child_started)
+    ctx.register_hook("subagent_stop", child_stopped)
     ctx.register_hook("on_session_prompt", prompt)
     ctx.register_hook("on_session_prompt_settled", settled)

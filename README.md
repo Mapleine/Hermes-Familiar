@@ -1,6 +1,6 @@
 # Hermes Familiar 1.4.1
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 55 scenes and four radio stations work without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 56 scenes and four radio stations work without connecting to Hermes.
 
 [**Download 1.4.1**](https://github.com/Mapleine/Hermes-Familiar/releases/tag/v1.4.1) · [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
@@ -25,6 +25,8 @@ Extract the ZIP first. The combined edition contains separate Windows and macOS 
 | Right-click → Animations → Computer use | Preview Pointing, Typing, Processing or Permission. Follow Hermes returns to automatic behavior |
 | Right-click menu → CRT pixel filter | Optional subtle CRT-style scanline and soft-edge display filter for the room (off by default) |
 | Right-click → Always on top on Mac, or Library → Keep on top on Windows | Toggle the floating library. The choice survives relaunch |
+
+Choose **Animations → Delegation** to meet Pip. On Windows, select **Summon Pip** in that submenu. Eight green orbs summon a tiny helper who types and passes notes to Hermes. To follow background tasks automatically, reload Hermes with the updated **moonleaf-cues** plugin or the macOS **moonleaf-desk** integration. Pip stays until the last child finishes. Approvals take priority while she works.
 
 The radio starts silent. While playing, retuning starts track 01. Each of the four stations loops five original pieces in filename order. **Cometline Sessions** is Hermes-chan’s guest mix. The same C# synthesizer voices the scores live on Windows and renders them at build time for Mac. Mac plays stereo AAC and uses its own volume control. Custom MIDI folders, the weather mixer and the Windows updater remain Windows features.
 

@@ -86,20 +86,30 @@ extension Library {
     }
 
     func Cake(_ x: Int, _ y: Int) {
-        O(x, y + 1, 13, 2, lace)
-        B(x - 9, y - 9, 19, 11, tan)
-        R(x - 8, y - 5, 17, 3, 0xD92E50)
-        R(x - 8, y - 8, 17, 3, silk)
-        for i in stride(from: -7, to: 8, by: 5) {
-            E(x + i, y - 9, 3, 2, white)
+        O(x, y + 1, 14, 3, lace)
+        E(x, y, 12, 2, silk)
+        B(x - 10, y - 9, 21, 11, 0xfaa35e, 0x80394a)
+        R(x - 9, y - 6, 19, 4, silk)
+        R(x - 9, y - 5, 19, 2, 0xe95470)
+        R(x - 9, y, 19, 1, 0xffdc90)
+        for i in -2 ... 2 {
+            let a = x + 4 * i
+            E(a, y - 8, 2, 2, 0xf493a0)
+            E(a, y - 9, 2, 2, white)
+            P(a - 1, y - 4, 0xffac8f)
         }
-        E(x, y - 13, 4, 4, 0xD92E50)
-        D(x, y - 11, 3, 4, 0xD92E50)
-        R(x - 3, y - 16, 7, 2, 0x418550)
-        P(x - 2, y - 13, 0xFFEFAC)
-        P(x + 1, y - 12, 0xFFBD66)
+        // Heart-shaped berry with a leafy cap and three seed glints.
+        E(x, y - 14, 5, 4, 0x922742)
+        D(x, y - 13, 5, 5, 0x922742)
+        E(x, y - 14, 4, 3, 0xd92e50)
+        D(x, y - 13, 4, 4, 0xd92e50)
+        E(x - 2, y - 15, 2, 1, 0xff667c)
+        L(x - 3, y - 18, x + 2, y - 16, 0x44844d, 2)
+        L(x + 3, y - 18, x - 1, y - 16, 0x91c95e, 2)
+        P(x - 2, y - 14, silk)
+        P(x + 2, y - 14, light)
+        P(x, y - 11, light)
     }
-
     func Fish(_ x: Int, _ y: Int) {
         F(ink, [x + 1, y, x + 9, y - 5, x + 9, y + 5])
         F(honey, [x + 3, y, x + 8, y - 3, x + 8, y + 3])

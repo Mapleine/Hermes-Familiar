@@ -76,7 +76,7 @@ namespace Moonleaf
         readonly NotifyIcon tray = new NotifyIcon();
         readonly ContextMenuStrip menu = new ContextMenuStrip();
         readonly string prefs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MoonleafMini", "window.txt");
-        int scale = 4, frame, ambient;
+        int scale = 4, frame, ambient, summonFrame;
         double poll = -1, next = 8, until, since, paint = -1, showSince;
         bool pause, tour, drag, move, smoke;
         int smokeStep;
@@ -138,10 +138,8 @@ namespace Moonleaf
             }
 
             art.Variant = variant;
-            if (m == Mood.Resting && variant == 2)
-                art.Dream = dice.Next(5);
             current = m;
-            changeAt = now + (m == Mood.Idle ? 14 : m == Mood.Resting ? 19 : m == Mood.Composing ? 6 : 8);
+            changeAt = m == Mood.Delegating ? double.PositiveInfinity : now + (m == Mood.Idle ? 14 : m == Mood.Resting ? 19 : m == Mood.Composing ? 6 : 8);
             frame = 0;
             paint = -1;
         }
@@ -165,7 +163,7 @@ namespace Moonleaf
             "Cat pats",
             "Hello!",
             "Art studio",
-            "Learning and reflection", "Pointing", "Typing", "Processing", "Permission"
+            "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation"
         };
         IntPtr dc, dib, old, bits;
         int[] pixels;
@@ -502,6 +500,8 @@ namespace Moonleaf
             }
 
             Mood m = activity.Get(now);
+            if (!activity.Delegating) summonFrame = 0;
+            else if (current == Mood.Delegating) summonFrame = frame;
             Letters(now);
             if (!Visible || pause || WindowState == FormWindowState.Minimized)
             {
@@ -552,7 +552,10 @@ namespace Moonleaf
             }
 
             if (m != current || now >= changeAt || (desired >= 0 && art.Variant != desired))
+            {
                 ChangeScene(m, desired, now);
+                if (m == Mood.Delegating && activity.Delegating) frame = summonFrame;
+            }
             tick.Interval = smoke ? 65 : m == Mood.Resting ? 330 : m == Mood.Idle && art.Variant != 5 ? 245 : 125;
             if (now >= paint)
             {
@@ -909,7 +912,7 @@ namespace Moonleaf
             for (int i = 0; i < labels.Length; i++)
             {
                 var m = (Mood)i;
-                if (m >= Mood.Pointer)
+                if (Library.IsComputer(m))
                 {
                     Add(computer, labels[i], delegate
                     {

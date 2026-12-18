@@ -34,7 +34,7 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
-| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 55 scenes |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 56 scenes |
 | Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
@@ -97,14 +97,17 @@ Open **Animations → Computer use** for Pointing, Typing, Processing and Permis
 | Awaiting approval | Sealed letter | Hourglass | Library hotline |
 | Turn complete | Confetti | Gold medal | Bouquet |
 | Error | Ink spill | Paper avalanche | Tangled yarn |
-| Resting | Desk nap | Star pillow | Digital dreams |
+| Resting | Desk nap | Star pillow | Counting sheep |
 | Tea break | Tea | Cookie break | Strawberry cake |
 | Cat pats | Cat pats | Ribbon chase | Fish treat |
 | Greeting | Wave | Flying kiss | Welcome bow |
 | Art studio | Sunset easel | Pixel sprout | Crystal lathe |
 | Learning and reflection | Deep reflection | Skill sparks | — |
+| Delegation | Summon Pip | — | — |
 
-Idle also includes **Windowsill garden**, **Bubble wand** and **Memory index**. Open **Animations → On the shelf** to see all six. In **Resting → Digital dreams**, she starts with a randomly chosen RAM module, document, key, floppy disk or terminal and cycles through the others as she sleeps.
+Open **Animations → On the shelf** for all seven idle scenes, including **Windowsill garden**, **Bubble wand**, **Memory index** and **Calico scarf**. In **Resting → Counting sheep**, a lamb leaps over the moon while Hermes snoozes under a quilt.
+
+Preview **Animations → Delegation → Summon Pip** or choose **Follow Hermes** for live activity. Load the updated **moonleaf-cues** plugin in Hermes to keep Pip around for background tasks, even after the tool that started them returns. The delegation cue tells Familiar only whether any children are active. Without the plugin, Familiar follows matching tool start and finish records when available.
 
 Her performances rotate on repeated visits and during long activities. Blinking, cat-tail flicks, steam and sky effects continue independently. She puts her headphones on for all three music scenes. Music-tool activity and the radio are independent. Hermes can put on her headphones without starting audio. The download meter is decorative, and confetti marks a normal turn ending.
 
@@ -202,7 +205,7 @@ Clone this repository or extract the source ZIP and run `Build.ps1` from Windows
 
 The 20 MIDI files and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 55 scenes in 2,640 renders, eight palettes, 288 weather comparisons, all 20 scores, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 56 scenes in 2,688 renders, eight palettes, 288 weather comparisons, all 20 scores, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 
