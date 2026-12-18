@@ -15,7 +15,7 @@ namespace Moonleaf
         void Eye(int x, int y, int s, Mood m, int gaze, bool blink)
         {
             int beat = t % 24;
-            bool focus = m == Mood.Reading || m == Mood.Writing || m == Mood.Study || m == Mood.Typing || m == Mood.Researching;
+            bool focus = m == Mood.Idle && Variant == 7 || m == Mood.Reading || m == Mood.Writing || m == Mood.Study || m == Mood.Typing || m == Mood.Researching;
             bool dream = m == Mood.Thinking || m == Mood.Art || m == Mood.Composing;
             bool alert = m == Mood.Permission || m == Mood.Approval || m == Mood.Processing || m == Mood.Pointer;
             bool wonder = m == Mood.Hello || m == Mood.Downloading || m == Mood.Complete;
@@ -24,19 +24,16 @@ namespace Moonleaf
             if (yarn || m == Mood.Error && beat >= 8)
             {
                 int lid = y + (yarn ? Wave(12, 1) : 0);
-                // Taper the outer lashes of the squeezed lids.
-                R(x - 2 - s, lid - 1, 5, 3, ink);
+                // Two mirrored, straight diagonals, joined at the inner corner.
                 for (int i = 0; i <= 4; i++)
                 {
-                    int a = x + i * s;
-                    R(a, lid - 1 - i / 2, 1, 3, ink);
-                    R(a, lid + i / 2, 1, 3, ink);
+                    int a = x + (2 * i - 4) * s;
+                    R(a, lid - i - 1, 2, 2, ink);
+                    R(a, lid + i, 2, 2, ink);
                 }
-                P(x + 5 * s, lid - 4, dk);
-                P(x + 5 * s, lid - 1, ink);
                 if (!yarn || s < 0)
                 {
-                    int drop = lid + 3 + (yarn ? (t % 12) / 4 : (beat - 8) / 4);
+                    int drop = lid + 5 + (yarn ? (t % 12) / 4 : (beat - 8) / 4);
                     int a = x + 5 * s;
                     E(a, drop, 2, 2, 0x5096ba);
                     E(a, drop, 1, 2, 0x84e4fa);
@@ -47,13 +44,15 @@ namespace Moonleaf
             }
 
             bool wink = m == Mood.Hello && beat >= 8 && (s > 0 || beat >= 15);
-            bool smile = m == Mood.Complete && beat < 17 || m == Mood.Pet && beat >= 7;
+            bool smile = m == Mood.Idle && Variant == 7 && t % 48 >= 39 || m == Mood.Complete && beat < 17 || m == Mood.Pet && beat >= 7;
             bool scarfGlance = m == Mood.Idle && Variant == 6 && (t % 48) >= 40;
             if (wink || smile || scarfGlance || m == Mood.Tea && beat >= 9 && beat < 19)
             {
-                L(x - 4, y + 1, x - 1, y - 2, ink, 2);
-                L(x, y - 2, x + 4, y + 1, ink, 2);
-                P(x + 6 * s, y, ink);
+                for (int i = 0; i <= 4; i++)
+                {
+                    R(x - i - 1, y - 3 + i, 3, 2, ink);
+                    R(x + i - 1, y - 3 + i, 3, 2, ink);
+                }
                 R(x + s * 5 - 2, y + 6, 5, 1, rose);
                 P(x + s * 5 - 2, y + 6, silk);
                 return;
@@ -167,7 +166,17 @@ namespace Moonleaf
             bool intent = m == Mood.Reading || m == Mood.Study || m == Mood.Writing || m == Mood.Researching || m == Mood.Typing;
             bool listen = m == Mood.Approval || m == Mood.Permission || m == Mood.Pointer || m == Mood.Processing;
             bool sing = m == Mood.Composing && t % 10 < 5 || m == Mood.Complete && phase < 14;
-            if (m == Mood.Error && Variant == 2)
+            bool surprise = m == Mood.Approval || m == Mood.Error && Variant != 2 && phase < 7 || m == Mood.Thinking && Variant == 1 && phase >= 9 && phase < 15;
+            bool cheer = m == Mood.Hello && phase >= 8 && phase < 15 || m == Mood.Complete && phase < 9 || m == Mood.Idle && Variant == 7 && t % 48 >= 39 && t % 48 < 46;
+            if (surprise || cheer || m == Mood.Composing && t % 12 < 4)
+            {
+                // Unbroken pink fill with a dark cherry rim, narrow for surprise.
+                int w = cheer ? 4 : 3;
+                E(x, y + 10, w, 3, 0x70263f);
+                E(x, y + 10, w - 1, 2, 0xff799c);
+                R(x - w + 2, y + 9, w * 2 - 3, 1, 0xe9587b);
+            }
+            else if (m == Mood.Error && Variant == 2)
             {
                 int lip = y + 11 + Wave(8, 1);
                 for (int s = -1; s <= 1; s += 2)
@@ -179,7 +188,7 @@ namespace Moonleaf
             }
             else if (m == Mood.Error)
             {
-                // A little folded pout, drawn closed even on the startled beat.
+                // A little folded pout after the initial gasp.
                 int lip = y + (phase < 8 ? 11 : 10);
                 R(x - 2, lip, 5, 1, 0x60283e);
                 P(x - 3, lip + 1, 0x963c4b);
@@ -321,8 +330,16 @@ namespace Moonleaf
             P(x + 25, y - 11, white);
             L(x + 30, y - 7, x + 30, y + 2, tan);
             Star(x + 30, y + 3, 3, gold);
-            L(x - 26, y - 7, x - 20, y - 10, gold, 2);
-            L(x - 26, y - 3, x - 21, y - 6, tan);
+            // Twin enamel pins over the band, with a dark edge against the ivory.
+            for (int i = 0; i <= 1; i++)
+            {
+                int a = x - 28 + i;
+                int b = y - 7 + 5 * i;
+                L(a - 1, b - 1, a + 6, b - 4, shade, 4);
+                L(a, b, a + 7, b - 3, 0xe18c36, 2);
+                L(a, b, a + 7, b - 3, 0xffe45e);
+                R(a + 1, b - 1, 2, 1, 0xfffaac);
+            }
         }
 
         void Body(int x, int y)

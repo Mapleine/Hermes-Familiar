@@ -337,6 +337,7 @@ namespace Moonleaf
                     }
                     else
                     {
+                        LensShine(x, y, t % 48);
                         Sleeve(65, 110, 62, 106);
                         Sleeve(111, 110, 114, 106);
                         Book(88, 111 + b, true);
@@ -353,44 +354,12 @@ namespace Moonleaf
                     {
                         Hand(66, 109, 63, 105);
                         Sleeve(103 + u, 96, 110, 105);
-                        B(73, 113, 23, 5, wood);
-                        O(84, 111, 9, 3, gold);
-                        R(82, 102, 5, 10, oak);
-                        O(84, 99, 15, 15, honey);
-                        O(84, 99, 13, 13, 0x419ab8);
-                        E(84, 99, 11, 11, 0x60ccdb);
-                        for (int i = 0; i < 5; i++)
-                        {
-                            int a = (i * 9 + t) % 25 - 12, c = (i * 7) % 14 - 7;
-                            if (a * a + c * c < 80)
-                            {
-                                E(84 + a, 99 + c, 4, 2, leaf);
-                                E(85 + a, 100 + c, 2, 3, 0x86bf67);
-                            }
-                        }
-
-                        L(70, 109, 98, 89, gold, 2);
+                        AtlasGlobe();
                         Paw(99 + u, 96);
                     }
                     else
                     {
-                        int ey = y - 9 + u;
-                        Hand(66, 108, 63, 106);
-                        Hand(116, ey + 15, 110, 105);
-                        for (int i = 0; i < 3; i++)
-                        {
-                            int a = x + 10 + 12 * i, c = y - 4 * i;
-                            L(a - 4, c - 5, a + 11, c - 10 + u, ink, 12);
-                            L(a - 3, c - 4, a + 12, c - 9 + u, i % 2 == 0 ? oak : pine, 10);
-                            L(a - 2, c - 3, a + 13, c - 8 + u, gold, 2);
-                        }
-
-                        O(x + 50, ey - 3, 7, 10, gold);
-                        O(x + 51, ey - 3, 5, 8, pine);
-                        E(x + 52, ey - 5, 3, 4, leaf);
-                        Star(x + 53, ey - 6, 2, white);
-                        Flare(128, 54, gold);
-                        Tome(72, 116, 28, 6, leaf);
+                        Stargazer(x, y, u);
                     }
 
                     break;
@@ -622,6 +591,11 @@ namespace Moonleaf
                         break;
                     }
 
+                    if (Variant == 7)
+                    {
+                        Moonboy(x);
+                        break;
+                    }
                     if (Variant == 6)
                     {
                         Scarf(x, y);

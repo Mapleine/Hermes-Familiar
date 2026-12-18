@@ -8,7 +8,7 @@ extension Library {
     static let fringe = [-8, -8, -8, -8, -8, -10, -10, -10, -11, -10, -10, -10, -10, -10, -10, -10, -9, -9, -7, -7, -7, -7, -7, -9, -8, -8, -8, -9, -9, -10, -10, -10, -10, -10, -11, -10, -10, -10, -10, -10, -8, -8, -8]
     func Eye(_ x: Int, _ y: Int, _ s: Int, _ m: Mood, _ gaze: Int, _ blink: Bool) {
         let beat = t % 24
-        let focus = m == .reading || m == .writing || m == .study || m == .typing || m == .researching
+        let focus = m == .idle && variant == 7 || m == .reading || m == .writing || m == .study || m == .typing || m == .researching
         let dream = m == .thinking || m == .art || m == .composing
         let alert = m == .permission || m == .approval || m == .processing || m == .pointer
         let wonder = m == .hello || m == .downloading || m == .complete
@@ -16,17 +16,14 @@ extension Library {
         let yarn = m == .error && variant == 2
         if (yarn || m == .error && beat >= 8) {
             let lid = y + (yarn ? Wave(12, 1) : 0)
-            // Taper the outer lashes of the squeezed lids.
-            R(x - 2 - s, lid - 1, 5, 3, ink)
+            // Two mirrored, straight diagonals, joined at the inner corner.
             for i in 0 ... 4 {
-                let a = x + i * s
-                R(a, lid - 1 - i / 2, 1, 3, ink)
-                R(a, lid + i / 2, 1, 3, ink)
+                let a = x + (2 * i - 4) * s
+                R(a, lid - i - 1, 2, 2, ink)
+                R(a, lid + i, 2, 2, ink)
             }
-            P(x + 5 * s, lid - 4, dk)
-            P(x + 5 * s, lid - 1, ink)
             if (!yarn || s < 0) {
-                let drop = lid + 3 + (yarn ? (t % 12) / 4 : (beat - 8) / 4)
+                let drop = lid + 5 + (yarn ? (t % 12) / 4 : (beat - 8) / 4)
                 let a = x + 5 * s
                 E(a, drop, 2, 2, 0x5096ba)
                 E(a, drop, 1, 2, 0x84e4fa)
@@ -37,12 +34,13 @@ extension Library {
         }
 
         let wink = m == .hello && beat >= 8 && (s > 0 || beat >= 15)
-        let smile = m == .complete && beat < 17 || m == .pet && beat >= 7
+        let smile = m == .idle && variant == 7 && t % 48 >= 39 || m == .complete && beat < 17 || m == .pet && beat >= 7
         let scarfGlance = m == .idle && variant == 6 && (t % 48) >= 40
         if (wink || smile || scarfGlance || m == .tea && beat >= 9 && beat < 19) {
-            L(x - 4, y + 1, x - 1, y - 2, ink, 2)
-            L(x, y - 2, x + 4, y + 1, ink, 2)
-            P(x + 6 * s, y, ink)
+            for i in 0 ... 4 {
+                R(x - i - 1, y - 3 + i, 3, 2, ink)
+                R(x + i - 1, y - 3 + i, 3, 2, ink)
+            }
             R(x + s * 5 - 2, y + 6, 5, 1, rose)
             P(x + s * 5 - 2, y + 6, silk)
             return
@@ -147,7 +145,15 @@ extension Library {
         let intent = m == .reading || m == .study || m == .writing || m == .researching || m == .typing
         let listen = m == .approval || m == .permission || m == .pointer || m == .processing
         let sing = m == .composing && t % 10 < 5 || m == .complete && phase < 14
-        if (m == .error && variant == 2) {
+        let surprise = m == .approval || m == .error && variant != 2 && phase < 7 || m == .thinking && variant == 1 && phase >= 9 && phase < 15
+        let cheer = m == .hello && phase >= 8 && phase < 15 || m == .complete && phase < 9 || m == .idle && variant == 7 && t % 48 >= 39 && t % 48 < 46
+        if (surprise || cheer || m == .composing && t % 12 < 4) {
+            // Unbroken pink fill with a dark cherry rim, narrow for surprise.
+            let w = cheer ? 4 : 3
+            E(x, y + 10, w, 3, 0x70263f)
+            E(x, y + 10, w - 1, 2, 0xff799c)
+            R(x - w + 2, y + 9, w * 2 - 3, 1, 0xe9587b)
+        } else if (m == .error && variant == 2) {
             let lip = y + 11 + Wave(8, 1)
             for s in stride(from: -1, through: 1, by: 2) {
                 P(x + 3 * s, lip + 1, 0x963c4b)
@@ -155,7 +161,7 @@ extension Library {
             }
             P(x, lip + 1, 0x60283e)
         } else if (m == .error) {
-            // A little folded pout, drawn closed even on the startled beat.
+            // A little folded pout after the initial gasp.
             let lip = y + (phase < 8 ? 11 : 10)
             R(x - 2, lip, 5, 1, 0x60283e)
             P(x - 3, lip + 1, 0x963c4b)
@@ -274,8 +280,15 @@ extension Library {
         P(x + 25, y - 11, white)
         L(x + 30, y - 7, x + 30, y + 2, tan)
         Star(x + 30, y + 3, 3, gold)
-        L(x - 26, y - 7, x - 20, y - 10, gold, 2)
-        L(x - 26, y - 3, x - 21, y - 6, tan)
+        // Twin enamel pins over the band, with a dark edge against the ivory.
+        for i in 0 ... 1 {
+            let a = x - 28 + i
+            let b = y - 7 + 5 * i
+            L(a - 1, b - 1, a + 6, b - 4, shade, 4)
+            L(a, b, a + 7, b - 3, 0xe18c36, 2)
+            L(a, b, a + 7, b - 3, 0xffe45e)
+            R(a + 1, b - 1, 2, 1, 0xfffaac)
+        }
     }
 
     func Body(_ x: Int, _ y: Int) {

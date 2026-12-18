@@ -4,6 +4,26 @@ namespace Moonleaf
 {
     public partial class Library
     {
+        void LensShine(int x, int y, int k)
+        {
+            // A line of window light climbs both lenses as she tips her head.
+            int sweep = Math.Min(17, Math.Min(k - 3, 36 - k) * 2);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int a = x + 11*s;
+                for (int v = -8; v <= 8; v++)
+                    for (int u = -8; u <= 8; u++)
+                    {
+                        int d = 10 - v + u/2;
+                        if (u*u+v*v > 67 || d > sweep) continue;
+                        int edge = (u + 2*v + k*2 + 72) % 18;
+                        P(a+u, y+v, d == sweep ? mint : edge < 4 ? 0xc0f5ff : v > 4 ? 0x9edbee : white);
+                    }
+                if (k >= 11 && k <= 25)
+                    Star(a + 6*s, y-5, 1 + Math.Max(0, Wave(12,2)), white);
+            }
+        }
+
         void Study(int x, int y)
         {
             Glasses(x,y);
@@ -42,22 +62,7 @@ namespace Moonleaf
                 return;
             }
 
-            // A line of window light climbs both lenses as she tips her head.
-            int sweep = Math.Min(17, Math.Min(k - 3, 36 - k) * 2);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                int a = x + 11*s;
-                for (int v = -8; v <= 8; v++)
-                    for (int u = -8; u <= 8; u++)
-                    {
-                        int d = 10 - v + u/2;
-                        if (u*u+v*v > 67 || d > sweep) continue;
-                        int edge = (u + 2*v + k*2 + 72) % 18;
-                        P(a+u, y+v, d == sweep ? mint : edge < 4 ? 0xc0f5ff : v > 4 ? 0x9edbee : white);
-                    }
-                if (k >= 11 && k <= 25)
-                    Star(a + 6*s, y-5, 1 + Math.Max(0, Wave(12,2)), white);
-            }
+            LensShine(x, y, k);
 
             if (Variant == 0)
             {
@@ -106,9 +111,8 @@ namespace Moonleaf
             int[] ay = {70,47,32,25,32,47,70};
             for (int i=0; i<ax.Length; i++)
             {
-                int age = k-i*4;
-                if (age < 0 || age >= 33) continue;
-                if (i>0 && age<29)
+                int age = (k-i*4+48)%48;
+                if (i>0)
                     L(ax[i-1],ay[i-1],ax[i],ay[i],age < 4 ? light : leaf);
                 Star(ax[i],ay[i],age<5 ? 4 : age<23 ? 2 : 1,i%2==0 ? mint : gold);
             }

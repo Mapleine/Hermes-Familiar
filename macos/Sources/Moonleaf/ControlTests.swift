@@ -163,9 +163,10 @@ func testControls() {
     controller.menuNeedsUpdate(shelfMenu)
     let shelfTitles = shelfMenu.item(withTitle: "Animations")!.submenu!
         .item(withTitle: "On the shelf")!.submenu!.items.map { $0.title }
-    precondition(shelfTitles.count == 7 && shelfTitles.last == "Calico scarf",
-                 "On the shelf menu missing Calico scarf: \(shelfTitles)")
+    precondition(shelfTitles.count == 8 && shelfTitles.last == "Moonboy",
+                 "On the shelf menu missing Moonboy: \(shelfTitles)")
     preview("On the shelf", "Calico scarf", mood: .idle, variant: 6)
+    preview("On the shelf", "Moonboy", mood: .idle, variant: 7)
 
     // The computer-use previews share the same path with a single pose.
     let computerMenu = NSMenu()

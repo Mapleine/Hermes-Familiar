@@ -332,8 +332,8 @@ namespace Moonleaf
             art.PlayingRibbon = sound.Tune == 1;
             art.Station = sound.Folder == "" ? sound.Station : Radio.Channels.Length;
             art.Theme = sound.Theme;
-            // Fit the whole transfer into a short tour stop.
-            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Idle && art.Variant == 5) ? Math.Min(47, frame * 2) : frame, ambient++);
+            // Fit the full 48-frame sequence into a short tour stop.
+            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Idle && (art.Variant == 5 || art.Variant == 7)) ? Math.Min(47, frame * 2) : frame, ambient++);
             frame++;
             ScalePixels(art.px, pixels, scale, crt);
             Marshal.Copy(pixels, 0, bits, pixels.Length);
@@ -556,7 +556,7 @@ namespace Moonleaf
                 ChangeScene(m, desired, now);
                 if (m == Mood.Delegating && activity.Delegating) frame = summonFrame;
             }
-            tick.Interval = smoke ? 65 : m == Mood.Resting ? 330 : m == Mood.Idle && art.Variant != 5 ? 245 : 125;
+            tick.Interval = smoke ? 65 : m == Mood.Resting ? 330 : m == Mood.Idle && art.Variant != 5 && art.Variant != 7 ? 245 : 125;
             if (now >= paint)
             {
                 PaintPixels();

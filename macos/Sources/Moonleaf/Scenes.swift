@@ -1,5 +1,5 @@
 // Scenes.swift
-// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 50-scene
+// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 57-scene
 // pose dispatcher). Composition order — body, desk restore, radio, head, props —
 // is preserved exactly so layering matches the Windows build.
 
@@ -33,12 +33,12 @@ extension Library {
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        return m.computer || m == .delegating ? 1 : m == .idle ? 7 : m == .study ? 2 : 3
+        return m.computer || m == .delegating ? 1 : m == .idle ? 8 : m == .study ? 2 : 3
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
         if v < 3 { return titles[m][v] ?? "" }
-        return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : "Calico scarf"
+        return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : "Moonboy"
     }
 
     func SleepingLocks(_ x: Int, _ y: Int) {
@@ -129,6 +129,11 @@ extension Library {
         }
 
         if m == .idle && variant >= 2 { gaze = 1 }
+        if m == .idle && variant == 7 {
+            x += Wave(24, 2)
+            y += t % 48 >= 39 ? -2 : 1
+            gaze = 0
+        }
         if m == .idle && variant == 6 { gaze = t % 48 >= 36 ? 1 : 0; if t % 48 >= 36 { x += 1 } }
         if m == .art {
             gaze = variant == 2 ? Wave(32, 1) : 1
@@ -421,6 +426,7 @@ extension Library {
                     Paw(a, 108)
                 }
             } else {
+                LensShine(x, y, t % 48)
                 Sleeve(65, 110, 62, 106)
                 Sleeve(111, 110, 114, 106)
                 Book(88, 111 + b, true)
@@ -435,39 +441,10 @@ extension Library {
             if !alt {
                 Hand(66, 109, 63, 105)
                 Sleeve(103 + u, 96, 110, 105)
-                B(73, 113, 23, 5, wood)
-                O(84, 111, 9, 3, gold)
-                R(82, 102, 5, 10, oak)
-                O(84, 99, 15, 15, honey)
-                O(84, 99, 13, 13, 0x419AB8)
-                E(84, 99, 11, 11, 0x60CCDB)
-                for i in 0..<5 {
-                    let a = (i * 9 + t) % 25 - 12, c = (i * 7) % 14 - 7
-                    if a * a + c * c < 80 {
-                        E(84 + a, 99 + c, 4, 2, leaf)
-                        E(85 + a, 100 + c, 2, 3, 0x86BF67)
-                    }
-                }
-
-                L(70, 109, 98, 89, gold, 2)
+                AtlasGlobe()
                 Paw(99 + u, 96)
             } else {
-                let ey = y - 9 + u
-                Hand(66, 108, 63, 106)
-                Hand(116, ey + 15, 110, 105)
-                for i in 0..<3 {
-                    let a = x + 10 + 12 * i, c = y - 4 * i
-                    L(a - 4, c - 5, a + 11, c - 10 + u, ink, 12)
-                    L(a - 3, c - 4, a + 12, c - 9 + u, i % 2 == 0 ? oak : pine, 10)
-                    L(a - 2, c - 3, a + 13, c - 8 + u, gold, 2)
-                }
-
-                O(x + 50, ey - 3, 7, 10, gold)
-                O(x + 51, ey - 3, 5, 8, pine)
-                E(x + 52, ey - 5, 3, 4, leaf)
-                Star(x + 53, ey - 6, 2, white)
-                Flare(128, 54, gold)
-                Tome(72, 116, 28, 6, leaf)
+                Stargazer(x, y, u)
             }
 
         case .thinking:
@@ -652,6 +629,10 @@ extension Library {
             }
             if variant == 4 {
                 Bubbles(x, y)
+                break
+            }
+            if variant == 7 {
+                Moonboy(x)
                 break
             }
             if variant == 6 {

@@ -50,16 +50,14 @@ extension Library {
     B(121, 87, 27, 22, pine)
     R(122, 88, 25, 1, mint)
     for i in 0..<5 { R(124 + i * 2, 104, 1, 3, ink) }
-    // Enamel crescent, blush and a twinkling companion star.
-    E(133, 96, 6, 6, honey)
-    E(133, 95, 6, 6, gold)
-    E(134, 95, 5, 5, light)
+    // A rounded gold crescent with a small glint between its tips.
+    E(133, 96, 6, 6, 0xe99a37)
+    E(133, 95, 6, 6, 0xffdb58)
     E(136, 93, 5, 5, pine)
-    R(129, 95, 2, 1, dk)
-    P(131, 94, dk)
-    R(129, 97, 2, 1, pink)
-    P(133, 99, dk)
-    Star(139, 94, q < 12 ? 2 : 1, white)
+    R(134, 88, 5, 1, mint)
+    L(128, 94, 130, 91, 0xfff4a4)
+    R(130, 99, 4, 1, 0xffed84)
+    Star(138, 94, q < 12 ? 2 : 1, 0xffffc9)
     P(125, 91, mint)
     P(143, 100, light)
     R(142, 105, 3, 1, q < 12 ? mint : gold)

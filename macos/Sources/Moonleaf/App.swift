@@ -236,7 +236,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         art.lampOn = lamp ?? !isNight(now)
         art.shift = 0
 
-        let still = mood == .idle || mood == .resting
+        let still = (mood == .idle && art.variant != 7) || mood == .resting
         // Like ChangeScene/Peek on Windows, a new scene or pose starts at frame
         // zero. Without this a click reaction resumed the global counter at an
         // arbitrary phase and looped mid-gesture instead of playing in full.

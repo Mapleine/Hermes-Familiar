@@ -171,6 +171,30 @@ class Test
             }
         }
         Check(true, "grounded paws, centered naps and error expressions");
+        for (int v = 0; v < 3; v++)
+        {
+            art.Variant = v;
+            // The Windows and Mac letter portraits crop frame six of variant zero.
+            art.Draw(Mood.Approval, 6, 6);
+            if (Pixel(art, 88, 87) != 0xff799c || Pixel(art, 88, 86) != 0xe9587b)
+                throw new Exception("Pink approval expression " + v);
+            if (v > 0)
+            {
+                art.Draw(Mood.Resting, 12, 6);
+                foreach (int x in new[] { 73, 88, 103 })
+                    if (Pixel(art, x, 110) != 0xfffdf1)
+                        throw new Exception("Missing pillow star " + v);
+            }
+        }
+        art.Variant = 7;
+        for (int k = 0; k < 96; k++)
+        {
+            art.Draw(Mood.Idle, k, 6);
+            for (int j = 0; j < 3; j++)
+                if (Pixel(art, 146 + j * 6, 20) != (k % 48 >= 16 * j + 7 ? 0x234249 : 0xa2d879))
+                    throw new Exception("Moonboy score " + k);
+        }
+        Check(true, "approval portraits, matching pillows and two Moonboy rounds");
     }
 
     static void Main(string[] args)
@@ -316,7 +340,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==56 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf","complete tour");
+        Check(gallery.Count==57 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -529,8 +553,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 56, "56 distinct animated scenes");
-        Console.WriteLine("2688 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 57, "57 distinct animated scenes");
+        Console.WriteLine("2736 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

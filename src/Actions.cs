@@ -260,6 +260,12 @@ namespace Moonleaf
             if (IsComputer(m)) gaze = 1;
             if (m == Mood.Idle && Variant >= 2)
                 gaze = 1;
+            if (m == Mood.Idle && Variant == 7)
+            {
+                x += Wave(24, 2);
+                y += t % 48 >= 39 ? -2 : 1;
+                gaze = 0;
+            }
             if (m == Mood.Idle && Variant == 6)
             {
                 gaze = t % 48 >= 36 ? 1 : 0;

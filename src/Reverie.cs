@@ -6,12 +6,12 @@ namespace Moonleaf
     {
         public static int PoseCount(Mood m)
         {
-            return IsComputer(m) || m == Mood.Delegating ? 1 : m == Mood.Idle ? 7 : m == Mood.Study ? 2 : 3;
+            return IsComputer(m) || m == Mood.Delegating ? 1 : m == Mood.Idle ? 8 : m == Mood.Study ? 2 : 3;
         }
 
         public static string PoseTitle(int m, int v)
         {
-            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : "Calico scarf";
+            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : "Moonboy";
         }
 
         void Medal(int x, int y)
@@ -37,51 +37,214 @@ namespace Moonleaf
             Star(x + 6 + Wave(16, 2), y - 7, 2 + t % 3, white);
         }
 
+        void Moonboy(int x)
+        {
+            int k = t % 48;
+            int step = k % 16;
+            int cx = x + Wave(16, 2);
+            int y = 92 + Wave(8, 1) - (k >= 39 ? 2 : 0);
+            int tap = step < 3 ? 2 : 0;
+            Sleeve(cx - 13, y + 15, x - 22, 105);
+            Sleeve(cx + 13, y + 15 - tap, x + 22, 105);
+
+            // Lilac handheld seen from behind, with a cartridge and a swinging charm.
+            E(x, 119, 19, 2, deskWood);
+            B(cx - 8, y - 1, 17, 8, 0x70608e);
+            R(cx - 6, y, 13, 1, 0xc9b9e1);
+            for (int i = 0; i <= 2; i++)
+            {
+                int tone = i == 0 ? ink : i == 1 ? 0x7761b4 : 0xc9acff;
+                R(cx - 11, y + 1 + i, 23, 26 - 2 * i, tone);
+                R(cx - 13 + i, y + 3, 27 - 2 * i, 22, tone);
+            }
+            R(cx - 10, y + 3, 21, 1, 0xf4ddff);
+            R(cx - 11, y + 4, 1, 10, 0xf4ddff);
+            B(cx - 8, y + 5, 17, 9, 0x564484, 0x8a6ec1);
+            E(cx - 1, y + 9, 3, 3, 0xffdd63);
+            E(cx, y + 8, 2, 2, 0x564484);
+            Star(cx + 4, y + 8, 1, white);
+            R(cx - 7, y + 16, 15, 1, 0x9574be);
+            R(cx - 2, y + 17, 5, 1, 0x78639f);
+            for (int j = 0; j <= 3; j++)
+            {
+                R(cx + j * 2, y + 21 - j / 2, 1, 3, 0x725796);
+            }
+            R(cx - 9, y + 6, 1, 2, step < 4 ? white : mint);
+            int charm = cx + 21 + Wave(12, 2);
+            L(cx + 13, y + 8, charm, y + 15, plum, 2);
+            L(cx + 13, y + 8, charm, y + 15, gold);
+            D(charm, y + 17, 4, 4, ink);
+            Star(charm, y + 17, 3, gold);
+            Paw(cx - 12, y + 16 + Wave(8, 1));
+            Paw(cx + 12, y + 15 - tap);
+
+            // A magnified LCD in a thought bubble. Each press sends the rabbit
+            // over one gap, collecting the third star just as Hermes cheers.
+            int dark = 0x234249;
+            int green = 0x609664;
+            int lcd = 0xd6f59c;
+            O(120, 54, 2, 2, silk);
+            O(125, 49, 3, 3, silk);
+            for (int i = 0; i <= 2; i++)
+            {
+                int tone = i == 0 ? ink : i == 1 ? silk : dark;
+                R(120 + i, 12 + i, 44 - 2 * i, 33 - 2 * i, tone);
+                R(117 + i, 15 + i, 50 - 2 * i, 27 - 2 * i, tone);
+                R(118 + i, 13 + i, 48 - 2 * i, 31 - 2 * i, tone);
+            }
+            R(121, 16, 42, 25, lcd);
+            R(121, 16, 42, 1, 0xa2d879);
+            for (int j = 0; j <= 2; j++)
+            {
+                D(146 + j * 6, 20, 2, 2, k >= j * 16 + 7 ? dark : 0xa2d879);
+            }
+            for (int i = 0; i <= 41; i++)
+            {
+                int tile = (i + step * 2) % 32;
+                if (tile < 22)
+                {
+                    R(121 + i, 37, 1, 4, green);
+                    P(121 + i, 37, dark);
+                    if (tile % 4 == 0)
+                    {
+                        P(121 + i, 39, lcd);
+                    }
+                }
+            }
+            int h = Math.Max(0, 8 - (step - 8) * (step - 8) / 4);
+            int a = 133;
+            int b = 33 - h;
+            E(a, b, 4, 3, dark);
+            E(a + 2, b - 2, 3, 3, dark);
+            R(a, b - 7, 2, 5, dark);
+            R(a + 3, b - 7, 2, 4, dark);
+            R(a - 6, b - 1, 3, 3, green);
+            P(a + 3, b - 3, lcd);
+            R(a - 3, b + 3, 3, 1, dark);
+            R(a + 2, b + 3, 3, 1, dark);
+            if (step < 7)
+            {
+                Star(151 - step * 2, 27, 3, dark);
+            }
+            else
+            {
+                Star(141, 24 - (step - 7) / 2, 1, green);
+                if (step >= 12)
+                {
+                    Star(183 - step * 2, 27, 3, dark);
+                }
+            }
+            if (k >= 39)
+            {
+                Heart(49, 56 - k + 39, pink);
+                Star(60, 44, 2, gold);
+            }
+        }
+
+        void Stargazer(int x, int y, int sway)
+        {
+            // All three sections pivot on the near eye. The palm follows the barrel.
+            int rise = 14 - sway;
+            int grip = y - rise / 2 + 6;
+            Hand(66, 108, 63, 106);
+            Sleeve(x + 32, grip, x + 22, 104);
+            O(x + 11, y, 6, 7, plum);
+            E(x + 11, y - 1, 5, 5, lilac);
+            E(x + 12, y, 5, 6, plum);
+            L(x + 7, y, x + 9, y - 4, shine);
+            for (int i = 0; i <= 42; i++)
+            {
+                int a = x + 12 + i;
+                int c = y - (rise * i + 21) / 42;
+                int r = i < 10 ? 4 : i < 23 ? 6 : 8;
+                bool ring = i == 3 || i == 10 || i == 23 || i == 38;
+                int top = c - r;
+                R(a, top, 1, 2 * r + 1, ink);
+                R(a, top + 1, 1, 2 * r - 1, i < 23 ? pine : wood);
+                R(a, top + 2, 1, r, i < 23 ? leaf : oak);
+                P(a, top + 2, i < 23 ? mint : honey);
+                if (ring)
+                {
+                    O(a, c, 3, r + 1, honey, ink);
+                    E(a, c - 1, 2, r - 1, gold);
+                    R(a - 1, c - r + 2, 2, 2, light);
+                }
+            }
+            int end = y - rise;
+            O(x + 54, end, 7, 10, honey);
+            E(x + 55, end - 1, 6, 9, gold);
+            O(x + 56, end, 5, 8, pine);
+            E(x + 57, end - 1, 3, 6, leaf);
+            E(x + 57, end - 3, 2, 3, mint);
+            Star(x + 57, end - 4, 2, white);
+            Paw(x + 32, grip);
+            Flare(128, 48, gold);
+            Tome(72, 116, 28, 6, leaf);
+        }
+
+        void AtlasGlobe()
+        {
+            // Turn the map behind a stationary brass meridian.
+            O(84, 116, 12, 3, oak);
+            E(84, 115, 10, 2, honey);
+            R(79, 114, 10, 1, gold);
+            R(82, 109, 5, 6, oak);
+            R(83, 110, 2, 5, honey);
+            O(84, 98, 16, 16, gold, oak);
+            O(84, 98, 14, 14, 0x3878a9);
+            for (int j = -12; j <= 12; j++)
+            {
+                for (int i = -12; i <= 12; i++)
+                {
+                    int rr = i * i + j * j;
+                    if (rr <= 152)
+                    {
+                        int a = (i - j / 3 + 68 - t % 48) % 48;
+                        int b = j + i / 4;
+                        bool west = (a - 9) * (a - 9) + (b + 5) * (b + 5) * 2 < 32 || (a - 11) * (a - 11) * 2 + (b - 1) * (b - 1) < 23;
+                        bool east = (a - 26) * (a - 26) + (b + 5) * (b + 5) * 3 < 56 || (a - 25) * (a - 25) * 2 + b * b < 22;
+                        bool islands = (a - 33) * (a - 33) + (b - 6) * (b - 6) * 2 < 11 || (a - 43) * (a - 43) + (b - 2) * (b - 2) < 18;
+                        bool land = west || east || islands;
+                        bool shadow = rr > 120 || i + j > 9;
+                        int ocean = shadow ? 0x398db9 : j < -2 ? 0x79dbe2 : 0x53bfd9;
+                        int coast = shadow ? 0x428b72 : b < -3 ? 0xbeea80 : 0x84cb69;
+                        P(84 + i, 98 + j, land ? coast : ocean);
+                    }
+                }
+            }
+            L(75, 94, 79, 90, 0xc1ffea);
+            P(76, 94, white);
+            R(80, 90, 2, 1, white);
+            O(77, 83, 2, 2, gold, oak);
+            L(69, 102, 72, 108, honey);
+            L(90, 112, 94, 109, light);
+        }
+
         void StarPillow(int x)
         {
-            // A piped cushion with pinched corners and a sleepy embroidered star.
-            E(x, 117, 25, 2, deskWood);
+            // The original low lilac oval and three small embroidered stars.
+            O(x, 112, 26, 7, lilac);
+            E(x, 111, 25, 6, 0x9d84bd);
+            E(x, 110, 23, 5, 0xcab2df);
+            R(x - 10, 106, 21, 1, 0xe2cced);
             for (int s = -1; s <= 1; s += 2)
             {
-                int edge = x + s * 22;
-                O(edge, 106, 5, 4, 0xb693dc);
-                O(edge, 115, 5, 4, 0x9877c3);
+                L(x + 22 * s, 109, x + 18 * s, 107, 0xf5ddff);
+                L(x + 22 * s, 114, x + 17 * s, 115, 0xe6cbfa);
+                R(x + 8 * s - 2, 116, 5, 1, 0xe6cbfa);
+                P(x + 7 * s, 109, silk);
+                P(x + 11 * s, 112, silk);
             }
-            O(x, 111, 26, 9, 0x8262ae);
-            E(x, 110, 25, 8, 0xbc98e4);
-            E(x, 109, 22, 6, 0xd6baff);
-            for (int s = -1; s <= 1; s += 2)
+            for (int j = -1; j <= 1; j++)
             {
-                L(x + 24 * s, 105, x + 19 * s, 108, 0x8864ac);
-                L(x + 24 * s, 116, x + 20 * s, 113, 0x8864ac);
-                L(x + 14 * s, 105, x + 6 * s, 104, silk);
-                L(x + 15 * s, 116, x + 6 * s, 117, 0xfbe4ff);
-                Star(x + 15 * s, 110, 2, light);
-                P(x + 10 * s, 113, white);
+                D(x + 15 * j, 111, 3, 3, 0xaa7399);
+                Star(x + 15 * j, 110, 2, 0xffe480);
             }
-            F(0xa9677b, x, 102, x + 3, 107, x + 8, 108, x + 5, 112, x + 5, 117, x, 115, x - 5, 117, x - 5, 112, x - 8, 108, x - 3, 107);
-            F(0xffda75, x, 104, x + 2, 108, x + 6, 109, x + 3, 111, x + 4, 115, x, 113, x - 4, 115, x - 3, 111, x - 6, 109, x - 2, 108);
-            R(x - 3, 110, 2, 1, dk);
-            R(x + 2, 110, 2, 1, dk);
-            P(x, 111, rose);
-            P(x, 106, silk);
         }
 
         void CountingSheep(int x)
         {
-            // Quilted blanket with a scalloped fleece edge, rising with each breath.
-            int top = 105 + Wave(18, 1);
-            O(x, 113, 26, 8, pine);
-            for (int i = -2; i <= 2; i++)
-            {
-                int a = x + i * 9;
-                R(a - 4, top + 1, 9, 12, i % 2 == 0 ? leaf : 0x7374b7);
-                R(a - 4, top + 4, 1, 8, pine);
-                D(a, top + 8, 3, 3, i % 2 == 0 ? mint : 0xc1b9fc);
-                P(a, top + 8, silk);
-                E(a, top, 5, 3, lace);
-                E(a, top - 1, 5, 2, silk);
-            }
+            StarPillow(x);
             // A tiny lamb vaults over a crescent, landing in a puff of stardust.
             int k = t % 32;
             // Leave the cutout transparent to the changing sky.
