@@ -6,100 +6,141 @@ import Foundation
 
 extension Library {
     static let fringe = [-8, -8, -8, -8, -8, -10, -10, -10, -11, -10, -10, -10, -10, -10, -10, -10, -9, -9, -7, -7, -7, -7, -7, -9, -8, -8, -8, -9, -9, -10, -10, -10, -10, -10, -11, -10, -10, -10, -10, -10, -8, -8, -8]
-    func Eye(_ x: Int, _ y: Int, _ s: Int, _ m: Mood, _ gaze: Int, _ blink: Bool) {
-        let beat = t % 24
-        let focus = m == .idle && variant == 7 || m == .reading || m == .writing || m == .study || m == .typing || m == .researching
-        let dream = m == .thinking || m == .art || m == .composing
-        let alert = m == .permission || m == .approval || m == .processing || m == .pointer
-        let wonder = m == .hello || m == .downloading || m == .complete
-        // Yarn stays scrunched up. The other mishaps alternate a wince with a watery glance.
-        let yarn = m == .error && variant == 2
-        if (yarn || m == .error && beat >= 8) {
-            let lid = y + (yarn ? Wave(12, 1) : 0)
-            // Two mirrored, straight diagonals, joined at the inner corner.
-            for i in 0 ... 4 {
-                let a = x + (2 * i - 4) * s
-                R(a, lid - i - 1, 2, 2, ink)
-                R(a, lid + i, 2, 2, ink)
+    enum Reaction { case standard, hearts, stars, dizzy, wink, happy }
+
+    // Choose the accent from the actual scene before a pose borrows another mood.
+    func ReactionAt(_ scene: Mood) -> Reaction {
+        let k = t % 32
+        if (scene == .error) {
+            if (variant == 0 && k >= 15 && k < 26) { return .wink }
+            if (variant == 1 && k >= 7 && k < 23) { return .dizzy }
+        }
+        if (scene == .hello && variant == 1 && t % 24 >= 8 && t % 24 < 17) { return .wink }
+        if (scene == .pet && variant == 0 && k >= 8 && k < 19) { return .hearts }
+        if (scene == .tea && variant == 2 && k >= 2 && k < 10) { return .hearts }
+        if (scene == .complete && k >= 5 && k < 15) {
+            if (variant == 1) { return .stars }
+            if (variant == 2) { return .hearts }
+        }
+        if (scene == .thinking && variant == 1 && t % 24 >= 9 && t % 24 < 18) { return .stars }
+        if (scene == .downloading && variant == 2 && t % 48 >= 32 && t % 48 < 40) { return .stars }
+        if (scene == .delegating && t >= 19 && t < 25) { return .stars }
+        if (scene == .idle && variant == 7) {
+            if (t % 48 >= 39) { return .happy }
+            if (t % 48 >= 23 && t % 48 < 29) { return .stars }
+        }
+        return .standard
+    }
+
+    func HeartEye(_ x: Int, _ y: Int, _ s: Int) {
+        // Two rounded lobes, a cherry-red edge and a soft pink tip.
+        for i in 0 ... 5 {
+            R(x - 5 + i, y + i, 11 - 2 * i, 1, 0x842944)
+        }
+        E(x - 3, y - 1, 3, 3, 0x842944)
+        E(x + 3, y - 1, 3, 3, 0x842944)
+        E(x - 3, y - 1, 2, 2, 0xf43367)
+        E(x + 3, y - 1, 2, 2, 0xf43367)
+        R(x - 3, y - 1, 7, 3, 0xf43367)
+        R(x - 4, y + 1, 9, 1, 0xff597a)
+        R(x - 2, y + 2, 5, 1, 0xff8292)
+        R(x - 1, y + 3, 3, 1, 0xffa495)
+        P(x, y + 4, 0xffcfa6)
+        R(x - 4, y - 2, 2, 2, white)
+        P(x + 3, y - 2, 0xffced3)
+        if (t % 8 < 5) {
+            Star(x + 7 * s, y - 4, t % 8 < 2 ? 1 : 2, gold)
+        }
+    }
+
+    func SwirlEye(_ x: Int, _ y: Int, _ s: Int) {
+        // Two counter-rotating coils. Leave skin showing between turns.
+        for i in 0 ... 60 {
+            let angle = Double(i) * Double.pi / 20 + Double(t % 16) * Double.pi / 8
+            let radius = 0.5 + Double(i) * 0.094
+            let a = csRound(radius * cos(angle))
+            let b = csRound(radius * sin(angle))
+            if (i < 26) {
+                P(x + a * s, y + b, ink)
+            } else {
+                R(x + a * s, y + b, 2, 2, ink)
             }
-            if (!yarn || s < 0) {
-                let drop = lid + 5 + (yarn ? (t % 12) / 4 : (beat - 8) / 4)
-                let a = x + 5 * s
-                E(a, drop, 2, 2, 0x5096ba)
-                E(a, drop, 1, 2, 0x84e4fa)
-                R(a - 1, drop - 1, 2, 1, white)
-                P(a, drop + 1, 0xc6ffff)
-            }
+        }
+        if (s > 0) {
+            let drop = y + 2 + t % 8 / 2
+            D(x + 9, drop - 1, 2, 4, 0x4492b0)
+            E(x + 9, drop, 2, 2, 0x7cdef1)
+            P(x + 8, drop, white)
+        }
+    }
+
+    // The regular eye, lash and blink shapes come from v1.3.0.
+    func Eye(_ x: Int, _ y: Int, _ s: Int, _ m: Mood, _ gaze: Int, _ blink: Bool, _ reaction: Reaction) {
+        if (reaction == .hearts) {
+            HeartEye(x, y, s)
             return
+        }
+        if (reaction == .dizzy) {
+            SwirlEye(x, y, s)
+            return
+        }
+        if reaction == .wink && s < 0 {
+            L(x - 5, y - 3, x + 3, y, ink, 2)
+            L(x + 3, y, x - 5, y + 3, ink, 2)
+            return
+        }
+        if (reaction == .standard || reaction == .happy) {
+            if (m == .error) {
+                L(x + 4 * s, y - 4, x - 3 * s, y, ink, 2)
+                L(x - 3 * s, y, x + 4 * s, y + 4, ink, 2)
+                R(x + s * 5, y + 4, 2, 4, 0x61bcd1)
+                P(x + s * 5, y + 5, white)
+                return
+            }
+
+            if (m == .complete || m == .hello || m == .pet) {
+                L(x - 4, y + 1, x - 1, y - 2, ink, 2)
+                L(x, y - 2, x + 4, y + 1, ink, 2)
+                P(x + 6 * s, y, ink)
+                return
+            }
+
+            if (blink || m == .resting) {
+                L(x - 4, y + 1, x - 1, y + 2, ink)
+                L(x, y + 2, x + 4, y + 1, ink)
+                R(x - 3, y + 1, 7, 1, ink)
+                L(x + 3 * s, y + 1, x + 6 * s, y, ink)
+                return
+            }
+
         }
 
-        let wink = m == .hello && beat >= 8 && (s > 0 || beat >= 15)
-        let smile = m == .idle && variant == 7 && t % 48 >= 39 || m == .complete && beat < 17 || m == .pet && beat >= 7
-        let scarfGlance = m == .idle && variant == 6 && (t % 48) >= 40
-        if (wink || smile || scarfGlance || m == .tea && beat >= 9 && beat < 19) {
-            for i in 0 ... 4 {
-                R(x - i - 1, y - 3 + i, 3, 2, ink)
-                R(x + i - 1, y - 3 + i, 3, 2, ink)
-            }
-            R(x + s * 5 - 2, y + 6, 5, 1, rose)
-            P(x + s * 5 - 2, y + 6, silk)
+        let v = m == .reading || m == .writing ? 2 : m == .thinking ? -1 : 0
+        E(x, y + 1, 5, 6, white)
+        E(x + gaze, y + v, 4, 6, ink)
+        E(x + gaze, y + 1 + v, 3, 5, 0x813c49)
+        E(x + gaze, y + 3 + v, 3, 3, 0xda7145)
+        E(x + gaze, y + 4 + v, 2, 1, gold)
+        E(x + gaze, y + v, 2, 3, 0x41223c)
+        R(x - 4, y - 5 + max(0, v), 9, 2, ink)
+        R(x - 3, y - 6 + max(0, v), 7, 1, ink)
+        L(x + 3 * s, y - 4 + max(0, v), x + 6 * s, y - 4 + max(0, v), shade, 2)
+        L(x + 4 * s, y - 4 + max(0, v), x + 7 * s, y - 6 + max(0, v), shade)
+        if (reaction == .stars) {
+            // A single four-point glint replaces both ordinary reflections.
+            let r = t % 6 < 3 ? 3 : 2
+            let a = x + gaze
+            let b = y + v
+            D(a, b, 2, 2, 0xffc64f)
+            R(a - r, b, r * 2 + 1, 1, 0xffed84)
+            R(a, b - r - 1, 1, r * 2 + 3, 0xffed84)
+            D(a, b, 1, 1, white)
+            P(a + 2, b + 3, white)
             return
         }
-
-        if (m == .resting) {
-            R(x - 3, y + 1, 7, 2, ink)
-            R(x - 4, y, 2, 2, ink)
-            R(x + 3, y, 2, 2, ink)
-            P(x + 5 * s, y, ink)
-            P(x + 6 * s, y - 1, dk)
-            P(x + 4 * s, y + 2, dk)
-            return
-        }
-        if (blink || dream && beat >= 18 && beat < 22) {
-            R(x - 3, y + 2, 7, 1, ink)
-            L(x - 4, y, x - 3, y + 1, ink)
-            L(x + 4, y, x + 3, y + 1, ink)
-            L(x + 3 * s, y + 1, x + 6 * s, y, ink)
-            return
-        }
-
-        // Keep the lash arched even when she looks down into a book.
-        let low = focus && beat < 16 ? 1 : 0
-        let look = alert && beat >= 14 ? 0 : focus && beat >= 16 ? -1 : gaze
-        let iris = x + look
-        let b = y + low - (dream || m == .hello ? 1 : 0)
-        let lash = y - 5 + low
-        E(x, y + 1, 5, 5, white)
-        E(iris, b + 1, 4, 5, 0x582a42)
-        E(iris, b + 2, 3, 4, 0x9e4750)
-        E(iris, b + 4, 3, 2, 0xe87b45)
-        R(iris - 1, b + 5, 3, 1, 0xffcb68)
-        E(iris, b, 2, 3, 0x361d38)
-        R(x - 3, lash, 7, 2, ink)
-        R(x - 4, lash + 1, 9, 2, ink)
-        R(x + 5 * s, lash + 1, 1, 4, ink)
-        R(x + 4 * s, lash + 2, 1, 2, ink)
-        P(x + 6 * s, lash + 1, ink)
-        P(x + 7 * s, lash, ink)
-        P(x + 6 * s, lash + 3, dk)
-        if (wonder || dream || alert && beat < 6) {
-            // Reserve the middle of the pupil for a single four-point reflection.
-            let ray = beat < 12 ? 3 : 2
-            R(iris - ray, b, 2 * ray + 1, 1, 0xffdf85)
-            R(iris, b - ray, 1, 2 * ray + 1, 0xffdf85)
-            D(iris, b, ray - 1, ray - 1, white)
-            P(iris + 2, b + 2, white)
-        } else {
-            R(iris - 2, b - 2, 3, 2, white)
-            R(iris - 2, b, 2, 1, white)
-            R(iris + 2, b + 2, 1, 2, white)
-            P(iris + 1, b + 3, light)
-        }
-        if (m == .error) {
-            R(x - 3, y + 5, 7, 1, 0x84e4fa)
-            R(x + 3 * s - 1, y + 4, 3, 1, white)
-            L(x - 4 * s, y - 7, x - s, y - 8, 0x963c4b)
-        }
+        R(x - 2 + gaze, y - 3 + v, 3, 3, white)
+        P(x - 1 + gaze, y + v, light)
+        R(x + 2 + gaze, y + 2 + v, 2, 2, white)
     }
 
     func Bow(_ x: Int, _ y: Int, _ s: Int) {
@@ -111,7 +152,7 @@ extension Library {
     }
 
     /// y is the eye line.
-    func Head(_ x: Int, _ y: Int, _ m: Mood, _ blink: Bool, _ gaze: Int) {
+    func Head(_ x: Int, _ y: Int, _ m: Mood, _ blink: Bool, _ gaze: Int, _ reaction: Reaction) {
         O(x, y - 7, 32, 31, shade, ink)
         E(x, y - 9, 31, 28, hair)
         for s in stride(from: -1, through: 1, by: 2) {
@@ -137,54 +178,20 @@ extension Library {
             for i in stride(from: -2, to: 4, by: 3) {
                 L(x + s * 16 + i, y + 6, x + s * 16 + i - 1, y + 8, 0xF47F7D)
             }
-            Eye(x + s * 11, y, s, m, gaze, blink)
+            Eye(x + s * 11, y, s, m, gaze, blink, reaction)
         }
 
-        let phase = t % 24
-        let nibble = m == .tea && phase >= 9 && phase < 19
-        let intent = m == .reading || m == .study || m == .writing || m == .researching || m == .typing
-        let listen = m == .approval || m == .permission || m == .pointer || m == .processing
-        let sing = m == .composing && t % 10 < 5 || m == .complete && phase < 14
-        let surprise = m == .approval || m == .error && variant != 2 && phase < 7 || m == .thinking && variant == 1 && phase >= 9 && phase < 15
-        let cheer = m == .hello && phase >= 8 && phase < 15 || m == .complete && phase < 9 || m == .idle && variant == 7 && t % 48 >= 39 && t % 48 < 46
-        if (surprise || cheer || m == .composing && t % 12 < 4) {
-            // Unbroken pink fill with a dark cherry rim, narrow for surprise.
-            let w = cheer ? 4 : 3
-            E(x, y + 10, w, 3, 0x70263f)
-            E(x, y + 10, w - 1, 2, 0xff799c)
-            R(x - w + 2, y + 9, w * 2 - 3, 1, 0xe9587b)
-        } else if (m == .error && variant == 2) {
-            let lip = y + 11 + Wave(8, 1)
-            for s in stride(from: -1, through: 1, by: 2) {
-                P(x + 3 * s, lip + 1, 0x963c4b)
-                R(x + (s < 0 ? -2 : 1), lip, 2, 1, 0x60283e)
-            }
-            P(x, lip + 1, 0x60283e)
-        } else if (m == .error) {
-            // A little folded pout after the initial gasp.
-            let lip = y + (phase < 8 ? 11 : 10)
-            R(x - 2, lip, 5, 1, 0x60283e)
-            P(x - 3, lip + 1, 0x963c4b)
-            P(x + 3, lip + 1, 0x963c4b)
-            R(x - 1, lip + 1, 3, 1, 0xf69b8a)
-        } else if (nibble || m == .pet && phase >= 7 || m == .complete && phase >= 14) {
-            for s in stride(from: -1, through: 1, by: 2) {
-                L(x, y + 10, x + 2 * s, y + 11, 0x60283e)
-                P(x + 3 * s, y + 10, 0x60283e)
-            }
-        } else if (intent && phase < 16) {
-            R(x - 1, y + 11, 3, 1, 0x963c4b)
-            P(x + 2, y + 10, 0x60283e)
-        } else if (listen && phase < 14 || m == .downloading || m == .thinking && phase < 12 || m == .idle && variant == 4 && phase < 9) {
-            R(x - 1, y + 10, 3, 1, 0x963c4b)
-            P(x + 2, y + 9, 0x60283e)
-        } else if (sing || m == .hello || m == .tea && phase < 9) {
-            R(x - 2, y + 11, 5, 1, 0x60283e)
-            for s in stride(from: -1, through: 1, by: 2) {
-                P(x + 3 * s, y + 10, 0x60283e)
-                P(x + 4 * s, y + 9, 0x963c4b)
-                R(x + 14 * s - 1, y + 6, 2, 1, silk)
-            }
+        if (reaction == .dizzy) {
+            O(x, y + 11, 2, 2, rose, 0x963c4b)
+        } else if (m == .approval || m == .downloading && reaction != .stars || m == .resting || m == .idle && variant == 4 && t % 24 < 9) {
+            O(x, y + 10, 2, 2, rose, 0x963c4b)
+        } else if m == .error && reaction == .standard {
+            L(x - 3, y + 12, x, y + 10, 0x60283e)
+            L(x, y + 10, x + 3, y + 12, 0x60283e)
+        } else if (reaction == .hearts || reaction == .stars || m == .hello || m == .complete || m == .composing && t % 10 < 5) {
+            E(x, y + 10, 3, 3, 0x60283e)
+            R(x - 2, y + 11, 5, 2, 0xff7d88)
+            R(x - 3, y + 7, 7, 1, skin)
         } else {
             R(x - 1, y + 11, 3, 1, 0x9e4a4c)
             P(x - 2, y + 10, 0x60283e)

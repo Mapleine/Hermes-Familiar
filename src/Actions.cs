@@ -202,6 +202,27 @@ namespace Moonleaf
             }
         }
 
+        void InkSpillTap(int x, int y, int u)
+        {
+            // Lift out to the side, tap the hair above the pins, then hold the wink.
+            int k = t % 32;
+            int lift = Math.Max(0, Math.Min(5, Math.Min(k - 6, 30 - k)));
+            int tap = k < 12 ? 0 : k == 12 ? 2 : k == 13 ? 10 : k == 14 ? 8 : k <= 24 ? 6 : k == 25 ? 3 : 0;
+            int a = x - 24 - 2 * lift + tap;
+            int b = y + 10 + u * (5 - lift) / 5 - 4 * lift;
+            Sleeve(a, b, x - 20, 98, 4);
+            Paw(a, b);
+            if (k >= 13 && k < 19)
+            {
+                int age = k - 13;
+                int fx = a - 1 - age;
+                int fy = b - 7 - 2 * age;
+                Star(fx, fy, 6 - age, 0xffd251);
+                Star(fx - 7 - age, fy + 4, 2, 0xff869a);
+                Star(fx + 7, fy - 4, 2, white);
+            }
+        }
+
         void SleepingLocks(int x, int y)
         {
             // The roots follow her breathing. The curled tips rest on the desk.
@@ -247,6 +268,12 @@ namespace Moonleaf
             int b = Wave(rest ? 18 : 24, 1), u = Wave(12, 2);
             int x = 88 + (err ? Wave(4, 2) : pet ? (Variant == 0 ? 13 : 7) : m == Mood.Thinking ? -4 : m == Mood.Researching ? Wave(24, 3) : m == Mood.Composing ? Wave(14, 3) : 0);
             int y = 76 + b + (rest ? 17 : done ? -Math.Max(0, Wave(14, 7)) : m == Mood.Reading ? 3 : m == Mood.Writing ? 2 : err ? 3 : m == Mood.Composing ? Wave(7, 2) : 0);
+            if (err && Variant == 0)
+            {
+                int tick = t % 32;
+                if (tick >= 7 && tick <= 28) x = 88;
+                if (tick == 13 || tick == 14) { x += 2; y += tick == 13 ? 4 : 2; }
+            }
             if (m == Mood.Hello && Variant == 2)
                 y += Math.Max(0, Wave(20, 10));
             int gaze = pet ? 1 : m == Mood.Reading ? (t % 16 / 6) - 1 : m == Mood.Thinking ? -1 : m == Mood.Researching || m == Mood.Approval ? 1 : m == Mood.Idle && t % 40 > 29 ? -1 : 0;
@@ -295,7 +322,9 @@ namespace Moonleaf
             Body(x, 90 + (done ? y - 76 : 0));
             Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
             RadioCabinet(ambient);
-            Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze);
+            Reaction reaction = ReactionAt(m);
+            if (reaction == Reaction.Happy) expression = Mood.Complete;
+            Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction);
             if (!rest)
             {
                 Bow(x, y + 24, 1);
@@ -430,7 +459,7 @@ namespace Moonleaf
             }
             else if (err)
             {
-                Hand(x - 24, y + 10 + u, 62, 106);
+                InkSpillTap(x, y, u);
                 Hand(x + 24, y + 10 - u, 114, 106);
                 Bubble(134, 52 - u, m);
                 Sheet(87, 114, false);

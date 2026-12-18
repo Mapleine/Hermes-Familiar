@@ -12,112 +12,163 @@ namespace Moonleaf
             return (int)Math.Round(a * Math.Sin(2 * Math.PI * t / p));
         }
 
-        void Eye(int x, int y, int s, Mood m, int gaze, bool blink)
+        enum Reaction { Standard, Hearts, Stars, Dizzy, Wink, Happy }
+
+        // Choose the accent from the actual scene before a pose borrows another mood.
+        Reaction ReactionAt(Mood scene)
         {
-            int beat = t % 24;
-            bool focus = m == Mood.Idle && Variant == 7 || m == Mood.Reading || m == Mood.Writing || m == Mood.Study || m == Mood.Typing || m == Mood.Researching;
-            bool dream = m == Mood.Thinking || m == Mood.Art || m == Mood.Composing;
-            bool alert = m == Mood.Permission || m == Mood.Approval || m == Mood.Processing || m == Mood.Pointer;
-            bool wonder = m == Mood.Hello || m == Mood.Downloading || m == Mood.Complete;
-            // Yarn stays scrunched up. The other mishaps alternate a wince with a watery glance.
-            bool yarn = m == Mood.Error && Variant == 2;
-            if (yarn || m == Mood.Error && beat >= 8)
+            int k = t % 32;
+            if (scene == Mood.Error)
             {
-                int lid = y + (yarn ? Wave(12, 1) : 0);
-                // Two mirrored, straight diagonals, joined at the inner corner.
-                for (int i = 0; i <= 4; i++)
+                if (Variant == 0 && k >= 15 && k < 26) return Reaction.Wink;
+                if (Variant == 1 && k >= 7 && k < 23) return Reaction.Dizzy;
+            }
+            if (scene == Mood.Hello && Variant == 1 && t % 24 >= 8 && t % 24 < 17) return Reaction.Wink;
+            if (scene == Mood.Pet && Variant == 0 && k >= 8 && k < 19) return Reaction.Hearts;
+            if (scene == Mood.Tea && Variant == 2 && k >= 2 && k < 10) return Reaction.Hearts;
+            if (scene == Mood.Complete && k >= 5 && k < 15)
+            {
+                if (Variant == 1) return Reaction.Stars;
+                if (Variant == 2) return Reaction.Hearts;
+            }
+            if (scene == Mood.Thinking && Variant == 1 && t % 24 >= 9 && t % 24 < 18) return Reaction.Stars;
+            if (scene == Mood.Downloading && Variant == 2 && t % 48 >= 32 && t % 48 < 40) return Reaction.Stars;
+            if (scene == Mood.Delegating && t >= 19 && t < 25) return Reaction.Stars;
+            if (scene == Mood.Idle && Variant == 7)
+            {
+                if (t % 48 >= 39) return Reaction.Happy;
+                if (t % 48 >= 23 && t % 48 < 29) return Reaction.Stars;
+            }
+            return Reaction.Standard;
+        }
+
+        void HeartEye(int x, int y, int s)
+        {
+            // Two rounded lobes, a cherry-red edge and a soft pink tip.
+            for (int i = 0; i <= 5; i++)
+            {
+                R(x - 5 + i, y + i, 11 - 2 * i, 1, 0x842944);
+            }
+            E(x - 3, y - 1, 3, 3, 0x842944);
+            E(x + 3, y - 1, 3, 3, 0x842944);
+            E(x - 3, y - 1, 2, 2, 0xf43367);
+            E(x + 3, y - 1, 2, 2, 0xf43367);
+            R(x - 3, y - 1, 7, 3, 0xf43367);
+            R(x - 4, y + 1, 9, 1, 0xff597a);
+            R(x - 2, y + 2, 5, 1, 0xff8292);
+            R(x - 1, y + 3, 3, 1, 0xffa495);
+            P(x, y + 4, 0xffcfa6);
+            R(x - 4, y - 2, 2, 2, white);
+            P(x + 3, y - 2, 0xffced3);
+            if (t % 8 < 5)
+            {
+                Star(x + 7 * s, y - 4, t % 8 < 2 ? 1 : 2, gold);
+            }
+        }
+
+        void SwirlEye(int x, int y, int s)
+        {
+            // Two counter-rotating coils. Leave skin showing between turns.
+            for (int i = 0; i <= 60; i++)
+            {
+                double angle = i * Math.PI / 20 + (t % 16) * Math.PI / 8;
+                double radius = 0.5 + i * 0.094;
+                int a = (int)Math.Round(radius * Math.Cos(angle));
+                int b = (int)Math.Round(radius * Math.Sin(angle));
+                if (i < 26)
                 {
-                    int a = x + (2 * i - 4) * s;
-                    R(a, lid - i - 1, 2, 2, ink);
-                    R(a, lid + i, 2, 2, ink);
+                    P(x + a * s, y + b, ink);
                 }
-                if (!yarn || s < 0)
+                else
                 {
-                    int drop = lid + 5 + (yarn ? (t % 12) / 4 : (beat - 8) / 4);
-                    int a = x + 5 * s;
-                    E(a, drop, 2, 2, 0x5096ba);
-                    E(a, drop, 1, 2, 0x84e4fa);
-                    R(a - 1, drop - 1, 2, 1, white);
-                    P(a, drop + 1, 0xc6ffff);
+                    R(x + a * s, y + b, 2, 2, ink);
                 }
+            }
+            if (s > 0)
+            {
+                int drop = y + 2 + t % 8 / 2;
+                D(x + 9, drop - 1, 2, 4, 0x4492b0);
+                E(x + 9, drop, 2, 2, 0x7cdef1);
+                P(x + 8, drop, white);
+            }
+        }
+
+        // The regular eye, lash and blink shapes come from v1.3.0.
+        void Eye(int x, int y, int s, Mood m, int gaze, bool blink, Reaction reaction)
+        {
+            if (reaction == Reaction.Hearts)
+            {
+                HeartEye(x, y, s);
                 return;
+            }
+            if (reaction == Reaction.Dizzy)
+            {
+                SwirlEye(x, y, s);
+                return;
+            }
+            if (reaction == Reaction.Wink && s < 0)
+            {
+                L(x - 5, y - 3, x + 3, y, ink, 2);
+                L(x + 3, y, x - 5, y + 3, ink, 2);
+                return;
+            }
+            if (reaction == Reaction.Standard || reaction == Reaction.Happy)
+            {
+                if (m == Mood.Error)
+                {
+                    L(x + 4 * s, y - 4, x - 3 * s, y, ink, 2);
+                    L(x - 3 * s, y, x + 4 * s, y + 4, ink, 2);
+                    R(x + s * 5, y + 4, 2, 4, 0x61bcd1);
+                    P(x + s * 5, y + 5, white);
+                    return;
+                }
+
+                if (m == Mood.Complete || m == Mood.Hello || m == Mood.Pet)
+                {
+                    L(x - 4, y + 1, x - 1, y - 2, ink, 2);
+                    L(x, y - 2, x + 4, y + 1, ink, 2);
+                    P(x + 6 * s, y, ink);
+                    return;
+                }
+
+                if (blink || m == Mood.Resting)
+                {
+                    L(x - 4, y + 1, x - 1, y + 2, ink);
+                    L(x, y + 2, x + 4, y + 1, ink);
+                    R(x - 3, y + 1, 7, 1, ink);
+                    L(x + 3 * s, y + 1, x + 6 * s, y, ink);
+                    return;
+                }
+
             }
 
-            bool wink = m == Mood.Hello && beat >= 8 && (s > 0 || beat >= 15);
-            bool smile = m == Mood.Idle && Variant == 7 && t % 48 >= 39 || m == Mood.Complete && beat < 17 || m == Mood.Pet && beat >= 7;
-            bool scarfGlance = m == Mood.Idle && Variant == 6 && (t % 48) >= 40;
-            if (wink || smile || scarfGlance || m == Mood.Tea && beat >= 9 && beat < 19)
+            int v = m == Mood.Reading || m == Mood.Writing ? 2 : m == Mood.Thinking ? -1 : 0;
+            E(x, y + 1, 5, 6, white);
+            E(x + gaze, y + v, 4, 6, ink);
+            E(x + gaze, y + 1 + v, 3, 5, 0x813c49);
+            E(x + gaze, y + 3 + v, 3, 3, 0xda7145);
+            E(x + gaze, y + 4 + v, 2, 1, gold);
+            E(x + gaze, y + v, 2, 3, 0x41223c);
+            R(x - 4, y - 5 + Math.Max(0, v), 9, 2, ink);
+            R(x - 3, y - 6 + Math.Max(0, v), 7, 1, ink);
+            L(x + 3 * s, y - 4 + Math.Max(0, v), x + 6 * s, y - 4 + Math.Max(0, v), shade, 2);
+            L(x + 4 * s, y - 4 + Math.Max(0, v), x + 7 * s, y - 6 + Math.Max(0, v), shade);
+            if (reaction == Reaction.Stars)
             {
-                for (int i = 0; i <= 4; i++)
-                {
-                    R(x - i - 1, y - 3 + i, 3, 2, ink);
-                    R(x + i - 1, y - 3 + i, 3, 2, ink);
-                }
-                R(x + s * 5 - 2, y + 6, 5, 1, rose);
-                P(x + s * 5 - 2, y + 6, silk);
+                // A single four-point glint replaces both ordinary reflections.
+                int r = t % 6 < 3 ? 3 : 2;
+                int a = x + gaze;
+                int b = y + v;
+                D(a, b, 2, 2, 0xffc64f);
+                R(a - r, b, r * 2 + 1, 1, 0xffed84);
+                R(a, b - r - 1, 1, r * 2 + 3, 0xffed84);
+                D(a, b, 1, 1, white);
+                P(a + 2, b + 3, white);
                 return;
             }
-
-            if (m == Mood.Resting)
-            {
-                R(x - 3, y + 1, 7, 2, ink);
-                R(x - 4, y, 2, 2, ink);
-                R(x + 3, y, 2, 2, ink);
-                P(x + 5 * s, y, ink);
-                P(x + 6 * s, y - 1, dk);
-                P(x + 4 * s, y + 2, dk);
-                return;
-            }
-            if (blink || dream && beat >= 18 && beat < 22)
-            {
-                R(x - 3, y + 2, 7, 1, ink);
-                L(x - 4, y, x - 3, y + 1, ink);
-                L(x + 4, y, x + 3, y + 1, ink);
-                L(x + 3 * s, y + 1, x + 6 * s, y, ink);
-                return;
-            }
-
-            // Keep the lash arched even when she looks down into a book.
-            int low = focus && beat < 16 ? 1 : 0;
-            int look = alert && beat >= 14 ? 0 : focus && beat >= 16 ? -1 : gaze;
-            int iris = x + look;
-            int b = y + low - (dream || m == Mood.Hello ? 1 : 0);
-            int lash = y - 5 + low;
-            E(x, y + 1, 5, 5, white);
-            E(iris, b + 1, 4, 5, 0x582a42);
-            E(iris, b + 2, 3, 4, 0x9e4750);
-            E(iris, b + 4, 3, 2, 0xe87b45);
-            R(iris - 1, b + 5, 3, 1, 0xffcb68);
-            E(iris, b, 2, 3, 0x361d38);
-            R(x - 3, lash, 7, 2, ink);
-            R(x - 4, lash + 1, 9, 2, ink);
-            R(x + 5 * s, lash + 1, 1, 4, ink);
-            R(x + 4 * s, lash + 2, 1, 2, ink);
-            P(x + 6 * s, lash + 1, ink);
-            P(x + 7 * s, lash, ink);
-            P(x + 6 * s, lash + 3, dk);
-            if (wonder || dream || alert && beat < 6)
-            {
-                // Reserve the middle of the pupil for a single four-point reflection.
-                int ray = beat < 12 ? 3 : 2;
-                R(iris - ray, b, 2 * ray + 1, 1, 0xffdf85);
-                R(iris, b - ray, 1, 2 * ray + 1, 0xffdf85);
-                D(iris, b, ray - 1, ray - 1, white);
-                P(iris + 2, b + 2, white);
-            }
-            else
-            {
-                R(iris - 2, b - 2, 3, 2, white);
-                R(iris - 2, b, 2, 1, white);
-                R(iris + 2, b + 2, 1, 2, white);
-                P(iris + 1, b + 3, light);
-            }
-            if (m == Mood.Error)
-            {
-                R(x - 3, y + 5, 7, 1, 0x84e4fa);
-                R(x + 3 * s - 1, y + 4, 3, 1, white);
-                L(x - 4 * s, y - 7, x - s, y - 8, 0x963c4b);
-            }
+            R(x - 2 + gaze, y - 3 + v, 3, 3, white);
+            P(x - 1 + gaze, y + v, light);
+            R(x + 2 + gaze, y + 2 + v, 2, 2, white);
         }
 
         void Bow(int x, int y, int s)
@@ -129,7 +180,7 @@ namespace Moonleaf
             L(x + 2 * s, y, x + 6 * s, y, ribbonShade);
         }
 
-        void Head(int x, int y, Mood m, bool blink, int gaze)
+        void Head(int x, int y, Mood m, bool blink, int gaze, Reaction reaction)
         {
             // y is the eye line
             O(x, y - 7, 32, 31, shade, ink);
@@ -158,70 +209,27 @@ namespace Moonleaf
                 R(x + s * 16 - 3, y + 7, 7, 1, 0xff9589);
                 for (int i = -2; i < 4; i += 3)
                     L(x + s * 16 + i, y + 6, x + s * 16 + i - 1, y + 8, 0xf47f7d);
-                Eye(x + s * 11, y, s, m, gaze, blink);
+                Eye(x + s * 11, y, s, m, gaze, blink, reaction);
             }
 
-            int phase = t % 24;
-            bool nibble = m == Mood.Tea && phase >= 9 && phase < 19;
-            bool intent = m == Mood.Reading || m == Mood.Study || m == Mood.Writing || m == Mood.Researching || m == Mood.Typing;
-            bool listen = m == Mood.Approval || m == Mood.Permission || m == Mood.Pointer || m == Mood.Processing;
-            bool sing = m == Mood.Composing && t % 10 < 5 || m == Mood.Complete && phase < 14;
-            bool surprise = m == Mood.Approval || m == Mood.Error && Variant != 2 && phase < 7 || m == Mood.Thinking && Variant == 1 && phase >= 9 && phase < 15;
-            bool cheer = m == Mood.Hello && phase >= 8 && phase < 15 || m == Mood.Complete && phase < 9 || m == Mood.Idle && Variant == 7 && t % 48 >= 39 && t % 48 < 46;
-            if (surprise || cheer || m == Mood.Composing && t % 12 < 4)
+            if (reaction == Reaction.Dizzy)
             {
-                // Unbroken pink fill with a dark cherry rim, narrow for surprise.
-                int w = cheer ? 4 : 3;
-                E(x, y + 10, w, 3, 0x70263f);
-                E(x, y + 10, w - 1, 2, 0xff799c);
-                R(x - w + 2, y + 9, w * 2 - 3, 1, 0xe9587b);
+                O(x, y + 11, 2, 2, rose, 0x963c4b);
             }
-            else if (m == Mood.Error && Variant == 2)
+            else if (m == Mood.Approval || m == Mood.Downloading && reaction != Reaction.Stars || m == Mood.Resting || m == Mood.Idle && Variant == 4 && t % 24 < 9)
             {
-                int lip = y + 11 + Wave(8, 1);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    P(x + 3 * s, lip + 1, 0x963c4b);
-                    R(x + (s < 0 ? -2 : 1), lip, 2, 1, 0x60283e);
-                }
-                P(x, lip + 1, 0x60283e);
+                O(x, y + 10, 2, 2, rose, 0x963c4b);
             }
-            else if (m == Mood.Error)
+            else if (m == Mood.Error && reaction == Reaction.Standard)
             {
-                // A little folded pout after the initial gasp.
-                int lip = y + (phase < 8 ? 11 : 10);
-                R(x - 2, lip, 5, 1, 0x60283e);
-                P(x - 3, lip + 1, 0x963c4b);
-                P(x + 3, lip + 1, 0x963c4b);
-                R(x - 1, lip + 1, 3, 1, 0xf69b8a);
+                L(x - 3, y + 12, x, y + 10, 0x60283e);
+                L(x, y + 10, x + 3, y + 12, 0x60283e);
             }
-            else if (nibble || m == Mood.Pet && phase >= 7 || m == Mood.Complete && phase >= 14)
+            else if (reaction == Reaction.Hearts || reaction == Reaction.Stars || m == Mood.Hello || m == Mood.Complete || m == Mood.Composing && t % 10 < 5)
             {
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    L(x, y + 10, x + 2 * s, y + 11, 0x60283e);
-                    P(x + 3 * s, y + 10, 0x60283e);
-                }
-            }
-            else if (intent && phase < 16)
-            {
-                R(x - 1, y + 11, 3, 1, 0x963c4b);
-                P(x + 2, y + 10, 0x60283e);
-            }
-            else if (listen && phase < 14 || m == Mood.Downloading || m == Mood.Thinking && phase < 12 || m == Mood.Idle && Variant == 4 && phase < 9)
-            {
-                R(x - 1, y + 10, 3, 1, 0x963c4b);
-                P(x + 2, y + 9, 0x60283e);
-            }
-            else if (sing || m == Mood.Hello || m == Mood.Tea && phase < 9)
-            {
-                R(x - 2, y + 11, 5, 1, 0x60283e);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    P(x + 3 * s, y + 10, 0x60283e);
-                    P(x + 4 * s, y + 9, 0x963c4b);
-                    R(x + 14 * s - 1, y + 6, 2, 1, silk);
-                }
+                E(x, y + 10, 3, 3, 0x60283e);
+                R(x - 2, y + 11, 5, 2, 0xff7d88);
+                R(x - 3, y + 7, 7, 1, skin);
             }
             else
             {

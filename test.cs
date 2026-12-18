@@ -176,8 +176,8 @@ class Test
             art.Variant = v;
             // The Windows and Mac letter portraits crop frame six of variant zero.
             art.Draw(Mood.Approval, 6, 6);
-            if (Pixel(art, 88, 87) != 0xff799c || Pixel(art, 88, 86) != 0xe9587b)
-                throw new Exception("Pink approval expression " + v);
+            if (Pixel(art, 88, 87) != 0xce696e || Pixel(art, 88, 85) != 0x963c4b)
+                throw new Exception("Classic approval expression " + v);
             if (v > 0)
             {
                 art.Draw(Mood.Resting, 12, 6);
@@ -186,6 +186,25 @@ class Test
                         throw new Exception("Missing pillow star " + v);
             }
         }
+        art.Variant = 0;
+        art.Draw(Mood.Error, 20, 6);
+        // Ink Spill settles into a wink and the small, closed 1.3 smile.
+        if (Pixel(art, 88, 89) != 0x9e4a4c || Pixel(art, 88, 91) != 0xffdfbd)
+            throw new Exception("Ink Spill recovery");
+        art.Draw(Mood.Pet, 12, 6);
+        if (!Array.Exists(art.px, c => (c & 0xffffff) == 0xf43367))
+            throw new Exception("Missing heart eyes");
+        art.Draw(Mood.Pet, 26, 6);
+        if (Array.Exists(art.px, c => (c & 0xffffff) == 0xf43367))
+            throw new Exception("Heart eyes persisted after the pat");
+        art.Variant = 1;
+        art.Draw(Mood.Thinking, 12, 6);
+        if (!Array.Exists(art.px, c => (c & 0xffffff) == 0xffed84))
+            throw new Exception("Missing lightbulb glint");
+        art.Draw(Mood.Error, 12, 6);
+        if (!Array.Exists(art.px, c => (c & 0xffffff) == 0x4492b0))
+            throw new Exception("Missing dizzy reaction");
+        Check(true, "timed heart, sparkle, dizzy and wink expressions");
         art.Variant = 7;
         for (int k = 0; k < 96; k++)
         {
@@ -465,7 +484,7 @@ class Test
             art.Theme = theme;
             art.Variant = 0;
             art.Draw(Mood.Hello, 3, 85);
-            if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0x60283e)
+            if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0xff7d88)
                 throw new Exception("Smile changed in " + theme);
             if (theme == Library.Automatic)
                 continue;

@@ -41,6 +41,25 @@ extension Library {
         return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : "Moonboy"
     }
 
+    func InkSpillTap(_ x: Int, _ y: Int, _ u: Int) {
+        // Lift out to the side, tap the hair above the pins, then hold the wink.
+        let k = t % 32
+        let lift = max(0, min(5, min(k - 6, 30 - k)))
+        let tap = k < 12 ? 0 : k == 12 ? 2 : k == 13 ? 10 : k == 14 ? 8 : k <= 24 ? 6 : k == 25 ? 3 : 0
+        let a = x - 24 - 2 * lift + tap
+        let b = y + 10 + u * (5 - lift) / 5 - 4 * lift
+        Sleeve(a, b, x - 20, 98, 4)
+        Paw(a, b)
+        if (k >= 13 && k < 19) {
+            let age = k - 13
+            let fx = a - 1 - age
+            let fy = b - 7 - 2 * age
+            Star(fx, fy, 6 - age, 0xffd251)
+            Star(fx - 7 - age, fy + 4, 2, 0xff869a)
+            Star(fx + 7, fy - 4, 2, white)
+        }
+    }
+
     func SleepingLocks(_ x: Int, _ y: Int) {
         // The roots follow her breathing. The curled tips rest on the desk.
         for s in stride(from: -1, through: 1, by: 2) {
@@ -119,6 +138,11 @@ extension Library {
                        : m == .composing ? Wave(14, 3) : 0)
         var y = 76 + b + (rest ? 17 : done ? -max(0, Wave(14, 7)) : m == .reading ? 3
                           : m == .writing ? 2 : err ? 3 : m == .composing ? Wave(7, 2) : 0)
+        if err && variant == 0 {
+            let tick = t % 32
+            if tick >= 7 && tick <= 28 { x = 88 }
+            if tick == 13 || tick == 14 { x += 2; y += tick == 13 ? 4 : 2 }
+        }
         if m == .hello && variant == 2 { y += max(0, Wave(20, 10)) }
         var gaze = pet ? 1 : m == .reading ? (t % 16 / 6) - 1 : m == .thinking ? -1
             : (m == .researching || m == .approval) ? 1 : (m == .idle && t % 40 > 29) ? -1 : 0
@@ -158,7 +182,9 @@ extension Library {
         }
         RadioCabinet(ambient)
         if m.computer { gaze = 1 }
-        Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze)
+        let reaction = ReactionAt(m)
+        if reaction == .happy { expression = .complete }
+        Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction)
         if !rest {
             Bow(x, y + 24, 1)
             Bow(x, y + 24, -1)
@@ -268,7 +294,7 @@ extension Library {
                 Heart(142, cy - 10, pink)
             }
         } else if err {
-            Hand(x - 24, y + 10 + u, 62, 106)
+            InkSpillTap(x, y, u)
             Hand(x + 24, y + 10 - u, 114, 106)
             Bubble(134, 52 - u, m)
             Sheet(87, 114, false)
