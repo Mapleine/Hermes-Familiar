@@ -61,6 +61,8 @@ class PresenceTest
         {
             form.Show();
             ((Timer)typeof(Window).GetField("tick",Private).GetValue(form)).Stop();
+            // This CI-only fixture switches from a smoke preview to the live helper protocol.
+            form.Text = Letter.Title;
             Set(form,"smoke",false);
             Set(form,"connect",true);
             Set(form,"weatherSound",false);
