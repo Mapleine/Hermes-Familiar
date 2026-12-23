@@ -1,8 +1,23 @@
-# Hermes Familiar 1.5.0
+# Hermes Familiar 1.6.0
+
+![Moonleaf After Hours](docs/gallery/moonleaf.png)
+
+[Download Familiar for Windows or macOS](https://github.com/Mapleine/Hermes-Familiar/releases/latest)
 
 Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 62 scenes and three radio stations work without connecting to Hermes.
 
 [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
+
+<p align="center">
+  <img src="docs/gallery/Summon-Pip.gif" width="48%" alt="Pip appears beside Hermes">
+  <img src="docs/gallery/Moonboy.gif" width="48%" alt="Hermes plays Moonboy while the calico sleeps">
+</p>
+
+## Moonleaf Ledger
+
+Click the **red bookmark** hanging from the desk, just right of the diamond. Click the page to refresh or the bookmark to close it. With **Connect to Hermes** on, the ledger reads the most recently active visible, unarchived session with API calls in the local Hermes database. That may be a different conversation from the one on screen.
+
+The ledger shows the model, recorded or estimated USD cost, last prompt size against the context limit, cache reads, input and output tokens, and API calls. Cache reads count hits across the session. They cannot predict a hit on the next request. Missing prices appear as unknown. The read-only query skips messages and makes no network requests. It needs a recent Hermes session database and, on Windows, the system SQLite library.
 
 ## Open the library
 
@@ -18,6 +33,7 @@ Extract the ZIP first. The combined edition contains separate Windows and macOS 
 | Drag the room | Move the library |
 | Click the upper diamond | Cycle from 2× to 5× in whole steps on Windows, or 1× to 5× on macOS, and wrap when the next size will not fit |
 | Click the diamond on the desk front | Cycle the eight palettes. Choose Follow the sky separately in the menu |
+| Click the red bookmark | Open or close the usage ledger |
 | Click the lamp, cat or cup | Toggle the light, give pats or take a tea break |
 | Click the green triangle or pause bars | Start or stop the selected station |
 | Click the brass tuning wheel or the scale above it | Advance one station, keeping the current power state |
@@ -39,6 +55,13 @@ Open **Animations** to preview each scene. **Follow Hermes** returns to automati
 | Resting → Deep sleep | After 30 quiet minutes, Hermes tucks in and dreams of a calico curled up on the moon. A room click or fresh Hermes activity wakes her. |
 
 Hermes plays the new handheld games herself, just like the original rabbit game under **Moonboy**. The sleep timer follows Familiar interactions and Hermes activity. It does not monitor system-wide input. Music and automatic idle scenes can continue without resetting it.
+
+<details>
+<summary>Watch Hermes react to a busy night in the library</summary>
+
+![Four animated scenes with Hermes and her calico](docs/gallery/Hermes-chibi-reactions.gif)
+
+</details>
 
 ### Radio
 

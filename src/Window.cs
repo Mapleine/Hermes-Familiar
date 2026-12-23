@@ -88,6 +88,7 @@ namespace Moonleaf
         static extern bool SetProp(IntPtr window, string name, IntPtr value);
         [DllImport("user32", CharSet = CharSet.Unicode)]
         static extern IntPtr RemoveProp(IntPtr window, string name);
+        Ledger ledger;
         bool connect = true, forwarding;
         void SyncForwarding(bool closing = false)
         {
@@ -107,6 +108,7 @@ namespace Moonleaf
             {
                 if (IsHandleCreated) RemoveProp(Handle, Letter.Forwarding);
                 forwarding = false;
+                if (ledger != null && !ledger.IsDisposed) ledger.Close();
                 activity = new Activity();
                 seenRequests = 0;
                 letterLive = questionLive = false;
@@ -1005,7 +1007,7 @@ namespace Moonleaf
         {
             radio = new Radio(sound);
             smoke = args.Length > 0 && args[0] == "--smoke";
-            Text = "Hermes-chan · Moonleaf Library";
+            Text = smoke ? "Moonleaf smoke test" : Letter.Title;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = !smoke;
             if (!smoke)
@@ -1080,6 +1082,16 @@ namespace Moonleaf
                             break;
                         }
                     ResizeLibrary(next, true);
+                }
+                else if (Math.Abs(LocalX(e.X)-128)<=7 && LocalY(e.Y)>=124 && LocalY(e.Y)<=151)
+                {
+                    if (ledger != null && !ledger.IsDisposed) ledger.Close();
+                    else
+                    {
+                        string home = Path.GetDirectoryName(Path.GetDirectoryName(tail.Path));
+                        ledger = new Ledger(forwarding && home != null ? Path.Combine(home, "state.db") : null);
+                        ledger.Show(this);
+                    }
                 }
                 else if (Math.Abs(LocalX(e.X)-88)<=9 && Math.Abs(LocalY(e.Y)-132)<=9)
                     SetPalette(sound.Theme >= Library.Automatic ? 0 : (sound.Theme + 1) % Library.Automatic);

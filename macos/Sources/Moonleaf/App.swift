@@ -114,6 +114,30 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lamp: Bool?
     private var lastActive = Date()
     private var forwarding: FileLock?
+    private var ledgerPanel: NSPanel?
+
+    private func showLedger() {
+        if let panel = ledgerPanel, panel.isVisible { panel.orderOut(nil); return }
+        let page = LedgerPage(frame: NSRect(x: 0, y: 0, width: 384, height: 296))
+        let panel = NSPanel(contentRect: page.frame, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        panel.title = "Moonleaf Ledger"
+        panel.isReleasedWhenClosed = false
+        panel.level = window.level
+        panel.contentView = page
+        page.refresh = { [weak self, weak page] in
+            guard let self = self, self.forwarding != nil else {
+                page?.rows = [("Offline", "Turn on Connect to Hermes")]
+                return
+            }
+            let home = URL(fileURLWithPath: self.hermesLog).deletingLastPathComponent().deletingLastPathComponent()
+            page?.rows = Ledger.rows(home.appendingPathComponent("state.db").path)
+        }
+        ledgerPanel = panel
+        page.refresh?()
+        panel.center()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
     private var lettersUp = false
 
     static func shouldSleep(_ quiet: TimeInterval) -> Bool { quiet >= 1800 }
@@ -130,6 +154,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             tail = Tail(hermesLog)
             #endif
         } else {
+            ledgerPanel?.close()
             forwarding?.unlock()
             forwarding = nil
             tail = nil
@@ -321,6 +346,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             cycleLibraryScale()
             return
         }
+        if (121...135).contains(x) && (124...151).contains(y) { showLedger(); return }
         if abs(x - 88) <= 9 && abs(y - 132) <= 9 {
             setTheme(options.theme >= Library.automaticTheme ? 0 : (options.theme + 1) % Library.automaticTheme)
             return

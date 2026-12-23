@@ -1,3 +1,13 @@
+# Hermes Familiar 1.6.0
+
+Open the red bookmark on the desk to check your latest Hermes session on Windows and macOS. Click the ledger page for a fresh reading. The last prompt size sits beside the context limit. Cache reads are session totals. Estimated costs are labeled, and missing prices appear as unknown.
+
+This release includes the five scenes and three radio stations from 1.5.0. Extract your platform ZIP before opening it. Windows builds are unsigned. The Apple silicon app is ad-hoc signed and requires macOS 13 or newer.
+
+Builders can use tools/Stage-Release.ps1 to build and test in a separate folder while their library stays open.
+
+---
+
 # Hermes Familiar 1.5.0
 
 Hermes packs for a trip, plays two new games and falls asleep under a star quilt after 30 quiet minutes. Pip now has help from two winged post chicks. All five scenes join the Windows and Mac menus.

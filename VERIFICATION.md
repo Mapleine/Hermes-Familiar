@@ -1,3 +1,9 @@
+# Familiar 1.6.0 verification
+
+Windows built the matched pair in a separate directory and rendered the ledger against a synthetic SQLite session with an estimated cost, prompt size, context limit and cache hits. The Apple silicon release build passed strict ad-hoc signature verification and the 18-track audio check with the unchanged 1.5.0 radio recordings. Live billing accuracy and the Mac ledger UI were not tested.
+
+## Earlier verification records
+
 # Familiar 1.5.0 verification
 
 ## Windows
