@@ -27,6 +27,21 @@ enum Cmd {
         print("\(id) \(digest) deny")
     }
 
+    static func showLive(_ card: LetterCard, session: String, run: () -> Void) -> Bool {
+        guard FileLock.session() == session else { return false }
+        let watch = Timer(timeInterval: 0.2, repeats: true) { [weak card] timer in
+            guard FileLock.session() == session else {
+                timer.invalidate()
+                card?.close()
+                return
+            }
+        }
+        RunLoop.main.add(watch, forMode: .common)
+        defer { watch.invalidate() }
+        run()
+        return FileLock.session() == session
+    }
+
     static func letter(demo: Bool, allowSession: Bool) -> Int32 {
         guard !demo else {
             let app = NSApplication.shared
@@ -46,6 +61,7 @@ enum Cmd {
               let command = decodeBase64(cB64), let reason = decodeBase64(rB64),
               let surface = decodeBase64(sB64) else { return 2 }
 
+        guard let opening = FileLock.session() else { return 2 }
         let started = Date()
         let budget = Int(timeout) - 1
         guard let desk = FileLock(path: FileLock.reviewDesk) else {
@@ -66,7 +82,7 @@ enum Cmd {
             _ = flag?.tryLock()
             let card = ApprovalCard(anchor: nil, command: command, description: reason,
                                     surface: surface, seconds: remaining, demo: false, allowSession: allowSession)
-            card.runModal()
+            guard showLive(card, session: opening, run: card.runModal) else { return 2 }
             session = allowSession && card.session
             approved = card.approved && Date().timeIntervalSince(started) < Double(budget)
             flag?.unlock()
@@ -109,6 +125,7 @@ enum Cmd {
             pages.append(QuestionPage(title: title, choices: choices, multi: multiRaw == "1"))
         }
 
+        guard let opening = FileLock.session() else { return 2 }
         let started = Date()
         guard let desk = FileLock(path: FileLock.questionDesk), desk.lock(timeout: Double(timeout) - 1) else {
             return 0
@@ -122,7 +139,7 @@ enum Cmd {
             let flag = FileLock(path: FileLock.questionOpen)
             _ = flag?.tryLock()
             if let card = try? QuestionCard(anchor: nil, seconds: remaining, pages: pages) {
-                card.runModal()
+                guard showLive(card, session: opening, run: card.runModal) else { return 2 }
                 submitted = card.submitted
             }
             flag?.unlock()

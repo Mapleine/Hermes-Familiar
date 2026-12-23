@@ -38,6 +38,23 @@ func testControls() {
         return Date().timeIntervalSince(start)
     }
 
+    let connectionMenu = NSMenu()
+    controller.menuNeedsUpdate(connectionMenu)
+    let link = connectionMenu.item(withTitle: "Connect to Hermes")!
+    let firstOpening = FileLock.session()
+    precondition(firstOpening != nil)
+    NSApp.sendAction(link.action!, to: link.target, from: link)
+    precondition(FileLock.session() == nil && !Options().letters)
+    NSApp.sendAction(link.action!, to: link.target, from: link)
+    precondition(FileLock.session() != nil && FileLock.session() != firstOpening && Options().letters)
+    print("PASS forwarding disconnect and fresh opening")
+
+    controller.testQuiet(1801)
+    precondition(controller.testMood == .resting && controller.testVariant == 3)
+    controller.testQuiet(1790)
+    precondition(controller.testMood == .idle)
+    print("PASS simulated quiet interval enters and leaves deep sleep")
+
     // Every room click must begin at the first frame of its pose, keep that
     // pose, and finish on its own within the intended 3.3 second reaction.
     func reaction(_ name: String, _ x: Int, _ y: Int, _ mood: Mood) {
@@ -163,10 +180,18 @@ func testControls() {
     controller.menuNeedsUpdate(shelfMenu)
     let shelfTitles = shelfMenu.item(withTitle: "Animations")!.submenu!
         .item(withTitle: "On the shelf")!.submenu!.items.map { $0.title }
-    precondition(shelfTitles.count == 8 && shelfTitles.last == "Moonboy",
+    precondition(shelfTitles.count == 10 && shelfTitles.last == "Pearl Dive",
                  "On the shelf menu missing Moonboy: \(shelfTitles)")
     preview("On the shelf", "Calico scarf", mood: .idle, variant: 6)
     preview("On the shelf", "Moonboy", mood: .idle, variant: 7)
+
+    preview("On the shelf", "Pancake Paws", mood: .idle, variant: 8)
+    preview("On the shelf", "Pearl Dive", mood: .idle, variant: 9)
+    preview("Delegation", "Pip & the post chicks", mood: .delegating, variant: 1)
+    preview("Network & SSH", "Bon voyage", mood: .traveling, variant: 0)
+    preview("Resting", "Deep sleep", mood: .resting, variant: 3)
+    precondition(!AppController.shouldSleep(1799.9) && AppController.shouldSleep(1800))
+    precondition(Activity.category("ssh_exec") == .traveling)
 
     // The computer-use previews share the same path with a single pose.
     let computerMenu = NSMenu()
@@ -209,18 +234,18 @@ func testControls() {
 
     controller.options.volume = 0
     tap(9, 102)
-    precondition(!controller.radio.isPlaying && controller.options.station == 1)
+    precondition(!controller.radio.isPlaying && controller.options.station == 2)
     precondition(controller.testPinned == nil && controller.testMood == .idle)
     tap(-5, 99)
     precondition(controller.radio.isPlaying)
     precondition(controller.testPinned == nil && controller.testMood == .idle)
-    for station in [2, 3, 0, 1] {
+    for station in [0, 1, 2] {
         tap(9, 102)
         precondition(controller.radio.isPlaying && Options().station == station)
         precondition(controller.radio.label.hasPrefix(RadioChannel.names[station] + " · 01"))
     }
     controller.radio.previous()
-    precondition(controller.radio.label.contains(" · 05"))
+    precondition(controller.radio.label.contains(" · 06"))
     controller.radio.next()
     precondition(controller.radio.label.contains(" · 01"))
     tap(-5, 99)

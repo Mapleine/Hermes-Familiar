@@ -93,7 +93,7 @@ final class CompanionWindow: NSWindow {
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let options = Options()
     let art = Library()
-    let activity = Activity()
+    private(set) var activity = Activity()
     let signals = Signals()
     let radio = Radio()
 
@@ -112,7 +112,44 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let desk = Desk()
     private var chosenPose: Int?
     private var lamp: Bool?
+    private var lastActive = Date()
+    private var forwarding: FileLock?
     private var lettersUp = false
+
+    static func shouldSleep(_ quiet: TimeInterval) -> Bool { quiet >= 1800 }
+
+    private func syncForwarding() {
+        let enabled = options.letters && window.isVisible && !window.isMiniaturized && !NSApp.isHidden
+        if enabled == (forwarding != nil) { return }
+        if enabled {
+            guard let lock = FileLock(path: FileLock.forwarding), lock.tryLock() else { return }
+            guard lock.beginSession() else { lock.unlock(); return }
+            forwarding = lock
+            signals.poll(Activity(), Date.timeIntervalSinceReferenceDate)
+            #if !FAMILIAR_TEST
+            tail = Tail(hermesLog)
+            #endif
+        } else {
+            forwarding?.unlock()
+            forwarding = nil
+            tail = nil
+            activity = Activity()
+            lettersUp = false
+        }
+        desk.setEnabled(enabled)
+    }
+
+    @objc private func toggleForwarding() {
+        options.letters.toggle()
+        options.save()
+        step()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        forwarding?.unlock()
+        forwarding = nil
+        desk.setEnabled(false)
+    }
     private var lastMood: Mood = .idle
     private var tail: Tail?
 
@@ -161,9 +198,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.menu = menu
         statusItem = item
 
-        #if !FAMILIAR_TEST
-        if FileManager.default.fileExists(atPath: hermesLog) { tail = Tail(hermesLog) }
-        #endif
         radio.onChange = { [weak self] in self?.refreshRadioState() }
 
         let t = Timer(timeInterval: 0.30, repeats: true) { [weak self] _ in self?.step() }
@@ -185,9 +219,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let now = Date()
         let stamp = now.timeIntervalSinceReferenceDate
 
+        syncForwarding()
+        let before = activity.count
         if tick % 2 == 1, let tail { tail.poll(activity, stamp) }
-        if tick % 2 == 0 { signals.poll(activity, stamp) }
-        if tick % 4 == 0 {
+        if forwarding != nil && tick % 2 == 0 { signals.poll(activity, stamp) }
+        if forwarding != nil && tick % 4 == 0 {
             lettersUp = FileLock.isOpen(FileLock.letterOpen) || FileLock.isOpen(FileLock.questionOpen)
         }
 
@@ -199,7 +235,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !summoned { summonFrame = 0 }
         else if scene?.mood == .delegating { summonFrame = frame }
         var mood = summoned ? Mood.delegating : (desk.mood ?? reaction)
-        if reaction == .approval { mood = .approval }
+        if before != activity.count || summoned || desk.mood != nil || reaction == .approval || lettersUp { lastActive = now }
         
         if let p = pinned, now < p.expires { mood = p.0 } else if pinned != nil { pinned = nil }
 
@@ -207,7 +243,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             chosenPose = nil
             pinnedPose = nil
         }
-        if lettersUp && options.letters { mood = .approval }
+        if lettersUp || reaction == .approval { mood = .approval }
+        let sleeping = mood == .idle && pinned == nil && Self.shouldSleep(now.timeIntervalSince(lastActive))
+        if sleeping { mood = .resting }
         if desk.mood == .permission { mood = .permission }
         if !window.isVisible { schedule(interval: 0.30); return }
         if mood != lastMood {
@@ -219,6 +257,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // screenshots are reproducible between builds.
         art.variant = poses <= 1 ? 0 : Int(now.timeIntervalSince1970 / 90) % poses + variantSeed % poses
         art.variant %= poses
+        if sleeping { art.variant = 3 }
+        if mood == .delegating { art.variant = 0 }
         if pinned?.0 == mood, let chosenPose {
             art.variant = chosenPose
         } else if pinned?.0 == mood {
@@ -236,7 +276,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         art.lampOn = lamp ?? !isNight(now)
         art.shift = 0
 
-        let still = (mood == .idle && art.variant != 7) || mood == .resting
+        let still = (mood == .idle && art.variant < 7 && art.variant != 5) || mood == .resting
         // Like ChangeScene/Peek on Windows, a new scene or pose starts at frame
         // zero. Without this a click reaction resumed the global counter at an
         // arbitrary phase and looped mid-gesture instead of playing in full.
@@ -276,6 +316,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Interaction
 
     func click(x: Int, y: Int, right: Bool) {
+        lastActive = Date()
         if abs(x - 88) <= 10 && abs(y + 17) <= 10 {
             cycleLibraryScale()
             return
@@ -329,6 +370,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func tune(_ delta: Int) {
+        lastActive = Date()
         let count = RadioChannel.names.count
         options.station = (options.station + delta + count) % count
         options.save()
@@ -354,6 +396,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func hideLibrary() {
         window.orderOut(nil)
+        syncForwarding()
         statusItem?.button?.appearsDisabled = true
     }
 
@@ -413,6 +456,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
 
+        let link = menu.addItem(withTitle: "Connect to Hermes", action: #selector(toggleForwarding), keyEquivalent: "")
+        link.target = self
+        link.state = options.letters ? .on : .off
         menu.addItem(desk.menuItem())
         let top = menu.addItem(withTitle: "Always on top", action: #selector(toggleTop), keyEquivalent: "")
         top.target = self
@@ -493,14 +539,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let m = Mood(rawValue: i) else { continue }
             let count = Library.poseCount(m)
             let group = NSMenu()
-            if count > 1 { animMenu.addItem(withTitle: name, action: nil, keyEquivalent: "").submenu = group }
+            if !m.computer { animMenu.addItem(withTitle: name, action: nil, keyEquivalent: "").submenu = group }
             for v in 0..<count {
-                let title = count == 1 ? name : Library.poseTitle(i, v)
+                let title = m.computer ? name : Library.poseTitle(i, v)
                 let item = NSMenuItem(title: title, action: #selector(playMood(_:)), keyEquivalent: "")
                 item.target = self
                 item.representedObject = [i, v]
                 item.state = (pinned?.0 == m && chosenPose == v) ? .on : .off
-                (m.computer ? computer : count == 1 ? animMenu : group).addItem(item)
+                (m.computer ? computer : group).addItem(item)
             }
         }
         animMenu.addItem(withTitle: "Computer use", action: nil, keyEquivalent: "").submenu = computer
@@ -600,6 +646,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func playMood(_ sender: NSMenuItem) {
         guard let pair = sender.representedObject as? [Int], pair.count == 2,
               let m = Mood(rawValue: pair[0]) else { return }
+        lastActive = Date()
         pinned = (m, Date().addingTimeInterval(8))
         chosenPose = pair[1]
         pinnedPose = nil
@@ -639,6 +686,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 #if FAMILIAR_TEST
 extension AppController {
+    func testQuiet(_ seconds: Double) { lastActive = Date().addingTimeInterval(-seconds); step() }
     var testPinned: Mood? { pinned?.mood }
     var testMood: Mood { lastMood }
     var testVariant: Int { art.variant }

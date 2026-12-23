@@ -1,4 +1,4 @@
-# Familiar on Windows · 1.4.1
+# Familiar on Windows · 1.5.0
 
 ## Getting started on Windows
 
@@ -8,7 +8,7 @@ The companion watches the local Hermes log by default. For a different location,
 
 ### Upgrading a curated installation
 
-Close Familiar and finish any open letters. From a separately extracted build, run `./Update-Familiar.ps1 -InstallDir "C:\path\to\installed\library"` in PowerShell. The updater looks for `plugins\moonleaf-cues` under `HERMES_HOME`, then the default Windows profile if no override is set. Use `-PluginDir` for a different plugin location. It checks the build’s paired SHA-256 hashes and synchronizes the portable and installed helpers automatically, even if the installed helper is missing. Without an installed plugin it updates only the portable library. Use this updater for every upgrade. Copying just the main executable skips helper synchronization. The rollback backup preserves the three retired 1.0.0 tracks and any original preview archive under `before\Radio`. Keep this backup if you want those recordings. Unknown tracks block the update. Keep any additional personal tracks separately. Configuration and preferences stay in place.
+Close Familiar and finish any open letters. From a separately extracted build, run `./Update-Familiar.ps1 -InstallDir "C:\path\to\installed\library"` in PowerShell. The updater looks for `plugins\moonleaf-cues` under `HERMES_HOME`, then the default Windows profile if no override is set. Use `-PluginDir` for a different plugin location. It checks the build’s paired SHA-256 hashes and synchronizes the portable and installed helpers automatically, even if the installed helper is missing. Without an installed plugin it updates only the portable library. Use this updater for every upgrade. Copying just the main executable skips helper synchronization. The rollback backup preserves the previous radio collection and any recognized original preview archive under `before\Radio`. Keep this backup if you want those recordings. Unknown tracks block the update. Keep any additional personal tracks separately. Configuration and preferences stay in place.
 
 For rollback, close Familiar and finish any open letters, then double-click **Restore.cmd** inside the timestamped **Familiar-backup** directory under the installed library. Rollback checks for changed files before restoring. Restart Hermes when convenient to reload Python cue changes. Each new approval starts the helper from disk.
 
@@ -34,12 +34,14 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
-| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 57 scenes |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 62 scenes |
 | Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
 
-The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. While the library is running, including hidden in the tray, approvals use the Moonleaf helper. If the library is closed, Hermes returns to its built-in approval prompt.
+The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. **Connect to Hermes** controls log activity, tool cues, live approvals and questionnaires. Hiding, minimizing, pausing, closing or disconnecting the library stops forwarding. New approvals can use the configured built-in fallback. Check unanswered questions in Hermes. **Show review reminders** only controls log-based reminders.
+
+For an existing Mac desk setup, replace the old standalone console with the optional one in this package. Start it from the Windows folder with **python optional/MacDesk.py your-ssh-alias**. An identity file may follow the host. It needs Python 3 with Tk, a known SSH host and the bundled relay installed with the Mac desk plugin. It waits for a connected library before starting SSH, drops queued answers on disconnect and reconnects on return. Close the console to stop reconnecting. No machine address or key ships in the package.
 
 ## A change of colors
 
@@ -55,16 +57,15 @@ Click the green triangle to tune in. The dial lights up and notes float out of t
 
 Choose a channel from the Radio menu or use the mouse wheel over the radio. If music is playing, changing the station starts its first track. If the radio is off, it remembers the station for next time. Each station loops independently. Watch the calico during a long listening session.
 
-Each channel uses its matching folder under **Radio**. Track numbers follow filename order. New installations start on Cometline Sessions. Upgrades retain your selected station by name.
+Each channel uses its matching folder under **Radio**. Track numbers follow filename order. New installations start on Cometline. Previous Cometline Sessions choices map to Cometline. Moonleaf Radio and Blue Harbor map to Blue Haven. Astral Circuit maps to Endless Fantasy.
 
 | Channel | Playlist |
 | --- | --- |
-| 01 · Cometline Sessions | Starfall Foundry · Glittering Stasis · Pioneer Horizon · Aurora Turnstile · Cometline Home |
-| 02 · Moonleaf Radio | Calico Cafe · Waltz of the Paper Birds · Mothlight Ruins · Brasswing Express · Lanterns on the Lake |
-| 03 · Blue Harbor | Starboard Arcade · Blue Hour Tram · Glass Elevator · Last Ferry Home · Sea Glass at Dawn |
-| 04 · Astral Circuit | Orbital Bazaar · Moonstone Relay · Cloudsea Customs · Last Lift to Lyra · Perihelion Hop |
+| 01 · Blue Haven | Pioneer Horizon · Waltz of the Paper Birds · Kitepost Express · The Skywhale Ferry · Mothlight Ruins · Crystal Vow |
+| 02 · Cometline | Starfall Foundry · Cobalt Bazaar · Velvet Observatory · Marmalade Market · Cloudsea Customs · Cometline Home |
+| 03 · Endless Fantasy | Ashlight Procession · Azure Meridian · Reprise · Crimson Vanguard · The Sleeping Compass · A Light Left On |
 
-Cometline Sessions is Hermes-chan’s guest station. Blue Harbor closes with electric keys in 6/8. Astral Circuit finishes with a syncopated FM duet in C Dorian. For a personal collection choose **Radio → Choose MIDI folder**. Stop and restart playback to rescan. Selecting a station returns to its bundled tracks.
+Crystal Vow uses 24 kHz stereo 16-bit PCM in a canonical WAV container. For a personal collection choose **Radio → Choose MIDI folder**. Stop and restart playback to rescan. Selecting a station returns to its bundled tracks.
 
 The built-in stereo synthesizer streams audio locally. It uses a small set of timbres, so a MIDI file may sound different from a full General MIDI module. It supports Standard MIDI formats 0 and 1 with beat-based timing, tempo changes, programs, sustain, velocity, volume, pan, expression and pitch bend. Unsupported or damaged files are skipped. It looks in the selected folder only, up to 4,096 files. Individual tracks are limited to 8 MiB, 256 tracks per file, 300,000 events and one hour. If playback stops, check the Radio menu for status and reselect a local folder.
 
@@ -156,7 +157,7 @@ Use **−** and **+** in the upper right of an open letter, or press **Ctrl + mi
 
 **Letters and sounds → Letters → Chime** offers Maple bells, Felt piano, Bamboo drops, Stardust and Silent. Selecting a sound previews it. The default is Maple bells at 35% of its soft maximum. The chime and radio have independent volume controls. Neither changes Windows volume. The companion and approval helper share these preferences in `%USERPROFILE%\AppData\Local\MoonleafMini\sound.txt`.
 
-Canary's `register_approval_transport` interface can replace the usual presenter for eligible command and code approvals while Moonleaf is running. The helper opens next to the library (or near the screen edge when it is hidden in the tray). Closing the library returns Hermes to its built-in approval prompt. Drag its top bar to move it. Read both the command and reason, and scroll for longer text. The host redacts sensitive values, but details may still be private.
+Canary's `register_approval_transport` interface can replace the usual presenter for eligible command and code approvals while the library is visible and connected. The helper opens next to the library. With the built-in fallback configured, new approvals return to Hermes while disconnected. Drag its top bar to move it. Read both the command and reason, and scroll for longer text. The host redacts sensitive values, but details may still be private.
 
 - **Review in Hermes** brings Canary forward for context. The letter stays open and the countdown continues. Return to the letter to make your decision.
 - **Approve once** is for that one request only. The button becomes available after a brief delay to reduce accidental clicks.
@@ -203,9 +204,9 @@ This early version predates the larger window, desk radio and palette collection
 
 Clone this repository or extract the source ZIP and run `Build.ps1` from Windows PowerShell or PowerShell 7. It builds the companion and the letter helper in the source folder. This does not install or enable anything in Hermes. Run `Test.ps1` with Python 3 available to check the parser, bridge and rendering. The test log is temporary.
 
-The 20 MIDI files and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
+The 17 MIDI files, one radio WAV and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 57 scenes in 2,736 renders, eight palettes, 288 weather comparisons, all 20 scores, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 62 scenes in 2,976 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 
@@ -213,7 +214,7 @@ Run `python -B live_test.py <Hermes-workspace> <moonleaf-cues-folder>` for pract
 
 ## Credits and licensing
 
-Created by Maple (Mapleine) at Moonleaf Atelier with Astra, Aster and Hermes-chan. Special thanks to Hermes-chan for the five Cometline Sessions pieces and the Console Weather v2 masters behind the environmental audio.
+Created by Maple (Mapleine) at Moonleaf Atelier with Astra, Aster and Hermes-chan. Special thanks to Hermes-chan for the Cometline music and the Console Weather v2 masters behind the environmental audio.
 
 The application, letter helper and integration plugin are [MIT licensed](../LICENSE). [Creative asset terms](../ASSET-LICENSE.md) cover separately protectable art, designs, animation, music, soundscapes and branding, including expressive content encoded in source. Enjoy them in Familiar and share screenshots, recordings and showcases. Separate redistribution, commercial exploitation and reuse in unrelated projects require appropriate rights. No rights are claimed in unprotectable AI output.
 

@@ -12,7 +12,7 @@ struct MoodCue: RawRepresentable {
     // Keep byte indices in sync with the macOS moonleaf-cues plugin.
     static let names = ["Thinking", "Downloading", "Writing", "Reading", "Researching",
                         "Composing", "Painting", "PixelArt", "Sculpting",
-                        "Reflecting", "Learning", "Remembering", "Delegating", "DelegationEnd"]
+                        "Reflecting", "Learning", "Remembering", "Delegating", "DelegationEnd", "Traveling"]
     let rawValue: Int
     init(rawValue: Int) { self.rawValue = rawValue }
 }
@@ -83,6 +83,7 @@ final class Activity {
 
     static func category(_ name: String) -> Mood {
         let n = name.lowercased()
+        if RegexCache.test(#"(?:^|[_.:-])(?:ssh|scp|sftp|rsync|network|remote_exec|remote_shell|port_forward|tunnel)(?:$|[_.:-])"#, n) { return .traveling }
         if n == "delegate_task" || n == "spawn_agent" || n == "subagent" { return .delegating }
         if n == "computer_use" || n == "computer_use_run_steps" { return .processing }
         if studyKind(n) >= 0 { return .study }
@@ -112,8 +113,10 @@ final class Activity {
         busy = m == .complete ? 0 : now + 90
         // A generic completion often follows a more specific tool-start event.
         if (last == .composing || last == .art) && now < until && (m == .writing || m == .thinking) { return }
+        if last == .traveling && now < until && m == .writing { return }
         if m == .thinking && now < until && last != .complete && last != .approval && last != .idle { return }
         last = m
+        if m == .traveling { until = now + 8; return }
         until = now + (m == .study ? (start ? 60 : 6)
                         : m == .art ? (start ? 90 : 5)
                         : m == .composing ? 28
@@ -386,7 +389,7 @@ final class Signals {
             case "Sculpting":
                 a.cue(.art, now, start: true, pose: 2)
             default:
-                let map: [String: Mood] = ["Thinking": .thinking, "Downloading": .downloading,
+                let map: [String: Mood] = ["Traveling": .traveling, "Thinking": .thinking, "Downloading": .downloading,
                                            "Writing": .writing, "Reading": .reading,
                                            "Researching": .researching, "Composing": .composing]
                 if let m = map[name] { a.cue(m, now, start: true) }

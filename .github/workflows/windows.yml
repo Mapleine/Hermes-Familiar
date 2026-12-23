@@ -27,6 +27,12 @@ jobs:
           if ($LASTEXITCODE) { throw "Window test build failed" }
           .\window_test.exe
           if ($LASTEXITCODE) { throw "Control check failed" }
+          & $compiler /nologo /target:exe /optimize+ /out:presence_test.exe /main:PresenceTest presence_test.cs src\*.cs
+          if ($LASTEXITCODE) { throw "Presence test build failed" }
+          .\presence_test.exe
+          if ($LASTEXITCODE) { throw "Presence test failed" }
+          python test_forwarding.py
+          if ($LASTEXITCODE) { throw "Forwarding test failed" }
           python test_bridge.py
           if ($LASTEXITCODE) { throw "Cue test failed" }
       - uses: actions/upload-artifact@v4
@@ -77,11 +83,11 @@ jobs:
         with:
           name: verified-packages
           path: dist
-      - name: Publish verified Familiar 1.4.1
+      - name: Publish verified Familiar 1.5.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(cat VERSION)" = 1.4.1
+          test "$(cat VERSION)" = 1.5.0
           (cd dist && sha256sum -c SHA256SUMS)
           sed '/^---$/,$d' RELEASE-NOTES.md > notes.md
-          gh release create v1.4.1 dist/* --target "$GITHUB_SHA" --title "Hermes Familiar 1.4.1" --notes-file notes.md
+          gh release create v1.5.0 dist/* --target "$GITHUB_SHA" --title "Hermes Familiar 1.5.0" --notes-file notes.md

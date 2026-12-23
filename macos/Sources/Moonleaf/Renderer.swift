@@ -15,7 +15,7 @@ final class DotNetRandom {
 
     init(_ seed: Int) {
         let subtraction: Int = (seed == Int(Int32.min)) ? Int(Int32.max) : abs(seed)
-        var mj = DotNetRandom.MBIG - (subtraction % DotNetRandom.MBIG)
+        var mj = 161_803_398 - subtraction
         seedArray[55] = mj
         var mk = 1
         for i in 1..<55 {
@@ -36,12 +36,12 @@ final class DotNetRandom {
     private func internalSample() -> Int {
         var locINext = inext
         var locINextp = inextp
-        var retVal = seedArray[locINext] &- seedArray[locINextp]
         locINext += 1
         if locINext >= 56 { locINext = 1 }
         locINextp += 1
         if locINextp >= 56 { locINextp = 1 }
-        if retVal == -0x80000000 { retVal = 0x7FFFFFFF }
+        var retVal = seedArray[locINext] &- seedArray[locINextp]
+        if retVal == DotNetRandom.MBIG { retVal -= 1 }
         if retVal < 0 { retVal = retVal &+ 0x7FFFFFFF }
         seedArray[locINext] = retVal
         inext = locINext
@@ -77,7 +77,7 @@ final class DotNetRandom {
 
 enum Mood: Int, CaseIterable {
     case idle, reading, researching, thinking, downloading, writing, composing,
-         approval, complete, error, resting, tea, pet, hello, art, study, pointer, typing, processing, permission, delegating
+         approval, complete, error, resting, tea, pet, hello, art, study, pointer, typing, processing, permission, delegating, traveling
     var computer: Bool { rawValue >= Mood.pointer.rawValue && rawValue <= Mood.permission.rawValue }
 }
 

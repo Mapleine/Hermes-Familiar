@@ -22,6 +22,8 @@ class WindowTest
     [STAThread] static void Main()
     {
         Application.EnableVisualStyles();
+        typeof(Options).GetField("file", BindingFlags.Static | BindingFlags.NonPublic)
+            .SetValue(null, System.IO.Path.GetFullPath("tmp-window-test.txt"));
         foreach (string choice in new[] {"Approve once","This session","Deny"})
         using (var card=new Letter(Rectangle.Empty,"Sample","Practice only","Practice",8,true,allowSession:true))
         {
@@ -56,7 +58,7 @@ class WindowTest
             var sound=Field<Options>(form,"sound");
             int station=sound.Station;
             Click(form,9,102);
-            if(sound.Station!=(station+1)%4 || Field<Radio>(form,"radio").Playing) throw new Exception("dial");
+            if(sound.Station!=(station+1)%Radio.Channels.Length || Field<Radio>(form,"radio").Playing) throw new Exception("dial");
             int scale=Field<int>(form,"scale");
             var wheel=new MouseEventArgs(MouseButtons.None,0,(9+Library.X)*scale/2,(102+Library.Y)*scale/2,120);
             typeof(Control).GetMethod("OnMouseWheel",Private).Invoke(form,new object[]{wheel});
@@ -82,7 +84,8 @@ class WindowTest
             var menu=Field<ContextMenuStrip>(form,"menu");
             var entries=menu.Items.OfType<ToolStripMenuItem>().ToArray();
             Console.WriteLine(String.Join(" / ", entries.Select(i=>i.Text)));
-            if(entries.Length!=8) throw new Exception("root menu");
+            if(entries.Length!=9) throw new Exception("root menu");
+            if (!entries.Any(i=>i.Text=="Connect to Hermes")) throw new Exception("forwarding menu");
             var computer=entries.First(i=>i.Text=="Animations").DropDownItems.OfType<ToolStripMenuItem>()
                 .Single(i=>i.Text=="Computer use");
             var actions=computer.DropDownItems.OfType<ToolStripMenuItem>().ToArray();

@@ -17,6 +17,8 @@ if not hasattr(subprocess, "CREATE_NO_WINDOW") and "--window" not in sys.argv:
 root=Path(sys.argv[1])
 api=module("hermes_test_contract",root/"hermes_cli"/"approval_transport.py")
 plugin=module("moonleaf_test",Path(sys.argv[2])/"__init__.py")
+if "--window" not in sys.argv:
+    plugin._library_running = lambda: 1
 req=api.ApprovalRequest.create(command="Sample only · 月の図書館", description="Practice letter only. No live task.", pattern_key="example",pattern_keys=("example",),session_key="test-only",surface="Library test",allow_session=True,allow_permanent=True,timeout_seconds=6)
 def invoke():
     return api.invoke_approval_transport(plugin.present,req,timeout_seconds=6)

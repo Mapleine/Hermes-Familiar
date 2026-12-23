@@ -154,6 +154,8 @@ namespace Moonleaf
                     var q = pages[i] = new Question { Title=title, Multi=multi, Choices=new string[n] };
                     for(int j=0;j<n;j++) q.Choices[j]=Decode(reader.ReadLine());
                 }
+                IntPtr opening = Opening();
+                if (opening == IntPtr.Zero) return 2;
                 var clock=System.Diagnostics.Stopwatch.StartNew();
                 using(var desk=new Mutex(false,@"Local\Moonleaf_QuestionDesk"))
                 {
@@ -167,7 +169,7 @@ namespace Moonleaf
                         using(var card=new Letter(FindLibrary(),seconds:left,pages:pages))
                         {
                             flag.Set();
-                            try { Application.Run(card); }
+                            try { if (!ShowLive(card, opening)) return 2; }
                             finally { flag.Reset(); }
                             if(!card.Submitted || clock.Elapsed.TotalSeconds>=timeout) return 0;
                             using(var writer=new StreamWriter(Console.OpenStandardOutput(),Encoding.ASCII))

@@ -54,6 +54,24 @@ final class FileLock {
         return tryLock()
     }
 
+    static var forwarding: String { Prefs.dir.appendingPathComponent("forwarding.lock").path }
+
+    // File contents identify the opening. Only an exclusive live lock makes it active.
+    func beginSession() -> Bool {
+        let token = Array(UUID().uuidString.utf8)
+        return ftruncate(fd, 0) == 0 && token.withUnsafeBytes { buf in
+            pwrite(fd, buf.baseAddress!, buf.count, 0) == buf.count
+        }
+    }
+
+    static func session() -> String? {
+        guard let probe = FileLock(path: forwarding),
+              flock(probe.fd, LOCK_SH | LOCK_NB) != 0, errno == EWOULDBLOCK,
+              let value = try? String(contentsOfFile: forwarding, encoding: .utf8),
+              UUID(uuidString: value) != nil else { return nil }
+        return value
+    }
+
     static var reviewDesk: String { Prefs.dir.appendingPathComponent("review.lock").path }
     static var questionDesk: String { Prefs.dir.appendingPathComponent("question.lock").path }
     static var letterOpen: String { Prefs.dir.appendingPathComponent("letter.flag").path }

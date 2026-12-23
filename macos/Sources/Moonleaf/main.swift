@@ -136,12 +136,12 @@ if args.contains("--audio-check") {
                 durs.append("FAILED")
             }
         }
-        valid = valid && files.count == 5
+        valid = valid && files.count == 6
         total += files.count
         print("\(RadioChannel.names[station]): \(files.count) tracks \(durs.joined(separator: " "))")
     }
     print("\(total) tracks total")
-    exit(valid && total == 20 ? 0 : 1)
+    exit(valid && total == 18 ? 0 : 1)
 }
 
 if args.contains("--activity") {
@@ -263,7 +263,7 @@ func sweep() -> Int32 {
         || Library.lightAt(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 0))!) != 4 {
         failures.append("day/night thresholds")
     }
-    if seen.count != 57 { failures.append("distinct scenes \(seen.count) of 57") }
+    if seen.count != 62 { failures.append("distinct scenes \(seen.count) of 62") }
 
     print("\(frames) renders, \(seen.count) distinct scenes, \(failures.count) failures")
     for f in failures.prefix(20) { print("  FAIL \(f)") }

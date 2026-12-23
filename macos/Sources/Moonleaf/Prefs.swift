@@ -41,7 +41,7 @@ final class Options {
     static let libraryScales = [2, 4, 6, 8, 10]
     var tune = 0          // chime choice
     var folder = ""
-    var station = 0
+    var station = 1
     var volume = 50
     var chimeVolume = 35
     var jingleVolume = 60
@@ -76,6 +76,7 @@ final class Options {
         if v.count >= 5 { folder = v[4] }
         if v.count >= 7 {
             station = max(0, min(3, Int(v[5]) ?? 0))
+            station = v.count > 9 && v[9] == "radio-v2" ? min(station, RadioChannel.names.count - 1) : [1, 0, 0, 2][station]
             chimeVolume = max(0, min(100, Int(v[6]) ?? 35))
         }
         if v.count >= 8 { jingleVolume = max(0, min(100, Int(v[7]) ?? 60)) }
@@ -85,7 +86,7 @@ final class Options {
     func save() {
         Prefs.writeLines(Prefs.soundFile, [
             String(theme), String(size), String(tune), String(volume), folder,
-            String(station), String(chimeVolume), String(jingleVolume), letters ? "True" : "False",
+            String(station), String(chimeVolume), String(jingleVolume), letters ? "True" : "False", "radio-v2",
         ])
     }
 }

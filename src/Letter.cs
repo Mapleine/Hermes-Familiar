@@ -103,6 +103,31 @@ namespace Moonleaf
             }
         }
 
+        internal const string Forwarding = "Moonleaf.Forwarding";
+        [DllImport("user32", CharSet = CharSet.Unicode)]
+        static extern IntPtr GetProp(IntPtr window, string name);
+
+        internal static IntPtr Opening()
+        {
+            IntPtr window = FindWindow(null, Title);
+            if (window == IntPtr.Zero || !IsWindowVisible(window) || IsIconic(window)) return IntPtr.Zero;
+            return GetProp(window, Forwarding);
+        }
+
+        // The helper may outlive both its launching hook and the original
+        // window. A new opening must never pick up an earlier queued letter.
+        internal static bool ShowLive(Letter card, IntPtr opening)
+        {
+            if (opening == IntPtr.Zero || Opening() != opening) return false;
+            using (var watch = new System.Windows.Forms.Timer { Interval = 200 })
+            {
+                watch.Tick += delegate { if (Opening() != opening) card.Close(); };
+                watch.Start();
+                Application.Run(card);
+            }
+            return Opening() == opening;
+        }
+
         public static Rectangle FindLibrary()
         {
             var hwnd = FindWindow(null, Title);
@@ -497,6 +522,8 @@ namespace Moonleaf
                 string command = Decode(reader.ReadLine()), reason = Decode(reader.ReadLine()), surface = Decode(reader.ReadLine());
                 if (id.Length != 32 || digest.Length != 64 || timeout < 2 || String.IsNullOrWhiteSpace(command))
                     return 2;
+                IntPtr opening = Opening();
+                if (opening == IntPtr.Zero) return 2;
                 Stopwatch clock = Stopwatch.StartNew();
                 using (var gate = new Mutex(false, @"Local\Moonleaf_ReviewDesk"))
                 {
@@ -519,10 +546,10 @@ namespace Moonleaf
                             using (var card = new Letter(FindLibrary(), command, reason, surface, timeout - (int)Math.Ceiling(clock.Elapsed.TotalSeconds), allowSession: allowSession))
                             {
                                 e.Set();
-                                Application.Run(card);
+                                try { if (!ShowLive(card, opening)) return 2; }
+                                finally { e.Reset(); }
                                 session = allowSession && card.Session && clock.Elapsed.TotalSeconds < timeout;
                                 once = card.Once && clock.Elapsed.TotalSeconds < timeout;
-                                e.Reset();
                             }
                         }
 

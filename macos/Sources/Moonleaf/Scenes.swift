@@ -1,5 +1,5 @@
 // Scenes.swift
-// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 57-scene
+// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 62-scene
 // pose dispatcher). Composition order — body, desk restore, radio, head, props —
 // is preserved exactly so layering matches the Windows build.
 
@@ -23,22 +23,24 @@ extension Library {
         ["Wave", "Flying kiss", "Welcome bow"],
         ["Sunset easel", "Pixel sprout", "Crystal lathe"],
         ["Deep reflection", "Skill sparks", nil],
-        ["Chasing the cursor"], ["Moonlight keys"], ["Counting stars"], ["Sealed with a star"], ["Summon Pip"],
+        ["Chasing the cursor"], ["Moonlight keys"], ["Counting stars"], ["Sealed with a star"], ["Summon Pip", "Pip & the post chicks"], ["Bon voyage"],
     ]
 
     static let moodLabels = [
         "On the shelf", "Reading", "Researching", "Thinking", "Downloading", "Writing",
         "Composing", "Awaiting approval", "Turn complete", "Oops!", "Resting", "Tea break",
-        "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation",
+        "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation", "Network & SSH",
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        return m.computer || m == .delegating ? 1 : m == .idle ? 8 : m == .study ? 2 : 3
+        return m.computer || m == .traveling ? 1 : m == .idle ? 10 :
+            m == .resting ? 4 : m == .study || m == .delegating ? 2 : 3
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
+        if m == Mood.resting.rawValue && v == 3 { return "Deep sleep" }
         if v < 3 { return titles[m][v] ?? "" }
-        return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : "Moonboy"
+        return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : v == 7 ? "Moonboy" : v == 8 ? "Pancake Paws" : "Pearl Dive"
     }
 
     func InkSpillTap(_ x: Int, _ y: Int, _ u: Int) {
@@ -113,7 +115,7 @@ extension Library {
 
     func Animate(_ m: Mood, _ frame: Int, _ ambient: Int) {
         handsDrawn = 0
-        t = frame
+        t = frame + (m == .delegating && variant == 1 ? 58 : 0)
         // A frame can never be drawn without the room plate it restores from.
         if room.count != Library.W * Library.H {
             Room()
@@ -153,7 +155,7 @@ extension Library {
         }
 
         if m == .idle && variant >= 2 { gaze = 1 }
-        if m == .idle && variant == 7 {
+        if m == .idle && variant >= 7 {
             x += Wave(24, 2)
             y += t % 48 >= 39 ? -2 : 1
             gaze = 0
@@ -168,6 +170,7 @@ extension Library {
             y += variant == 0 ? 2 + max(0, Wave(48, 2)) : 1
             gaze = variant == 0 ? 0 : variant == 1 ? Wave(32, 1) : 1
         }
+        if m == .traveling { gaze = t % 48 < 16 ? -1 : 1 }
         var expression = m
         if m == .delegating {
             x -= 7
@@ -195,7 +198,13 @@ extension Library {
 
         Cat(pet, rest, playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == .composing), ambient, m.computer)
         if !tea && !rest { Cup(47, 114) }
-        if m == .delegating { Summon(x); return }
+        if m == .delegating {
+            Summon(x)
+            if variant == 1 || t >= 58 { Couriers() }
+            return
+        }
+        if m == .traveling { BonVoyage(); return }
+        if rest && variant == 3 { DeepSleep(x, y); return }
         if m == .composing { Headphones(x, y) }
         if m == .reading || m == .writing || (m == .researching && variant != 2)
             || (m == .composing && variant == 2) || (m == .thinking && variant == 2)
@@ -657,7 +666,7 @@ extension Library {
                 Bubbles(x, y)
                 break
             }
-            if variant == 7 {
+            if variant >= 7 {
                 Moonboy(x)
                 break
             }

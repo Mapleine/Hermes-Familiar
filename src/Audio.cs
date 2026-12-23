@@ -143,7 +143,7 @@ namespace Moonleaf
         public int Tune = 1, TuneLevel = 35;
         public int Size = 150, Chime = 1, BellLevel = 35, MusicLevel = 50;
         public string Folder = "";
-        public int Station, Theme;
+        public int Station = 1, Theme;
         public static readonly string[] Names =
         {
             "Silent",
@@ -183,9 +183,14 @@ namespace Moonleaf
                     }
                     if (v.Length >= 7)
                     {
-                        Station = Math.Max(0, Math.Min(Radio.Channels.Length-1, int.Parse(v[5])));
+                        Station = Math.Max(0, Math.Min(3, int.Parse(v[5])));
                         // Saved indices 0 and 1 traded places in 1.3.0.
-                        if ((v.Length < 11 || v[10] != "comet-first") && Station < 2) Station = 1 - Station;
+                        if (v.Length < 11 || v[10] != "radio-v2")
+                        {
+                            if ((v.Length < 11 || v[10] != "comet-first") && Station < 2) Station = 1 - Station;
+                            Station = new[] { 1, 0, 0, 2 }[Station];
+                        }
+                        Station = Math.Min(Station, Radio.Channels.Length - 1);
                         Theme = Library.LoadTheme(int.Parse(v[6]), v.Length < 10 || v[9] != "palette-v2");
                     }
                 }
@@ -209,7 +214,7 @@ namespace Moonleaf
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
-                File.WriteAllLines(file, new[] { Size.ToString(), Chime.ToString(), BellLevel.ToString(), MusicLevel.ToString(), Folder, Station.ToString(), Theme.ToString(), Tune.ToString(), TuneLevel.ToString(), "palette-v2", "comet-first" });
+                File.WriteAllLines(file, new[] { Size.ToString(), Chime.ToString(), BellLevel.ToString(), MusicLevel.ToString(), Folder, Station.ToString(), Theme.ToString(), Tune.ToString(), TuneLevel.ToString(), "palette-v2", "radio-v2" });
             }
             catch (IOException)
             {
@@ -353,17 +358,15 @@ namespace Moonleaf
     {
         internal static readonly string[] Channels =
         {
-            "Cometline Sessions",
-            "Moonleaf Radio",
-            "Blue Harbor",
-            "Astral Circuit"
+            "Blue Haven",
+            "Cometline",
+            "Endless Fantasy"
         };
         internal static readonly string[] Genres =
         {
-            "Guest mix by Hermes-chan",
-            "Town & tavern",
-            "After-hours synth",
-            "FM fantasy funk"
+            "Sky ferries & paper birds",
+            "Market lights & jazz",
+            "Orchestral adventures"
         };
         readonly Options options;
         internal static string StationFolder(int channel)
@@ -494,7 +497,7 @@ namespace Moonleaf
             foreach (string name in Directory.EnumerateFiles(path))
             {
                 var ext = Path.GetExtension(name).ToLowerInvariant();
-                if (ext == ".mid" || ext == ".midi")
+                if (ext == ".mid" || ext == ".midi" || ext == ".wav")
                     paths.Add(name);
                 if (paths.Count >= 4096)
                     break;
@@ -528,7 +531,7 @@ namespace Moonleaf
                 try
                 {
                     var files = Tracks(path);
-                    error = files.Length == 0 ? "No MIDI files" : "No playable tracks";
+                    error = files.Length == 0 ? "No playable files" : "No playable tracks";
                     Func<bool> ok = () => playing && version == token;
                     var block = new short[Speaker.Block];
                     int bad = 0, at = files.Length == 0 ? 0 : ((start % files.Length) + files.Length) % files.Length;

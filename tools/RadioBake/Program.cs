@@ -5,8 +5,9 @@ using System.IO;
 using System.Diagnostics;
 using Moonleaf;
 
-foreach (string input in Directory.GetFiles(args[0], "*.mid", SearchOption.AllDirectories))
+foreach (string input in Directory.GetFiles(args[0], "*", SearchOption.AllDirectories))
 {
+    if (Path.GetExtension(input) is not (".mid" or ".wav")) continue;
     string target = Path.ChangeExtension(Path.Combine(args[1], Path.GetRelativePath(args[0], input)), ".m4a");
     Directory.CreateDirectory(Path.GetDirectoryName(target));
     string wav = Path.ChangeExtension(target, ".wav");

@@ -150,8 +150,8 @@ namespace Moonleaf
             for (int i = 0; i < 5; i++)
                 R(5 + i * 2, 92, 1, 2, Playing ? leaf : 0x627682);
             R(5 + 2 * Station, 92, 1, 4, Playing ? red : honey);
-            for (int dot = 0; dot < 4; dot++)
-                R(-10 + 4 * dot, 85, 2, 2, Station == dot ? (Playing ? mint : light) : wood);
+            for (int dot = 0; dot < 3; dot++)
+                R(-9 + 5 * dot, 85, 2, 2, Station == dot ? (Playing ? mint : light) : wood);
             O(9, 102, 4, 4, oak);
             E(9, 101, 3, 3, gold);
             L(9, 101, Playing ? 11 : 7, 99, dk);

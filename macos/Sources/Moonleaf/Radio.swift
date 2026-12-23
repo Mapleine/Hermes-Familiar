@@ -1,7 +1,7 @@
 import AVFoundation
 
 enum RadioChannel {
-    static let names = ["Cometline Sessions", "Moonleaf Radio", "Blue Harbor", "Astral Circuit"]
+    static let names = ["Blue Haven", "Cometline", "Endless Fantasy"]
 
     static func tracks(station: Int) -> [URL] {
         guard names.indices.contains(station) else { return [] }

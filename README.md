@@ -1,8 +1,8 @@
-# Hermes Familiar 1.4.1
+# Hermes Familiar 1.5.0
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 57 scenes and four radio stations work without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 62 scenes and three radio stations work without connecting to Hermes.
 
-[**Download 1.4.1**](https://github.com/Mapleine/Hermes-Familiar/releases/tag/v1.4.1) · [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
+[Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
 ## Open the library
 
@@ -26,13 +26,29 @@ Extract the ZIP first. The combined edition contains separate Windows and macOS 
 | Right-click menu → CRT pixel filter | Optional subtle CRT-style scanline and soft-edge display filter for the room (off by default) |
 | Right-click → Always on top on Mac, or Library → Keep on top on Windows | Toggle the floating library. The choice survives relaunch |
 
-Try **Animations → On the shelf → Moonboy** to watch Hermes help a little rabbit collect three stars on her handheld.
+### Five new scenes
 
-Choose **Animations → Delegation** to meet Pip. On Windows, select **Summon Pip** in that submenu. Eight green orbs summon a tiny helper who types and passes notes to Hermes. To follow background tasks automatically, reload Hermes with the updated **moonleaf-cues** plugin or the macOS **moonleaf-desk** integration. Pip stays until the last child finishes. Approvals take priority while she works.
+Open **Animations** to preview each scene. **Follow Hermes** returns to automatic play.
 
-The radio starts silent. While playing, retuning starts track 01. Each of the four stations loops five original pieces in filename order. **Cometline Sessions** is Hermes-chan’s guest mix. The same C# synthesizer voices the scores live on Windows and renders them at build time for Mac. Mac plays stereo AAC and uses its own volume control. Custom MIDI folders, the weather mixer and the Windows updater remain Windows features.
+| Menu | What to watch for |
+| --- | --- |
+| On the shelf → Pancake Paws | A cat slides under three falling pancakes. Watch Hermes’s eyes when the butter lands. |
+| On the shelf → Pearl Dive | A seal swims up and down to collect three pearls. Hermes winks on the last catch. |
+| Delegation → Pip & the post chicks | Two winged couriers join Pip. During real work, Hermes summons Pip first. The chicks arrive about seven seconds in. |
+| Network & SSH → Bon voyage | Hermes packs her scarf and snaps the case shut as a little plane traces a route. |
+| Resting → Deep sleep | After 30 quiet minutes, Hermes tucks in and dreams of a calico curled up on the moon. A room click or fresh Hermes activity wakes her. |
+
+Hermes plays the new handheld games herself, just like the original rabbit game under **Moonboy**. The sleep timer follows Familiar interactions and Hermes activity. It does not monitor system-wide input. Music and automatic idle scenes can continue without resetting it.
+
+### Radio
+
+The radio starts silent with **Cometline** selected on a fresh installation. Blue Haven, Cometline and Endless Fantasy each loop six tracks. Retuning while playing starts track 01. The C# instrument voices 17 MIDI scores in real time on Windows and at build time for Mac. **Crystal Vow** keeps its recorded performance. All tracks pass through the same delay, fade and limiter before Mac AAC encoding or Windows playback. Windows also supports custom MIDI folders, weather audio and the portable updater.
 
 ## Letters and privacy
+
+**Connect to Hermes** links the activity feed, approvals and questionnaires. Switch it off, hide or quit Familiar to stop live letters. Pausing or minimizing on Windows also disconnects. The optional Windows SSH console follows this switch. No SSH connection starts by default. A request already delivered to Hermes cannot be recalled. Use Hermes for outstanding requests while disconnected.
+
+**Update any installed plugins too.** Older helpers can still open independently. On Windows run the included updater against your installation and restart Hermes. On Mac update the optional plugin you already use and restart Hermes. If you use the Mac command presenter, place the new app in Applications or set MOONLEAF_BIN to its executable. An older helper next to the plugin takes priority over Applications. Keep the built-in fallback configured.
 
 Try **Sample approval letter** on Mac or **Letters and sounds → Try a sample letter** on Windows. Deny, Approve once and This session are practice choices. They have no effect on Hermes.
 

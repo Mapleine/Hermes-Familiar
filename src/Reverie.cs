@@ -6,12 +6,14 @@ namespace Moonleaf
     {
         public static int PoseCount(Mood m)
         {
-            return IsComputer(m) || m == Mood.Delegating ? 1 : m == Mood.Idle ? 8 : m == Mood.Study ? 2 : 3;
+            return IsComputer(m) || m == Mood.Traveling ? 1 : m == Mood.Idle ? 10 :
+                m == Mood.Resting ? 4 : m == Mood.Study || m == Mood.Delegating ? 2 : 3;
         }
 
         public static string PoseTitle(int m, int v)
         {
-            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : "Moonboy";
+            if (m == (int)Mood.Resting && v == 3) return "Deep sleep";
+            return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : v == 7 ? "Moonboy" : v == 8 ? "Pancake Paws" : "Pearl Dive";
         }
 
         void Medal(int x, int y)
@@ -94,6 +96,8 @@ namespace Moonleaf
             }
             R(121, 16, 42, 25, lcd);
             R(121, 16, 42, 1, 0xa2d879);
+            if (Variant == 8) { PancakePaws(k, dark, green, lcd); return; }
+            if (Variant == 9) { PearlDive(k, dark, green, lcd); return; }
             for (int j = 0; j <= 2; j++)
             {
                 D(146 + j * 6, 20, 2, 2, k >= j * 16 + 7 ? dark : 0xa2d879);

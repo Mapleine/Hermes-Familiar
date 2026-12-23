@@ -253,7 +253,7 @@ namespace Moonleaf
         private void Animate(Mood m, int frame, int ambient)
         {
             HandsDrawn = 0;
-            t = frame;
+            t = frame + (m == Mood.Delegating && Variant == 1 ? 58 : 0);
             Array.Copy(room, px, px.Length);
             int f = ambient % 36;
             SkyScene(ambient);
@@ -287,7 +287,7 @@ namespace Moonleaf
             if (IsComputer(m)) gaze = 1;
             if (m == Mood.Idle && Variant >= 2)
                 gaze = 1;
-            if (m == Mood.Idle && Variant == 7)
+            if (m == Mood.Idle && Variant >= 7)
             {
                 x += Wave(24, 2);
                 y += t % 48 >= 39 ? -2 : 1;
@@ -310,6 +310,7 @@ namespace Moonleaf
                 y += Variant == 0 ? 2 + Math.Max(0, Wave(48, 2)) : 1;
                 gaze = Variant == 0 ? 0 : Variant == 1 ? Wave(32, 1) : 1;
             }
+            if (m == Mood.Traveling) gaze = t % 48 < 16 ? -1 : 1;
             Mood expression = m;
             if (m == Mood.Delegating)
             {
@@ -340,6 +341,17 @@ namespace Moonleaf
             if (m == Mood.Delegating)
             {
                 Summon(x);
+                if (Variant == 1 || t >= 58) Couriers();
+                return;
+            }
+            if (m == Mood.Traveling)
+            {
+                BonVoyage();
+                return;
+            }
+            if (rest && Variant == 3)
+            {
+                DeepSleep(x, y);
                 return;
             }
             if (m == Mood.Composing)

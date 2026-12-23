@@ -85,7 +85,21 @@ final class Desk: NSObject {
     if let r = reply, r.running { return MoodNames.parse(r.state.mood ?? "") ?? .processing }
     return Date() < until ? recent : nil
   }
+  private var enabled = false
+  private var epoch = 0
+  func setEnabled(_ value: Bool) {
+    if enabled == value { return }
+    enabled = value
+    epoch += 1
+    pending = nil
+    next = .distantPast
+    recent = nil
+    previous = nil
+    update(nil)
+  }
   func poll() {
+    guard enabled else { return }
+    let generation = epoch
     guard !busy, pending != nil || Date() >= next else { return }
     busy = true
     let request = pending ?? [:]
@@ -94,6 +108,7 @@ final class Desk: NSObject {
       let r = Desk.exchange(request)
       DispatchQueue.main.async {
         self.busy = false
+        guard generation == self.epoch && self.enabled else { return }
         self.next = Date().addingTimeInterval(r == nil ? 3 : 0.65)
         if !request.isEmpty {
           self.result = r?.changed == true ? "Updated" : "Unconfirmed — check Hermes"
@@ -107,7 +122,7 @@ final class Desk: NSObject {
     if let state = r?.state, let stamp = state.stamp, stamp != previous {
       if reply != nil {
         recent = MoodNames.parse(state.mood == "Error" ? "error" : state.activity ?? "complete")
-        until = Date().addingTimeInterval(3)
+        until = Date().addingTimeInterval(recent == .traveling ? 8 : 3)
       }
       previous = stamp
     }
@@ -158,7 +173,7 @@ final class Desk: NSObject {
     a.window.orderFrontRegardless()
   }
   @objc private func answer(_ b: NSButton) {
-    guard b.isEnabled, let card = current, let index = alert?.buttons.firstIndex(of: b), pending == nil else {
+    guard enabled, b.isEnabled, let card = current, let index = alert?.buttons.firstIndex(of: b), pending == nil else {
       return
     }
     guard index < 2 || (index == 2 && card.allowed) else { return }
@@ -169,7 +184,7 @@ final class Desk: NSObject {
     poll()
   }
   @objc private func revoke(_ item: NSMenuItem) {
-    guard let row = item.representedObject as? [String], reply?.grants.contains(row) == true,
+    guard enabled, let row = item.representedObject as? [String], reply?.grants.contains(row) == true,
       pending == nil
     else { return }
     pending = ["revoke": row]
@@ -177,7 +192,7 @@ final class Desk: NSObject {
   }
   func menuItem() -> NSMenuItem {
     let item = NSMenuItem(
-      title: reply == nil ? "Hermes · Waiting for desk" : "Hermes · Connected", action: nil,
+      title: !enabled ? "Hermes · Disconnected" : reply == nil ? "Hermes · Waiting for desk" : "Hermes · Connected", action: nil,
       keyEquivalent: "")
     let menu = NSMenu()
     if let s = reply?.state, let backend = s.backend {

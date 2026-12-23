@@ -1,5 +1,5 @@
 name: moonleaf-cues
-version: "3.2.0-macos.1"
+version: "3.3.0-macos.1"
 description: "Moonleaf Library macOS tool cues, clarification letters and the moonleaf approval transport."
 provides_hooks:
   - on_tool_start

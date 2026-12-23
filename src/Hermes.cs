@@ -39,6 +39,10 @@ namespace Moonleaf
                 if (t % 48 >= 39) return Reaction.Happy;
                 if (t % 48 >= 23 && t % 48 < 29) return Reaction.Stars;
             }
+            if (scene == Mood.Idle && Variant == 8 && t % 48 >= 42) return Reaction.Hearts;
+            if (scene == Mood.Idle && Variant == 9 && t % 48 >= 40) return Reaction.Wink;
+            if (scene == Mood.Traveling && t % 48 >= 28 && t % 48 < 38) return Reaction.Happy;
+            if (scene == Mood.Delegating && t >= 58 && (t - 22) % 36 >= 29) return Reaction.Wink;
             return Reaction.Standard;
         }
 

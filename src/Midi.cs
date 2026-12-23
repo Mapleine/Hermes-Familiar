@@ -17,6 +17,8 @@ namespace Moonleaf
         internal List<Msg> events = new List<Msg>();
         internal int Frames;
         int pos, end;
+        internal short[] Recording;
+        internal readonly float Trim = 1f;
         byte[] bytes;
         int B()
         {
@@ -58,6 +60,17 @@ namespace Moonleaf
 
         internal Score(string path)
         {
+            // Match the outlying arrangements to the rest of the set without
+            // rewriting velocities, expression curves or the original MIDI.
+            if (Path.GetFileName(Path.GetDirectoryName(path)) == "Endless Fantasy")
+            {
+                switch (Path.GetFileName(path))
+                {
+                    case "02 - Azure Meridian.mid": Trim = .54f; break;
+                    case "04 - Crimson Vanguard.mid": Trim = .40f; break;
+                    case "06 - A Light Left On.mid": Trim = 1.30f; break;
+                }
+            }
             using (var f = File.OpenRead(path))
             {
                 if (f.Length > 8 * 1024 * 1024)
@@ -67,6 +80,25 @@ namespace Moonleaf
             }
 
             end = bytes.Length;
+            // The one recorded cut uses canonical stereo PCM, no metadata chunks.
+            if (Path.GetExtension(path).Equals(".wav", StringComparison.OrdinalIgnoreCase))
+            {
+                using (var r = new BinaryReader(new MemoryStream(bytes)))
+                {
+                    if (end <= 44 || (end - 44) % 4 != 0 || r.ReadInt32() != 0x46464952 ||
+                        r.ReadInt32() != end - 8 || r.ReadInt32() != 0x45564157 ||
+                        r.ReadInt32() != 0x20746d66 || r.ReadInt32() != 16 ||
+                        r.ReadInt16() != 1 || r.ReadInt16() != 2 || r.ReadInt32() != Rate ||
+                        r.ReadInt32() != Rate * 4 || r.ReadInt16() != 4 || r.ReadInt16() != 16 ||
+                        r.ReadInt32() != 0x61746164 || r.ReadInt32() != end - 44)
+                        throw new InvalidDataException();
+                }
+                Frames = (end - 44) / 4;
+                Recording = new short[Frames * 2];
+                Buffer.BlockCopy(bytes, 44, Recording, 0, end - 44);
+                bytes = null;
+                return;
+            }
             if (Long() != 0x4d546864)
                 throw new InvalidDataException();
             int header = Long(), kind = Word(), tracks = Word(), division = Word();
@@ -364,6 +396,16 @@ namespace Moonleaf
                     n = Math.Min(n, song.events[index].time - pos);
                 Array.Clear(left, 0, n);
                 Array.Clear(right, 0, n);
+                // Feed the recording into the same cross-delay, fade and limiter.
+                if (song.Recording != null)
+                {
+                    const float trim = .29f / 32768;
+                    for (int i = 0; i < n; i++)
+                    {
+                        left[i] = song.Recording[2 * (pos + i)] * trim;
+                        right[i] = song.Recording[2 * (pos + i) + 1] * trim;
+                    }
+                }
                 for (int j = voices.Count - 1; j >= 0; j--)
                 {
                     var q = voices[j];
@@ -444,7 +486,7 @@ namespace Moonleaf
                         writeL = 0;
                     if (++writeR == echoR.Length)
                         writeR = 0;
-                    float amp = volume * Math.Min(1f, (song.Frames - pos - i) / (rate * .55f));
+                    float amp = volume * song.Trim * Math.Min(1f, (song.Frames - pos - i) / (rate * .55f));
                     pcm[2 * (offset + i)] = Limit((left[i] + .19f * dl + .08f * dr) * amp);
                     pcm[2 * (offset + i) + 1] = Limit((right[i] + .19f * dr + .08f * dl) * amp);
                 }

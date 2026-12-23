@@ -56,6 +56,12 @@ def art_cue(name, args):
 
 def classify(tool_name, args):
     name = str(tool_name).lower()[:150]
+    if re.search(r"(?:^|[_.:-])(?:ssh|scp|sftp|rsync|network|remote_exec|remote_shell|port_forward|tunnel)(?:$|[_.:-])", name):
+        return "Traveling"
+    if name in {"terminal", "shell", "bash", "powershell", "execute_code"}:
+        command = str(args.get("command") or args.get("code") or "")[:4096]
+        if re.search(r"(?:^|[\n;&|])\s*(?:sudo\s+)?(?:[\w:./\\-]+[/\\])?(?:ssh|scp|sftp|rsync|ping|traceroute|tracert|test-netconnection|nslookup|dig|sshuttle|mosh|sshfs|git\s+(?:push|fetch|pull))(?:\.exe)?(?=\s|$)", command, re.I):
+            return "Traveling"
     if re.search(r"(?:^|[_.:-])(?:reflect|reflection|self_reflect|background_review|review_memory)(?:$|[_.:-])", name):
         return "Reflecting"
     if re.search(r"(?:^|[_.:-])(?:learn|learning|skill_manage|skill_create|skill_update)(?:$|[_.:-])", name):
@@ -96,7 +102,7 @@ def classify(tool_name, args):
 # No tool text, path, command or argument can cross it.
 _CUES = ("Thinking", "Downloading", "Writing", "Reading", "Researching",
          "Composing", "Painting", "PixelArt", "Sculpting",
-         "Reflecting", "Learning", "Remembering", "Delegating", "DelegationEnd")
+         "Reflecting", "Learning", "Remembering", "Delegating", "DelegationEnd", "Traveling")
 
 
 def _socket_path():
@@ -156,6 +162,22 @@ def on_start(tool_name="", args=None, **kwargs):
         pass
     return None
 
+def _library_running():
+    """A stale flag on disk cannot open a letter without the companion's lock."""
+    try:
+        import fcntl
+        with _socket_path().with_name("forwarding.lock").open("rb") as flag:
+            try:
+                fcntl.flock(flag, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                token = flag.read(37)
+                if len(token) == 36:
+                    return token
+    except OSError:
+        pass
+    return None
+
+
 def _helper():
     """Locate the Moonleaf binary the same way on every machine."""
     candidates = []
@@ -187,7 +209,8 @@ def _decode_decision(request, raw):
 def present(request):
     """Use the host's immutable, redacted display fields and return a bound answer."""
     helper = _helper()
-    if not helper.is_file() or request.schema_version != 1:
+    opening = _library_running()
+    if not opening or not helper.is_file() or request.schema_version != 1:
         raise RuntimeError("Moonleaf display unavailable")
     if not request.command.strip() or "deny" not in request.allowed_choices or "once" not in request.allowed_choices:
         raise RuntimeError("Unsupported prompt")
@@ -211,7 +234,7 @@ def present(request):
         )
     except subprocess.TimeoutExpired:
         return request.respond("deny")
-    if result.returncode:
+    if result.returncode or _library_running() != opening:
         raise RuntimeError("Moonleaf display failed")
     return _decode_decision(request, result.stdout)
 
@@ -273,7 +296,7 @@ def _answers(raw, nonce, pages):
     return answers
 
 
-async def _deliver(client, key, pages, answers):
+async def _deliver(client, key, pages, answers, live=lambda: True):
     sid, pid, generation = key
     # A short-lived, authenticated local viewer. No transcript request.
     snapshot = await client.rpc("session.resume", session_id=sid, omit_messages=True)
@@ -286,6 +309,8 @@ async def _deliver(client, key, pages, answers):
                         and p.get("prompt_id")==pid and p.get("execution_generation")==generation), None)
         if not current or _pages(current) != pages:
             return False
+        if not live():
+            return False
         reply = await client.rpc("clarify.respond", session_id=sid, execution_generation=generation,
                                  prompt_id=pid, answer=answers["q0"])
         return reply.get("status")=="resolved"
@@ -294,13 +319,17 @@ async def _deliver(client, key, pages, answers):
     if not current or current.get("answers") or _pages(current) != pages:
         return False
     for qid, answer in answers.items():
+        if not live():
+            return False
         result = await client.rpc("clarify.lock", request_id=pid, question_id=qid, answer=answer)
         if result.get("status") != "ok":
             return False
     return result.get("remaining") == []
 
 
-async def _reply(home, key, pages, answers):
+async def _reply(home, key, pages, answers, live):
+    if not live():
+        return False
     from hermes_cli.gateway_runtime import discover_gateway_endpoint
     from hermes_cli.gateway_client import connect_gateway
     owner = discover_gateway_endpoint(home)
@@ -309,16 +338,18 @@ async def _reply(home, key, pages, answers):
     if urlsplit(owner.endpoint.api_origin).hostname not in ("localhost","127.0.0.1","::1"):
         return False
     async with connect_gateway(endpoint=owner.endpoint) as client:
-        return await _deliver(client, key, pages, answers)
+        return live() and await _deliver(client, key, pages, answers, live)
 
 
-def _ask(key, stop, pages, timeout, home):
+def _ask(key, stop, pages, timeout, home, opening):
+    def live():
+        return not stop.is_set() and _library_running() == opening
     helper = _helper()
     options = dict(cwd=str(helper.parent), start_new_session=True,
                    stderr=subprocess.DEVNULL)
     submitted = False
     try:
-        if stop.is_set() or not helper.is_file():
+        if not live() or not helper.is_file():
             return
         nonce = secrets.token_hex(16)
         packet = _question_payload(nonce, timeout, pages)
@@ -339,22 +370,25 @@ def _ask(key, stop, pages, timeout, home):
                 expire()
                 child.communicate()
                 return
-        if child.returncode or not raw or stop.is_set():
+        if child.returncode or not raw or not live():
             return
         submitted = True
         answers = _answers(raw, nonce, pages)
-        submitted = not asyncio.run(asyncio.wait_for(_reply(home, key, pages, answers), 15))
+        submitted = not asyncio.run(asyncio.wait_for(_reply(home, key, pages, answers, live), 15))
     except Exception:
         logging.getLogger(__name__).warning("Moonleaf question unavailable. Use Hermes.")
     finally:
         with _guard:
             _open.pop(key, None)
-        if submitted and not stop.is_set():
+        if submitted and live():
             subprocess.Popen([str(helper), "--undelivered"], **options)
 
 
 def prompt(kind="", session_id="", prompt_id="", execution_generation=None, params=None, **kw):
     if kind != "clarify" or not session_id or not prompt_id or not isinstance(params, dict):
+        return
+    opening = _library_running()
+    if not opening:
         return
     if execution_generation is None:
         if not prompt_id.startswith("srq-") or "questions" not in params:
@@ -378,7 +412,7 @@ def prompt(kind="", session_id="", prompt_id="", execution_generation=None, para
         _open[key] = (stop, None)
     # Preserve the profile running this hook for the gateway client's own home lookup.
     context = contextvars.copy_context()
-    threading.Thread(target=context.run, args=(_ask,key,stop,pages,timeout,home), daemon=True).start()
+    threading.Thread(target=context.run, args=(_ask,key,stop,pages,timeout,home,opening), daemon=True).start()
 
 
 def settled(kind="", session_id="", prompt_id="", execution_generation=None, **kw):

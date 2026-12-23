@@ -359,7 +359,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==57 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
+        Check(gallery.Count==62 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -459,8 +459,8 @@ class Test
         int count = 0;
         for (int ch = 0; ch < Radio.Channels.Length; ch++)
         {
-            string[] files=Directory.GetFiles(Radio.StationFolder(ch),"*.mid");
-            Check(files.Length==5,"five songs on "+Radio.Channels[ch]);
+            string[] files=Directory.GetFiles(Radio.StationFolder(ch));
+            Check(files.Length==6,"six songs on "+Radio.Channels[ch]);
             foreach (var mid in files)
             {
                 var song = new Score(mid);
@@ -477,7 +477,9 @@ class Test
             }
         }
 
-        Check(count == 20, "four radio stations");
+        Check(count == 18, "three radio stations");
+        Check(Activity.Category("ssh_exec") == Mood.Traveling && Activity.Category("network") == Mood.Traveling, "network and SSH");
+        Check(!Window.ShouldSleep(1811.99,12) && Window.ShouldSleep(1812,12), "30 quiet minutes");
         var variants = new HashSet<int>();
         for (int theme = 0; theme < Library.Themes.Length; theme++)
         {
@@ -572,8 +574,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 57, "57 distinct animated scenes");
-        Console.WriteLine("2736 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 62, "62 distinct animated scenes");
+        Console.WriteLine("2976 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

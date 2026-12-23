@@ -90,7 +90,8 @@ namespace Moonleaf
             {"Moonlight keys",null,null},
             {"Counting stars",null,null},
             {"Sealed with a star",null,null},
-            {"Summon Pip",null,null}
+            {"Summon Pip","Pip & the post chicks",null},
+            {"Bon voyage",null,null}
         };
         void Headphones(int x, int y)
         {
@@ -591,7 +592,7 @@ namespace Moonleaf
                         break;
                     }
 
-                    if (Variant == 7)
+                    if (Variant >= 7)
                     {
                         Moonboy(x);
                         break;

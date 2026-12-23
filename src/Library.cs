@@ -22,7 +22,7 @@ namespace Moonleaf
         Pet,
         Hello,
         Art,
-        Study, Pointer, Typing, Processing, Permission, Delegating
+        Study, Pointer, Typing, Processing, Permission, Delegating, Traveling
     }
 
     public partial class Library

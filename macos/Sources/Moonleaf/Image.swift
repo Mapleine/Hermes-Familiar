@@ -102,7 +102,7 @@ enum MoodNames {
         "downloading": .downloading, "writing": .writing, "composing": .composing,
         "approval": .approval, "complete": .complete, "error": .error, "resting": .resting,
         "tea": .tea, "pet": .pet, "hello": .hello, "art": .art, "study": .study,
-        "pointer": .pointer, "typing": .typing, "processing": .processing, "permission": .permission, "delegating": .delegating,
+        "pointer": .pointer, "typing": .typing, "processing": .processing, "permission": .permission, "delegating": .delegating, "traveling": .traveling,
     ]
 
     static func parse(_ name: String) -> Mood? {

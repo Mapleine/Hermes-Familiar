@@ -29,6 +29,10 @@ extension Library {
             if (t % 48 >= 39) { return .happy }
             if (t % 48 >= 23 && t % 48 < 29) { return .stars }
         }
+        if scene == .idle && variant == 8 && t % 48 >= 42 { return .hearts }
+        if scene == .idle && variant == 9 && t % 48 >= 40 { return .wink }
+        if scene == .traveling && t % 48 >= 28 && t % 48 < 38 { return .happy }
+        if scene == .delegating && t >= 58 && (t - 22) % 36 >= 29 { return .wink }
         return .standard
     }
 
@@ -316,7 +320,7 @@ extension Library {
         // A single taper from the shoulder through a gently flexed elbow.
         let sign = bx < 88 ? -1 : 1
         let ax = Double(bx - 3 * sign), ay = Double(by - 3)
-        let steps = max(8, abs(x - bx) + abs(y - by))
+        let steps = max(8, abs(x - Int(ax)) + abs(y - Int(ay)))
         for layer in 0..<3 {
             for i in 0...steps {
                 let k = Double(i) / Double(steps)

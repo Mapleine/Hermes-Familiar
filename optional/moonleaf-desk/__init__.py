@@ -1,4 +1,5 @@
 """Local interactive Hermes gateway only. The owner connects over SSH."""
+import re
 import hashlib, json, os, socket, threading, time
 from pathlib import Path
 from collections import OrderedDict
@@ -96,7 +97,7 @@ def exchange(msg):
         state["elapsed_ms"] = int((now-state.pop("start"))*1000)
         if letters:
             state.update(mood="Permission",approval="pending")
-        elif state["elapsed_ms"]>1800:
+        elif state["mood"] != "Traveling" and state["elapsed_ms"]>1800:
             state["mood"]="Processing"
     if delegating and not letters:
         state = dict(mood="Delegating")
@@ -108,7 +109,24 @@ def local():
     from gateway.hosted_room_execution_policy import profile_routed
     return context.is_local_interactive_session() and not profile_routed()
 
+def travel(tool_name, args):
+    name = str(tool_name).lower()[:150]
+    if re.search(r"(?:^|[_.:-])(?:ssh|scp|sftp|rsync|network|remote_exec|remote_shell|port_forward|tunnel)(?:$|[_.:-])", name):
+        return "Traveling"
+    if name in {"terminal", "shell", "bash", "powershell", "execute_code"}:
+        command = str(args.get("command") or args.get("code") or "")[:4096]
+        if re.search(r"(?:^|[\n;&|])\s*(?:sudo\s+)?(?:[\w:./\\-]+[/\\])?(?:ssh|scp|sftp|rsync|ping|traceroute|tracert|test-netconnection|nslookup|dig|sshuttle|mosh|sshfs|git\s+(?:push|fetch|pull))(?:\.exe)?(?=\s|$)", command, re.I):
+            return "Traveling"
+
 def start(tool_name="",args=None,tool_call_id="",session_id="",**kw):
+    if travel(tool_name, args if isinstance(args, dict) else {}):
+        if local():
+            with guard:
+                ensure_server()
+                if len(active)>=128:
+                    active.popitem(last=False)
+                active[(session_id,tool_call_id)] = dict(start=time.monotonic(),mood="Traveling")
+        return
     if tool_name not in ("computer_use","computer_use_run_steps") or not local():
         return
     from approval import context
@@ -139,8 +157,6 @@ def approval(session_key="",pattern_key="",session_id="",tool_call_id="",choice=
             item["approval"] = choice or "pending"
 
 def finish(tool_name="",session_id="",tool_call_id="",duration_ms=0,status="",**kw):
-    if tool_name not in ("computer_use","computer_use_run_steps"):
-        return
     with guard:
         item = active.pop((session_id,tool_call_id),None)
         if item:

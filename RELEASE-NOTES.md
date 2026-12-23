@@ -1,3 +1,13 @@
+# Hermes Familiar 1.5.0
+
+Hermes packs for a trip, plays two new games and falls asleep under a star quilt after 30 quiet minutes. Pip now has help from two winged post chicks. All five scenes join the Windows and Mac menus.
+
+Blue Haven, Cometline and Endless Fantasy replace the previous stations with six pieces each. Crystal Vow keeps its recorded performance. See [the playlist](docs/Windows.md#moonleaf-radio).
+
+**Connect to Hermes** ties activity, approval letters, questions and the optional SSH desk to the visible library. Update the companion **and** any installed helper and plugin together. Restart Hermes to load the new hooks. The updater preserves the previous library for rollback. No profile changes are required for standalone music and animations.
+
+---
+
 # Hermes Familiar 1.4.1
 
 Choose **Animations → Computer use** and click Pointing, Typing, Processing or Permission directly. Both clients use the same fringe outline. Mac room clicks now last 3.3 seconds and manual previews last 8 seconds before returning to Hermes.

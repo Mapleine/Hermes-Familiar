@@ -92,6 +92,8 @@ extension Library {
         }
         R(121, 16, 42, 25, lcd)
         R(121, 16, 42, 1, 0xa2d879)
+        if variant == 8 { PancakePaws(k, dark, green, lcd); return }
+        if variant == 9 { PearlDive(k, dark, green, lcd); return }
         for j in 0 ... 2 {
             D(146 + j * 6, 20, 2, 2, k >= j * 16 + 7 ? dark : 0xa2d879)
         }

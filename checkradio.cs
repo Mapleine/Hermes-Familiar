@@ -21,10 +21,12 @@ class CheckRadio {
  r.Next();Thread.Sleep(550);Require(r.Playing&&r.Label.StartsWith("02"),"skip");
  r.Previous();Thread.Sleep(550);Require(r.Playing&&r.Label.StartsWith("01"),"previous");
  r.Toggle();Thread.Sleep(400);Require(!r.Playing&&r.Label=="Off","off");
- r.Tune(1);Require(!r.Playing,"tune while stopped");r.Toggle();Thread.Sleep(550);Require(r.Label.Contains("Calico"),"Moonleaf Radio first tune");
- r.Tune(2);Thread.Sleep(650);Require(r.Playing&&r.Label.Contains("Starboard")&&new Options().Station==2,"live switch to Blue Harbor");
- r.Tune(3);Thread.Sleep(650);Require(r.Playing&&r.Label.Contains("Orbital")&&new Options().Station==3,"live switch to Astral Circuit");
- r.Tune(0);Thread.Sleep(600);Require(r.Playing&&r.Label.Contains("Starfall"),"return to first channel");
+ r.Tune(1);Require(!r.Playing,"tune while stopped");r.Toggle();Thread.Sleep(550);Require(r.Label.Contains("Starfall"),"Cometline first tune");
+ r.Tune(2);Thread.Sleep(650);Require(r.Playing&&r.Label.Contains("Ashlight")&&new Options().Station==2,"live switch to Endless Fantasy");
+
+ r.Tune(0);Thread.Sleep(600);Require(r.Playing&&r.Label.Contains("Pioneer"),"return to first channel");
+ r.Previous();Thread.Sleep(500);Require(r.Label.Contains("Crystal Vow"),"wrap to recorded cut");
+ r.Next();Thread.Sleep(500);Require(r.Label.Contains("Pioneer"),"wrap to MIDI");
  r.Stop();
  cfg.Folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"short");
  r.Toggle();for(int j=0;j<50&&!r.Label.StartsWith("b");j++)Thread.Sleep(50);Console.WriteLine(r.Label);Require(r.Playing&&r.Label.StartsWith("b"),"automatic advance");

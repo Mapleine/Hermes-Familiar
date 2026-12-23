@@ -218,8 +218,8 @@ extension Library {
             R(5 + i * 2, 92, 1, 2, playing ? leaf : 0x627682)
         }
         R(5 + 2 * station, 92, 1, 4, playing ? red : honey)
-        for dot in 0..<4 {
-            R(-10 + 4 * dot, 85, 2, 2, station == dot ? (playing ? mint : light) : wood)
+        for dot in 0..<3 {
+            R(-9 + 5 * dot, 85, 2, 2, station == dot ? (playing ? mint : light) : wood)
         }
         O(9, 102, 4, 4, oak)
         E(9, 101, 3, 3, gold)

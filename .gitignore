@@ -3,6 +3,7 @@
 *.log
 *.wav
 !Weather/*.wav
+!Radio/*/*.wav
 /gallery.png
 /risk.png
 /question.png
