@@ -312,13 +312,19 @@ namespace Moonleaf
             }
             if (m == Mood.Traveling) gaze = t % 48 < 16 ? -1 : 1;
             Mood expression = m;
+            if (m == Mood.Incoming)
+            {
+                y -= AstraLift() / 4;
+                expression = AstraResult == "failed" ? Mood.Error : AstraResult == "" && t < 7 ? Mood.Approval : Mood.Writing;
+            }
             if (m == Mood.Delegating)
             {
                 x -= 7;
                 gaze = t < 18 ? 0 : 1;
                 expression = t < 24 ? Mood.Thinking : (t - 22) % 36 < 25 ? Mood.Writing : Mood.Hello;
             }
-            if (m == Mood.Downloading)
+            if (m == Mood.Compressing) y += Wave(4, 1);
+            if (m == Mood.Downloading && Variant < 3)
                 DownloadPose(ref x, ref y, ref gaze, ref expression);
             Body(x, 90 + (done ? y - 76 : 0));
             Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
@@ -335,7 +341,7 @@ namespace Moonleaf
                 D(x, y + 24, 2, 2, jewel);
             }
 
-            Cat(pet, rest, Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing), ambient, IsComputer(m));
+            Cat(pet, rest, Playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == Mood.Composing), ambient, IsComputer(m) || m == Mood.Compressing);
             if (!tea && !rest)
                 Cup(47, 114);
             if (m == Mood.Delegating)
@@ -344,6 +350,9 @@ namespace Moonleaf
                 if (Variant == 1 || t >= 58) Couriers();
                 return;
             }
+            if (m == Mood.Compressing) { Overclock(x, y); return; }
+            if (Variant == CommonCount(m) && Variant < PoseCount(m)) { RareScene(m, x, y); return; }
+            if (m == Mood.Incoming) { StarStrings(x); return; }
             if (m == Mood.Traveling)
             {
                 BonVoyage();

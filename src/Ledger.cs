@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace Moonleaf
 {
-    sealed class Ledger : Form
+    sealed partial class Ledger : Form
     {
         const string Sqlite = "winsqlite3.dll";
         [DllImport(Sqlite, CallingConvention=CallingConvention.Cdecl)]
@@ -74,46 +74,77 @@ namespace Moonleaf
         }
 
         string[,] rows;
-        public Ledger(string path)
+        readonly Color ink = Color.FromArgb(57,36,57);
+        readonly Color cream = Color.FromArgb(255,239,206);
+        readonly Color amber = Color.FromArgb(255,205,118);
+
+        public Ledger(string path, Action library = null, Action chats = null)
         {
             Text = "Moonleaf Ledger";
-            ClientSize = new Size(384,296);
-            DoubleBuffered = true;
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedToolWindow;
+            Font = new Font("Segoe UI", 16, GraphicsUnit.Pixel);
+            ClientSize = new Size(552,418);
+            MinimumSize = SizeFromClientSize(new Size(454,370));
+            DoubleBuffered = ResizeRedraw = KeyPreview = true;
+            StartPosition = FormStartPosition.CenterScreen;
             ShowInTaskbar = false;
-            Cursor = Cursors.Hand;
+            BackColor = ink;
             rows = Read(path);
-            Click += delegate { rows = Read(path); Invalidate(); };
-            KeyDown += delegate(object sender, KeyEventArgs e) { if(e.KeyCode==Keys.Escape) Close(); };
+            Action refresh = delegate { rows = Read(path); Invalidate(); };
+            AddButton(this,"Refresh",22,refresh);
+            if (chats != null) AddButton(this,"Chats",134,chats);
+            if (library != null) AddButton(this,"Library",ClientSize.Width-126,delegate { Close(); library(); },true);
+            Click += delegate { refresh(); };
+            KeyDown += delegate(object sender, KeyEventArgs e) {
+                if(e.KeyCode==Keys.Escape) Close();
+                if(e.KeyCode==Keys.F5) refresh();
+            };
+        }
+
+        internal static Button AddButton(Form form, string label, int x, Action click, bool right = false)
+        {
+            var button = new Button {
+                Text = label, Bounds = new Rectangle(x, form.ClientSize.Height-54,104,34),
+                Anchor = AnchorStyles.Bottom | (right ? AnchorStyles.Right : AnchorStyles.Left),
+                FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(75,47,70),
+                ForeColor = Color.FromArgb(255,239,206), Cursor = Cursors.Hand
+            };
+            button.FlatAppearance.BorderColor = Color.FromArgb(207,144,98);
+            button.Click += delegate { click(); };
+            form.Controls.Add(button);
+            return button;
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            var ink = Color.FromArgb(57,36,57);
+            int w=ClientSize.Width, h=ClientSize.Height;
+            int pitch = (h-144)/6;
+            int size = Math.Min(26,Math.Min(w/26,pitch/2));
             using (var dark = new SolidBrush(ink))
-            using (var gold = new SolidBrush(Color.FromArgb(255,205,118)))
-            using (var paper = new SolidBrush(Color.FromArgb(255,239,206)))
-            using (var title = new Font("Consolas",18,FontStyle.Bold,GraphicsUnit.Pixel))
-            using (var body = new Font("Consolas",14,GraphicsUnit.Pixel))
+            using (var gold = new SolidBrush(amber))
+            using (var paper = new SolidBrush(cream))
+            using (var title = new Font("Segoe UI",23,FontStyle.Bold,GraphicsUnit.Pixel))
+            using (var body = new Font("Segoe UI",size,GraphicsUnit.Pixel))
+            using (var value = new Font("Segoe UI Semibold",size,GraphicsUnit.Pixel))
             {
                 g.Clear(ink);
-                g.FillRectangle(gold,6,6,372,284);
-                g.FillRectangle(paper,9,9,366,278);
-                g.FillRectangle(dark,9,9,366,58);
+                g.FillRectangle(gold,6,6,w-12,h-12);
+                g.FillRectangle(paper,9,9,w-18,h-18);
+                g.FillRectangle(dark,9,9,w-18,63);
                 string[] book = {"     g     ","    ggg    ","     g     "," rrr   rrr ","rgggr rgggr","rggggrggggr","rggggrggggr","rggggrggggr","rrrrr rrrrr","     r     "};
                 for(int y=0;y<book.Length;y++)
                     for(int x=0;x<book[y].Length;x++)
-                        if(book[y][x]!=' ') g.FillRectangle(book[y][x]=='g' ? gold : Brushes.Salmon,24+x*3,22+y*3,3,3);
-                g.DrawString("Moonleaf Ledger",title,paper,70,15);
-                g.DrawString("Latest session  •  click to refresh",body,gold,70,39);
+                        if(book[y][x]!=' ') g.FillRectangle(book[y][x]=='g' ? gold : Brushes.Salmon,24+x*3,24+y*3,3,3);
+                TextRenderer.DrawText(g,"Moonleaf Ledger",title,new Point(69,11),cream);
+                TextRenderer.DrawText(g,"Latest session",Font,new Point(72,42),amber);
+                var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
+                            TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+                int split = 26 + size*8;
                 for(int i=0;i<rows.GetLength(0);i++) {
-                    int y=81+i*34;
-                    g.DrawLine(Pens.Tan,23,y+24,361,y+24);
-                    TextRenderer.DrawText(g,rows[i,0],body, new Rectangle(20,y,122,22),ink,TextFormatFlags.NoPrefix);
-                    TextRenderer.DrawText(g,rows[i,1],body,new Rectangle(142,y,222,22),ink,
-                        TextFormatFlags.Right|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix);
+                    int y=76+i*pitch;
+                    g.DrawLine(Pens.Tan,26,y+pitch,w-26,y+pitch);
+                    TextRenderer.DrawText(g,rows[i,0],body,new Rectangle(22,y,split-24,pitch),ink,flags);
+                    TextRenderer.DrawText(g,rows[i,1],value,new Rectangle(split,y,w-22-split,pitch),ink,flags|TextFormatFlags.Right);
                 }
             }
         }

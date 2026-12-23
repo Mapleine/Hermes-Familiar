@@ -17,6 +17,7 @@ namespace Moonleaf
         // Choose the accent from the actual scene before a pose borrows another mood.
         Reaction ReactionAt(Mood scene)
         {
+            if (scene == Mood.Incoming) return AstraReaction();
             int k = t % 32;
             if (scene == Mood.Error)
             {

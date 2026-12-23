@@ -70,6 +70,7 @@ namespace Moonleaf
         }
         Tail tail;
         Activity activity = new Activity();
+        AstraInbox incoming;
         readonly Signals signals = new Signals();
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly Random dice = new Random();
@@ -89,11 +90,38 @@ namespace Moonleaf
         [DllImport("user32", CharSet = CharSet.Unicode)]
         static extern IntPtr RemoveProp(IntPtr window, string name);
         Ledger ledger;
+        ChatWindow chats;
+        string DatabasePath()
+        {
+            string home = Path.GetDirectoryName(Path.GetDirectoryName(tail.Path));
+            return forwarding && home != null ? Path.Combine(home, "state.db") : null;
+        }
+
+        void ShowChats()
+        {
+            if (!connect || pause) return;
+            // Messenger owns its window. Opening it in tray mode must not resume approval forwarding.
+            if (Visible && WindowState != FormWindowState.Minimized && !forwarding) return;
+            if (chats == null || chats.IsDisposed)
+            {
+                string home = Path.GetDirectoryName(Path.GetDirectoryName(tail.Path));
+                if (home == null) return;
+                chats = new ChatWindow(Path.Combine(home,"state.db"), Reveal);
+                chats.Show();
+            }
+            else
+            {
+                chats.WindowState = FormWindowState.Normal;
+                chats.Activate();
+            }
+        }
+
         bool connect = true, forwarding;
         void SyncForwarding(bool closing = false)
         {
             bool enable = !closing && !smoke && connect && Visible && !pause &&
                 WindowState != FormWindowState.Minimized && IsHandleCreated;
+            if ((closing || !connect || pause) && chats != null && !chats.IsDisposed) chats.Close();
             if (enable == forwarding) return;
             if (enable)
             {
@@ -103,10 +131,13 @@ namespace Moonleaf
                 tail.Poll(activity, Now);
                 int opening = Guid.NewGuid().GetHashCode() & Int32.MaxValue;
                 forwarding = SetProp(Handle, Letter.Forwarding, new IntPtr(opening | 1));
+                if (forwarding)
+                    incoming = new AstraInbox(Path.Combine(Path.GetDirectoryName(prefs), "Astra-v1"), DateTime.UtcNow);
             }
             else
             {
                 if (IsHandleCreated) RemoveProp(Handle, Letter.Forwarding);
+                incoming = null;
                 forwarding = false;
                 if (ledger != null && !ledger.IsDisposed) ledger.Close();
                 activity = new Activity();
@@ -159,19 +190,31 @@ namespace Moonleaf
             }
         }
 
+        // One roll per scene, including art cues that normally request a specific pose.
+        internal static int PickPose(Mood m, int requested, int last, Random rng)
+        {
+            int common = Library.CommonCount(m);
+            if (common < Library.PoseCount(m) && last != common + 1 && rng.Next(20) == 0) return common;
+            if (requested >= 0) return requested;
+            int count = m == Mood.Resting ? 3 : m == Mood.Delegating ? 1 : common;
+            if (m == Mood.Composing) return last % count;
+            return last == 0 || last > count ? rng.Next(count) : (last + rng.Next(count - 1)) % count;
+        }
+
+        int sourcePose = -1;
         void ChangeScene(Mood m, int variant, double now)
         {
-            if (variant < 0)
+            sourcePose = variant;
+            if (variant < 0 || (m == Mood.Art && !tour && now >= until))
             {
                 int i = (int)m;
-                int count = m == Mood.Resting ? 3 : m == Mood.Delegating ? 1 : Library.PoseCount(m);
-                variant = m == Mood.Composing ? previous[i] % count : previous[i] == 0 ? dice.Next(count) : (previous[i] + dice.Next(count - 1)) % count;
+                variant = PickPose(m, variant, previous[i], dice);
                 previous[i] = variant + 1;
             }
 
             art.Variant = variant;
             current = m;
-            changeAt = m == Mood.Delegating || (m == Mood.Resting && variant == 3) ? double.PositiveInfinity : now + (m == Mood.Idle ? 14 : m == Mood.Resting ? 19 : m == Mood.Composing ? 6 : 8);
+            changeAt = m == Mood.Delegating || m == Mood.Incoming || (m == Mood.Resting && variant == 3) ? double.PositiveInfinity : now + (m == Mood.Idle ? 14 : m == Mood.Resting ? 19 : m == Mood.Composing ? 6 : 8);
             frame = 0;
             paint = -1;
         }
@@ -195,7 +238,7 @@ namespace Moonleaf
             "Cat pats",
             "Hello!",
             "Art studio",
-            "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation", "Network && SSH"
+            "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation", "Network && SSH", "From Astra", "Context compression"
         };
         IntPtr dc, dib, old, bits;
         int[] pixels;
@@ -463,8 +506,8 @@ namespace Moonleaf
             since = Now;
             extra = m;
             requestedVariant = variant;
-            ChangeScene(m, variant, Now);
             until = Now + duration;
+            ChangeScene(m, variant, Now);
             pause = false;
             frame = 0;
             paint = -1;
@@ -525,6 +568,7 @@ namespace Moonleaf
                 {
                     tail.Poll(activity, now);
                     signals.Poll(activity, now);
+                    incoming.Poll(DateTime.UtcNow);
                 }
                 if (!smoke && !pause && completed != activity.Completions && !activity.Waiting
                     && !Letter.ShowingLetter() && !Letter.ShowingLetter(Letter.QuestionFlag))
@@ -550,6 +594,11 @@ namespace Moonleaf
                 return;
             }
 
+            bool permission = m == Mood.Permission;
+            art.AstraCount = incoming == null ? 0 : incoming.Count;
+            string ending = incoming == null ? "" : incoming.Outcome;
+            bool assigned = art.AstraCount > 0 || ending != "";
+            if (assigned) since = now;
             int desired = m == Mood.Art ? activity.ArtPose : m == Mood.Study ? activity.StudyPose : -1;
             // Keep Hermes signal IDs stable even though the gallery has been regrouped.
             if (m==Mood.Study && desired==2) { m=Mood.Idle; desired=5; }
@@ -561,7 +610,13 @@ namespace Moonleaf
 
             if (!tour)
             {
-                if (m == Mood.Idle && desired < 0 && ShouldSleep(now, since))
+                if (assigned && !(now < until && requestedVariant >= 0))
+                {
+                    until = 0;
+                    m = Mood.Incoming;
+                    desired = 0;
+                }
+                else if (m == Mood.Idle && desired < 0 && ShouldSleep(now, since))
                 {
                     m = Mood.Resting;
                     desired = 3;
@@ -591,14 +646,17 @@ namespace Moonleaf
                 m = (Mood)((int)(now * 6) % labels.Length);
                 desired = -1;
             }
+            if (permission && !smoke) { m = Mood.Permission; desired = -1; }
             if (letterLive || questionLive || activity.Waiting)
             {
                 m = m == Mood.Permission && !questionLive ? m : Mood.Approval;
                 desired = -1;
             }
 
-            if (m != current || now >= changeAt || (desired >= 0 && art.Variant != desired))
+            string result = m == Mood.Incoming && !tour && now >= until ? ending : "";
+            if (m != current || now >= changeAt || art.AstraResult != result || (desired >= 0 && sourcePose != desired))
             {
+                art.AstraResult = result;
                 ChangeScene(m, desired, now);
                 if (m == Mood.Delegating && activity.Delegating) frame = summonFrame;
             }
@@ -859,6 +917,8 @@ namespace Moonleaf
                 Save();
                 Step();
             }, connect);
+            Add(list, "Hermes messenger", ShowChats).Enabled = connect && !pause;
+            Add(list, "Open Hermes Canary", ChatWindow.OpenHermes);
             Add(room, "Keep on top", delegate
             {
                 TopMost = !TopMost;
@@ -1083,13 +1143,14 @@ namespace Moonleaf
                         }
                     ResizeLibrary(next, true);
                 }
+                else if (Math.Abs(LocalX(e.X)-48)<=7 && LocalY(e.Y)>=124 && LocalY(e.Y)<=151)
+                    ShowChats();
                 else if (Math.Abs(LocalX(e.X)-128)<=7 && LocalY(e.Y)>=124 && LocalY(e.Y)<=151)
                 {
                     if (ledger != null && !ledger.IsDisposed) ledger.Close();
                     else
                     {
-                        string home = Path.GetDirectoryName(Path.GetDirectoryName(tail.Path));
-                        ledger = new Ledger(forwarding && home != null ? Path.Combine(home, "state.db") : null);
+                        ledger = new Ledger(DatabasePath(), Reveal, forwarding ? (Action)ShowChats : null);
                         ledger.Show(this);
                     }
                 }

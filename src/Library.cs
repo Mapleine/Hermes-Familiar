@@ -22,7 +22,7 @@ namespace Moonleaf
         Pet,
         Hello,
         Art,
-        Study, Pointer, Typing, Processing, Permission, Delegating, Traveling
+        Study, Pointer, Typing, Processing, Permission, Delegating, Traveling, Incoming, Compressing
     }
 
     public partial class Library
@@ -316,6 +316,14 @@ namespace Moonleaf
                 D(x + 5, 132, 2, 3, gold);
             }
 
+            // Messenger bookmark, opposite the usage ledger.
+            F(ink, 42,125, 54,125, 54,151, 48,147, 42,151);
+            F(leaf, 43,126, 53,126, 53,149, 48,145, 43,149);
+            R(44,130,1,16,mint);
+            B(44,136,9,7,paper,pine);
+            L(45,137,48,140,oak);
+            L(51,137,48,140,oak);
+            P(48,140,red);
             F(ink, 122, 125, 134, 125, 134, 151, 128, 147, 122, 151);
             F(red, 123, 126, 133, 126, 133, 149, 128, 145, 123, 149);
             R(124, 130, 1, 16, pink);

@@ -16,10 +16,27 @@ enum Decision {
 enum Selftest {
     static func run() -> Int32 {
         var bad = 0
+        do { try testAstraInbox() }
+        catch { print("FAIL Astra inbox: \(error)"); return 1 }
         func expect(_ got: String, _ want: String, _ label: String) {
             if got != want { bad += 1; print("FAIL \(label): got \(got)") }
             else { print("ok   \(label)") }
         }
+
+        let activity = Activity()
+        let log = "2026-12-13 10:30:33,012 INFO [demo] "
+        activity.line(log + "agent.turn_context: conversation turn: session=demo", 1)
+        activity.line(log + "agent.conversation_loop: Turn ended: reason=success", 1.1)
+        expect(String(describing: activity.get(2)), "thinking", "short thought")
+        expect(String(describing: activity.get(3)), "complete", "victory")
+        activity.line(log + "agent.turn_context: conversation turn: session=demo origin=background_review", 4)
+        activity.line(log + "agent.tool_executor: tool patch started", 5)
+        expect(String(describing: activity.get(8)), "idle", "post-turn tool dropped")
+        activity.line(log + "agent.turn_context: conversation turn: session=demo", 9)
+        activity.line(log + "agent.conversation_compression: context compression started: session=demo", 10)
+        expect(String(describing: activity.get(11)), "compressing", "compression")
+        activity.line(log + "agent.turn_finalizer: Turn ended: reason=failed", 12)
+        expect(String(describing: activity.get(18)), "idle", "failure settles")
 
         let id = String(repeating: "a", count: 32)
         let dg = String(repeating: "b", count: 64)

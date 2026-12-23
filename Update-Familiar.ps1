@@ -62,7 +62,7 @@ foreach ($name in @('MoonleafLetter.exe','__init__.py','plugin.yaml')) {
         if ($entries["plugin\$name"] -eq $entries["$optional\$name"]) { throw 'Select the profile plugin, not the portable copy.' }
     }
 }
-foreach ($name in @('optional\MacDesk.py','LICENSE','ASSET-LICENSE.md','README.md','RELEASE-NOTES.md','VERIFICATION.md','VERSION','docs\Windows.md','docs\Release.md','Update-Familiar.ps1','Familiar-pair.sha256','previews\question.png','previews\moonleaf.gif','previews\first-library.gif','previews\palettes.png','previews\transfers.gif')) { $entries[$name]=Join-Path $InstallDir $name }
+foreach ($name in @('optional\MacDesk.py','optional\Messenger.py','LICENSE','ASSET-LICENSE.md','README.md','RELEASE-NOTES.md','VERIFICATION.md','VERSION','docs\Windows.md','docs\Release.md','Update-Familiar.ps1','Familiar-pair.sha256','previews\question.png','previews\moonleaf.gif','previews\first-library.gif','previews\palettes.png','previews\transfers.gif')) { $entries[$name]=Join-Path $InstallDir $name }
 Assert-FamiliarClosed
 if (!$Rollback) {
     if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw 'Expected an existing Familiar installation.' }

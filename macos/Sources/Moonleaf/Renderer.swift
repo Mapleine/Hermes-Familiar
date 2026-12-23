@@ -77,7 +77,7 @@ final class DotNetRandom {
 
 enum Mood: Int, CaseIterable {
     case idle, reading, researching, thinking, downloading, writing, composing,
-         approval, complete, error, resting, tea, pet, hello, art, study, pointer, typing, processing, permission, delegating, traveling
+         approval, complete, error, resting, tea, pet, hello, art, study, pointer, typing, processing, permission, delegating, traveling, incoming, compressing
     var computer: Bool { rawValue >= Mood.pointer.rawValue && rawValue <= Mood.permission.rawValue }
 }
 
@@ -96,6 +96,7 @@ final class Library {
         sky = 0x62528F, navy = 0x302657
 
     var t = 0
+    var astraCount = 0, astraResult = ""
 
     // Presentation state shared with Palette.swift / Sky.swift (src/Atelier.cs, src/Sky.cs).
     var theme = 0, daylight = 0, weather = 0, variant = 0, station = 0

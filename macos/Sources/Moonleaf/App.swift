@@ -106,6 +106,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var ambient = 0
     private var tick = 0
     private var variantSeed = 0
+    private var rareKey = ""
+    private var lastRare = Set<Mood>()
+    private var rare = false
     private var scene: (mood: Mood, variant: Int)?
     private var pinnedPose: Int?
     private var pinned: (mood: Mood, expires: Date)?
@@ -114,15 +117,19 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lamp: Bool?
     private var lastActive = Date()
     private var forwarding: FileLock?
+    private var incoming: AstraInbox?
     private var ledgerPanel: NSPanel?
 
     private func showLedger() {
         if let panel = ledgerPanel, panel.isVisible { panel.orderOut(nil); return }
-        let page = LedgerPage(frame: NSRect(x: 0, y: 0, width: 384, height: 296))
-        let panel = NSPanel(contentRect: page.frame, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        let page = LedgerPage(frame: NSRect(x: 0, y: 0, width: 520, height: 382))
+        let panel = NSPanel(contentRect: page.frame, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         panel.title = "Moonleaf Ledger"
         panel.isReleasedWhenClosed = false
         panel.level = window.level
+        panel.contentMinSize = NSSize(width: 440, height: 340)
+        panel.setFrameAutosaveName("MoonleafLedger")
+        page.autoresizingMask = [.width, .height]
         panel.contentView = page
         page.refresh = { [weak self, weak page] in
             guard let self = self, self.forwarding != nil else {
@@ -134,7 +141,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         ledgerPanel = panel
         page.refresh?()
-        panel.center()
+        if !panel.setFrameUsingName("MoonleafLedger") { panel.center() }
         panel.makeKeyAndOrderFront(nil)
     }
 
@@ -151,6 +158,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             forwarding = lock
             signals.poll(Activity(), Date.timeIntervalSinceReferenceDate)
             #if !FAMILIAR_TEST
+            incoming = AstraInbox()
             tail = Tail(hermesLog)
             #endif
         } else {
@@ -158,6 +166,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             forwarding?.unlock()
             forwarding = nil
             tail = nil
+            incoming = nil
             activity = Activity()
             lettersUp = false
         }
@@ -253,9 +262,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         #if !FAMILIAR_TEST
+        if tick % 3 == 0 { incoming?.poll(now) }
         desk.poll()
         #endif
         let reaction = activity.get(stamp)
+        if activity.ignorePulse(stamp) { desk.clearFinishedTool() }
         let summoned = activity.delegating(stamp) || desk.delegating
         if !summoned { summonFrame = 0 }
         else if scene?.mood == .delegating { summonFrame = frame }
@@ -268,6 +279,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             chosenPose = nil
             pinnedPose = nil
         }
+        // Independent of Hermes's outgoing child lease. Review UI always wins.
+        let ending = incoming?.outcome ?? ""
+        art.astraCount = incoming?.count ?? 0
+        if art.astraCount > 0 || !ending.isEmpty {
+            lastActive = now
+            if pinned == nil && reaction != .permission { mood = .incoming }
+        }
+        if reaction == .permission { mood = .permission }
         if lettersUp || reaction == .approval { mood = .approval }
         let sleeping = mood == .idle && pinned == nil && Self.shouldSleep(now.timeIntervalSince(lastActive))
         if sleeping { mood = .resting }
@@ -277,9 +296,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             lastMood = mood
             variantSeed += 1
         }
-        let poses = Library.poseCount(mood)
-        // Deterministic rotation: any given minute shows the same variant, so
-        // screenshots are reproducible between builds.
+        let poses = Library.commonCount(mood)
+        // Rotate ordinary variants first. Rare picks are held for a whole scene.
         art.variant = poses <= 1 ? 0 : Int(now.timeIntervalSince1970 / 90) % poses + variantSeed % poses
         art.variant %= poses
         if sleeping { art.variant = 3 }
@@ -293,6 +311,17 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if pinned == nil && mood == .art { art.variant = activity.artPose % poses }
         if pinned == nil && mood == .study { art.variant = activity.studyPose % poses }
+        // Roll once per automatic selection. Pinned gallery choices stay exact.
+        let key = "\(mood.rawValue)/\(art.variant)/\(variantSeed)/\(sleeping)/\(chosenPose ?? -1)"
+        if key != rareKey {
+            rareKey = key
+            rare = false
+            if chosenPose == nil && !sleeping && poses < Library.poseCount(mood) {
+                rare = !lastRare.contains(mood) && Int.random(in: 0..<20) == 0
+                if rare { lastRare.insert(mood) } else { lastRare.remove(mood) }
+            }
+        }
+        if rare { art.variant = poses }
 
         art.theme = options.theme
         art.station = options.station
@@ -305,7 +334,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Like ChangeScene/Peek on Windows, a new scene or pose starts at frame
         // zero. Without this a click reaction resumed the global counter at an
         // arbitrary phase and looped mid-gesture instead of playing in full.
-        if scene?.mood != mood || scene?.variant != art.variant {
+        let result = mood == .incoming && pinned == nil ? ending : ""
+        if scene?.mood != mood || scene?.variant != art.variant || art.astraResult != result {
+            art.astraResult = result
             scene = (mood, art.variant)
             frame = mood == .delegating ? summonFrame : 0
         }

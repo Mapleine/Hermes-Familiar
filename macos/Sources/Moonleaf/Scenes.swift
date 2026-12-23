@@ -1,5 +1,5 @@
 // Scenes.swift
-// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 62-scene
+// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 79-scene
 // pose dispatcher). Composition order — body, desk restore, radio, head, props —
 // is preserved exactly so layering matches the Windows build.
 
@@ -23,21 +23,44 @@ extension Library {
         ["Wave", "Flying kiss", "Welcome bow"],
         ["Sunset easel", "Pixel sprout", "Crystal lathe"],
         ["Deep reflection", "Skill sparks", nil],
-        ["Chasing the cursor"], ["Moonlight keys"], ["Counting stars"], ["Sealed with a star"], ["Summon Pip", "Pip & the post chicks"], ["Bon voyage"],
+        ["Chasing the cursor"], ["Moonlight keys"], ["Counting stars"], ["Sealed with a star"], ["Summon Pip", "Pip & the post chicks"], ["Bon voyage"], ["Star strings"], ["Overclocked"],
     ]
 
     static let moodLabels = [
         "On the shelf", "Reading", "Researching", "Thinking", "Downloading", "Writing",
         "Composing", "Awaiting approval", "Turn complete", "Oops!", "Resting", "Tea break",
-        "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation", "Network & SSH",
+        "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation", "Network & SSH", "From Astra", "Context compression",
+    ]
+
+    static let rares = [
+            "Firefly lantern ★",
+            "Pop-up castle ★",
+            "Sun compass ★",
+            "Clockwork planets ★",
+            "Meteor mail ★",
+            "Paper plane ★",
+            "Music box ★",
+            "Carrier pigeon ★",
+            "Crowning moment ★",
+            "Rain cloud ★",
+            "Dream boat ★",
+            "Matcha float ★",
+            "Cat portrait ★",
+            "Festival fan ★",
+            "Rainbow brush ★"
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        return m.computer || m == .traveling ? 1 : m == .idle ? 10 :
+        commonCount(m) + (m.rawValue < rares.count ? 1 : 0)
+    }
+
+    static func commonCount(_ m: Mood) -> Int {
+        return m.computer || m == .traveling || m == .incoming || m == .compressing ? 1 : m == .idle ? 10 :
             m == .resting ? 4 : m == .study || m == .delegating ? 2 : 3
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
+        if m < rares.count, let mood = Mood(rawValue: m), v == commonCount(mood) { return rares[m] }
         if m == Mood.resting.rawValue && v == 3 { return "Deep sleep" }
         if v < 3 { return titles[m][v] ?? "" }
         return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : v == 7 ? "Moonboy" : v == 8 ? "Pancake Paws" : "Pearl Dive"
@@ -172,12 +195,17 @@ extension Library {
         }
         if m == .traveling { gaze = t % 48 < 16 ? -1 : 1 }
         var expression = m
+        if m == .incoming {
+            y -= astraLift() / 4
+            expression = astraResult == "failed" ? .error : astraResult.isEmpty && t < 7 ? .approval : .writing
+        }
         if m == .delegating {
             x -= 7
             gaze = t < 18 ? 0 : 1
             expression = t < 24 ? .thinking : (t - 22) % 36 < 25 ? .writing : .hello
         }
-        if m == .downloading { DownloadPose(&x, &y, &gaze, &expression) }
+        if m == .compressing { y += Wave(4, 1) }
+        if m == .downloading && variant < 3 { DownloadPose(&x, &y, &gaze, &expression) }
         Body(x, 90 + (done ? y - 76 : 0))
         let row = Library.W * (109 + Library.Y)
         if row < px.count {
@@ -196,13 +224,16 @@ extension Library {
             D(x, y + 24, 2, 2, jewel)
         }
 
-        Cat(pet, rest, playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == .composing), ambient, m.computer)
+        Cat(pet, rest, playing && !pet && !rest && ((ambient / 80) % 3 == 1 || m == .composing), ambient, m.computer || m == .compressing)
         if !tea && !rest { Cup(47, 114) }
         if m == .delegating {
             Summon(x)
             if variant == 1 || t >= 58 { Couriers() }
             return
         }
+        if m == .compressing { Overclock(x, y); return }
+        if variant == Library.commonCount(m) && variant < Library.poseCount(m) { RareScene(m, x, y); return }
+        if m == .incoming { starStrings(x); return }
         if m == .traveling { BonVoyage(); return }
         if rest && variant == 3 { DeepSleep(x, y); return }
         if m == .composing { Headphones(x, y) }

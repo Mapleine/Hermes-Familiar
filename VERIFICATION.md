@@ -1,4 +1,8 @@
-# Familiar 1.6.0 verification
+# Familiar 1.7.0 verification
+
+The current preview has 79 scenes. The Windows and Mac sweeps each passed 3,792 frames. Turn-boundary fixtures cover a short thought, victory, late tools, context compression and failures. The Windows selection test samples 150,000 choices. The Windows chat check used synthetic same-title sessions and excluded hidden, archived and tool rows. Offline Messenger tests cover Send, Steer, stale generations, target mismatches and file staging. No live messages were sent or steered.
+
+The **Star strings** preview adds scene 63. Both native render sweeps passed 3,024 frames. The Windows tests and the Mac self-test cover overlapping jobs, stale entries, malformed markers and reconnects. The marker emitter is a separate component. See [its contract](docs/Star-strings.md).
 
 Windows built the matched pair in a separate directory and rendered the ledger against a synthetic SQLite session with an estimated cost, prompt size, context limit and cache hits. The Apple silicon release build passed strict ad-hoc signature verification and the 18-track audio check with the unchanged 1.5.0 radio recordings. Live billing accuracy and the Mac ledger UI were not tested.
 

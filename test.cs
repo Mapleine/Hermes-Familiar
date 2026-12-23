@@ -29,6 +29,62 @@ class Test
         Check(true,"#"+id+" "+result.Level+" "+result.Summary);
     }
 
+    static void IncomingTests()
+    {
+        string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        DateTime now = DateTime.UtcNow;
+        var box = new AstraInbox(root, now.AddSeconds(-1));
+        box.Poll(now);
+        Check(box.Count == 0 && box.Outcome == "", "missing inbox");
+        Directory.CreateDirectory(root);
+        try
+        {
+            Action<string,double> mark = (name, age) => {
+                string path = Path.Combine(root,name);
+                File.WriteAllBytes(path, new byte[0]);
+                File.SetLastWriteTimeUtc(path, now.AddSeconds(-age));
+            };
+            string a = new string('a',32), b = new string('b',32), c = new string('c',32);
+            mark(a+".run", 1);
+            mark(b+".run", 11.9);
+            mark(c+".run", 12);
+            mark("bad.run", 0);
+            mark(new string('d',32)+".run", -1);
+            File.WriteAllText(Path.Combine(root,new string('e',32)+".run"),"ignore");
+            box.Poll(now);
+            Check(box.Count == 2 && box.Outcome == "", "overlap, invalid markers and expired lease");
+            mark(a+".done", .5);
+            box.Poll(now);
+            Check(box.Count == 1 && box.Outcome == "", "no early celebration");
+            File.Delete(Path.Combine(root,a+".run"));
+            File.Delete(Path.Combine(root,b+".run"));
+            mark(b+".cancelled", .3);
+            box.Poll(now);
+            Check(box.Count == 0 && box.Outcome == "cancelled", "last worker cancelled");
+            mark(c+".failed", .3);
+            box.Poll(now);
+            Check(box.Outcome == "failed", "failure beats cancellation on tie");
+            mark(a+".done", .1);
+            box.Poll(now);
+            Check(box.Outcome == "done", "completion");
+            var resumed = new AstraInbox(root, now);
+            resumed.Poll(now);
+            box.Poll(now.AddSeconds(3));
+            Check(resumed.Outcome == "" && box.Outcome == "", "no stale endings on reconnect");
+            var art = new Library();
+            foreach (string outcome in new[]{"done","cancelled","failed"})
+            {
+                art.AstraResult = outcome;
+                for (int i=0; i<24; i++)
+                {
+                    art.Draw(Mood.Incoming, i, i);
+                    if (art.HandsDrawn != 2) throw new Exception("Incoming " + outcome);
+                }
+            }
+        }
+        finally { Directory.Delete(root,true); }
+    }
+
     static void RiskCases()
     {
         var cases = new Dictionary<string,string[]> {
@@ -97,6 +153,93 @@ class Test
     static int Pixel(Library art, int x, int y)
     {
         return art.px[(Library.Y + y) * Library.W + Library.X + x] & 0xffffff;
+    }
+
+    static void ChatSelection()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "moonleaf-" + Guid.NewGuid().ToString("N") + ".db");
+        try
+        {
+            var info = new ProcessStartInfo("python", "-B test_chats.py \"" + path + "\"");
+            info.UseShellExecute = false;
+            using (Process child = Process.Start(info))
+            {
+                child.WaitForExit();
+                Check(child.ExitCode == 0, "synthetic chat fixture");
+            }
+            var rows = Ledger.Chats(path, null);
+            Check(rows.Count == 2 && rows[0].Id == "first" && rows[1].Id == "second'chat",
+                "only visible top-level local chats");
+            foreach (var row in rows)
+                Check(Ledger.Chats(path, row.Id)[0].Label == row.Id,
+                    "same-title chats use bound IDs and exclude tool calls, summaries and prompts");
+            foreach (var key in new[] {"hidden","archive","tool","oneshot","child","unknown"})
+                if (Ledger.Chats(path,key).Count != 0) throw new Exception("unexpected chat reply");
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+    }
+
+    static void TurnBoundaries()
+    {
+        var a = new Activity();
+        string start = L("agent.turn_context: conversation turn: session=mock");
+        string done = L("agent.turn_finalizer: Turn ended: reason=completed");
+        a.Line(start,1);
+        a.Line(done,1.1);
+        Check(a.Get(2)==Mood.Thinking && a.Get(3)==Mood.Complete && a.Get(6.6)==Mood.Idle,
+            "brief thought gets 1.5s then four seconds of victory");
+        a.Line(start,7);
+        a.Line(L("agent.tool_executor: tool music_generate started"),7.1);
+        a.Line(done,7.2);
+        a.Line(L("agent.tool_executor: tool forge_model3d completed"),7.3);
+        Check(a.Get(8)==Mood.Complete && a.IgnorePulse(8),"late action cannot replace victory");
+        a.Line(L("agent.turn_context: conversation turn: session=mock origin=background_review"),8.2);
+        a.Line(L("agent.conversation_loop: API call #1"),8.4);
+        a.Line(L("agent.tool_executor: tool patch started"),11);
+        Check(a.Get(14)==Mood.Idle && a.IgnorePulse(14),"background work stays quiet after victory");
+        a.Line(start,15);
+        a.Line(L("agent.conversation_compression: context compression started: session=mock"),15.1);
+        a.Line(L("agent.conversation_loop: API call #2"),16);
+        Check(!a.IgnorePulse(16) && a.Get(16)==Mood.Compressing,"new turn starts compression");
+        a.Line(L("agent.conversation_compression: context compression done: session=mock"),17);
+        Check(a.Get(17)==Mood.Thinking,"compression ends with event");
+        a.Line(L("agent.tool_executor: tool delegate_task started"),18);
+        a.Line(L("agent.turn_finalizer: Turn ended: reason=failed"),19);
+        Check(a.Get(20)==Mood.Error && a.Get(24)==Mood.Idle,"failure clears tool and busy timers");
+        a.Line(start,25);
+        a.Line(start.Replace("test-01","test-02"),26);
+        a.Line(L("agent.tool_executor: tool patch started").Replace("test-01","test-02"),27);
+        a.Line(done,28);
+        Check(a.Get(28)==Mood.Writing,"older turn cannot clear newer work");
+        a.Line(L("agent.turn_finalizer: Turn ended: reason=interrupted_by_user").Replace("test-01","test-02"),29);
+        Check(a.Get(29)==Mood.Idle,"interruption clears work");
+        string file=Path.GetTempFileName();
+        var tail=new Tail(file);
+        tail.Poll(a,30);
+        File.AppendAllText(file,start+L("agent.tool_executor: tool read_file started")+new string('x',90000)+"\n"+done);
+        tail.Poll(a,31);
+        File.Delete(file);
+        Check(a.Get(31)==Mood.Complete,"log burst drains through completion in one poll");
+
+        var rng=new Random(123);
+        int categories=0;
+        foreach (Mood m in Enum.GetValues(typeof(Mood))) {
+            int common=Library.CommonCount(m);
+            if(common<3) { if(Library.PoseCount(m)!=common) throw new Exception("unexpected rare"); continue; }
+            categories++;
+            int last=0, rare=0;
+            for(int i=0;i<10000;i++) {
+                int n=Window.PickPose(m,m==Mood.Art ? 1 : -1,last,rng);
+                if(n==common) {
+                    if(last==common+1) throw new Exception("repeated rare");
+                    rare++;
+                } else if(n>=common || (m==Mood.Art && n!=1) || (m==Mood.Resting && n==3))
+                    throw new Exception("lost pose routing");
+                last=n+1;
+            }
+            if(rare<380 || rare>590) throw new Exception("rare frequency "+m);
+        }
+        Check(categories==15,"15 rare categories, 150000 selections");
     }
 
     static void Delegation()
@@ -277,6 +420,7 @@ class Test
         Check(a.Get(12) == Mood.Error, "error");
         a.Line(L("agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop)"), 13);
         Check(a.Get(13) == Mood.Complete && a.Get(18) == Mood.Idle, "turn completion expires");
+        a.Line(L("agent.turn_context: conversation turn: session=mock"),18.5);
         a.Line(L("agent.tool_executor: tool music_generate completed"), 19);
         Check(a.Get(19) == Mood.Composing, "music tool");
         a.Line(L("agent.tool_executor: tool download_file completed"), 20);
@@ -310,6 +454,7 @@ class Test
         Check(a.Completions == 2, "only successful completion cues");
         a.Line(L("agent.turn_finalizer: Turn ended: reason=failed"),54);
         a.Line(L("agent.turn_finalizer: Turn ended: reason=interrupted_by_user"),55);
+        a.Line(L("agent.turn_context: conversation turn: session=mock"),55.5);
         a.Line(L("agent.tool_executor: tool forge_model3d completed"),56);
         Check(a.Get(56) == Mood.Art && a.ArtPose == 2 && a.Completions == 2, "model tool, no jingle for failure, cancel or tool");
         a.Line(L("agent.tool_executor: tool forge_sprite started"),57);
@@ -350,7 +495,10 @@ class Test
                 && Math.Abs(loop[0]-loop[loop.Length-2])<=jump && Math.Abs(loop[1]-loop[loop.Length-1])<=jump,
                 "stereo loop " + Library.Skies[w] + " peak " + peak);
         }
+        ChatSelection();
+        TurnBoundaries();
         Delegation();
+        IncomingTests();
         PoseDetails();
         Library art = new Library();
         Check(Library.LoadWeather(4,true)==0 && Library.LoadWeather(7,true)==Library.Overcast
@@ -359,7 +507,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==62 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
+        Check(gallery.Count==79 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -574,8 +722,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 62, "62 distinct animated scenes");
-        Console.WriteLine("2976 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 79, "79 distinct animated scenes");
+        Console.WriteLine("3792 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

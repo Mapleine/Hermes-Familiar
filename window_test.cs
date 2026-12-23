@@ -84,7 +84,9 @@ class WindowTest
             var menu=Field<ContextMenuStrip>(form,"menu");
             var entries=menu.Items.OfType<ToolStripMenuItem>().ToArray();
             Console.WriteLine(String.Join(" / ", entries.Select(i=>i.Text)));
-            if(entries.Length!=9) throw new Exception("root menu");
+            if(entries.Length!=11) throw new Exception("root menu");
+            if (!entries.Any(i=>i.Text.StartsWith("Hermes messenger")) || !entries.Any(i=>i.Text=="Open Hermes Canary"))
+                throw new Exception("chat controls");
             if (!entries.Any(i=>i.Text=="Connect to Hermes")) throw new Exception("forwarding menu");
             var computer=entries.First(i=>i.Text=="Animations").DropDownItems.OfType<ToolStripMenuItem>()
                 .Single(i=>i.Text=="Computer use");

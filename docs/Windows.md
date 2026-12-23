@@ -1,4 +1,4 @@
-# Familiar on Windows · 1.5.0
+# Familiar on Windows · 1.7.0
 
 ## Getting started on Windows
 
@@ -34,7 +34,7 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
-| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 62 scenes |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 79 scenes |
 | Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
@@ -42,6 +42,20 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. **Connect to Hermes** controls log activity, tool cues, live approvals and questionnaires. Hiding, minimizing, pausing, closing or disconnecting the library stops forwarding. New approvals can use the configured built-in fallback. Check unanswered questions in Hermes. **Show review reminders** only controls log-based reminders.
 
 For an existing Mac desk setup, replace the old standalone console with the optional one in this package. Start it from the Windows folder with **python optional/MacDesk.py your-ssh-alias**. An identity file may follow the host. It needs Python 3 with Tk, a known SSH host and the bundled relay installed with the Mac desk plugin. It waits for a connected library before starting SSH, drops queued answers on disconnect and reconnects on return. Close the console to stop reconnecting. No machine address or key ships in the package.
+
+## Ledger and recent conversations
+
+Click the red bookmark to open the resizable usage ledger. Click the page or press F5 to refresh. **Library** closes this panel and brings the room forward.
+
+With **Connect to Hermes** on, click the teal bookmark or choose **Hermes messenger** from the tray or room. Pick a recent conversation. **Pin chat** remembers its exact ID in the local MoonleafMini preferences. Changing the selection temporarily lets you use another chat. Pin that one to replace the previous pin. The picker locks while a draft or file is present.
+
+The pane checks the latest saved reply every four seconds, up to 16,000 characters. Enter adds a line. Ctrl+Enter or **Send** starts a turn when idle. **Steer** guides a running turn. If another submission wins a race, Send may queue behind it. A changed turn requires a fresh check. If delivery is uncertain, check Canary before retrying. Familiar never retries automatically. **Open Hermes** activates Canary without switching its selected conversation.
+
+**Attach** selects one file. **Remove** clears it before delivery. Supported images, audio and video are staged in the Hermes media cache at submission. Other files use a quoted local @file reference and are subject to Hermes file access rules. Keep the original available. Share only files suitable for your selected model and chat. Drafts are held in memory and discarded when the messenger closes. Submitted messages and files follow Hermes storage and provider settings.
+
+Drag any corner to scale the window. **Always on top** is independent of the room. **Library** brings the room back. Hiding the room leaves the messenger open while approval forwarding stops. Pause, disconnect or exit to close the messenger. Already submitted work can continue. This Windows feature uses the newest bundled Canary runtime under the local Hermes installs folder. It contacts an existing loopback gateway and never starts one.
+
+The ledger continues to show the latest session with usage. The chat picker does not redirect the ledger, log feed or approval letters. For a separate profile launch Familiar with --log pointing at that profile's logs/agent.log. Both panels use state.db in the parent profile folder.
 
 ## A change of colors
 
@@ -104,7 +118,8 @@ Open **Animations → Computer use** for Pointing, Typing, Processing and Permis
 | Greeting | Wave | Flying kiss | Welcome bow |
 | Art studio | Sunset easel | Pixel sprout | Crystal lathe |
 | Learning and reflection | Deep reflection | Skill sparks | — |
-| Delegation | Summon Pip | — | — |
+| Delegation | Summon Pip | Pip & the post chicks | — |
+| From Astra | Star strings | — | — |
 
 Open **Animations → On the shelf** for all eight idle scenes, including **Windowsill garden**, **Bubble wand**, **Memory index**, **Calico scarf** and **Moonboy**. In Moonboy, Hermes plays a handheld game and cheers as a rabbit collects the third star. Under **Resting**, choose **Star pillow** for a twinkling constellation or **Counting sheep** for a lamb leaping over the moon above the same purple pillow.
 
@@ -206,7 +221,7 @@ Clone this repository or extract the source ZIP and run `Build.ps1` from Windows
 
 The 17 MIDI files, one radio WAV and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 62 scenes in 2,976 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 79 scenes in 3,792 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 

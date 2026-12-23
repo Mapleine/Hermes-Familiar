@@ -1,4 +1,10 @@
-# Hermes Familiar 1.6.0
+# Hermes Familiar 1.7.0
+
+Windows now has a Little Messenger on the teal bookmark. Pin a conversation, send a message, steer an active turn or attach a file through the local Canary gateway. Drag a corner to scale it. The messenger can stay above other windows while the library is in the tray.
+
+This update adds 15 starred rare scenes and Overclocked for context compression. The library responds to turn endings, the curtains cover the crossbar, and the ledger resizes with larger text.
+
+**Star strings** is a new incoming animation for Astra one-shot assignments. Choose **Animations → From Astra → Star strings**. Summon Pip still shows Hermes sending work out.
 
 Open the red bookmark on the desk to check your latest Hermes session on Windows and macOS. Click the ledger page for a fresh reading. The last prompt size sits beside the context limit. Cache reads are session totals. Estimated costs are labeled, and missing prices appear as unknown.
 

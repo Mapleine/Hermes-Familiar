@@ -66,7 +66,7 @@ class PresenceTest
             Set(form,"smoke",false);
             Set(form,"connect",true);
             Set(form,"weatherSound",false);
-            Set(form,"tail",new Tail("tmp-no-log"));
+            Set(form,"tail",new Tail(System.IO.Path.GetFullPath(@"tmp-no-profile\logs\agent.log")));
             Set(form,"since",-1801.0);
             Set(form,"until",0.0);
             Step(form);
@@ -74,6 +74,13 @@ class PresenceTest
             Assert(art.Variant==3 && (Mood)typeof(Window).GetField("current",Private).GetValue(form)==Mood.Resting,"automatic deep sleep");
             IntPtr id=Letter.Opening();
             Assert(id!=IntPtr.Zero,"connected and visible");
+            typeof(Window).GetMethod("ShowChats",Private).Invoke(form,null);
+            var chats=(ChatWindow)typeof(Window).GetField("chats",Private).GetValue(form);
+            Assert(chats!=null && chats.Visible, "open messenger");
+            form.Hide();
+            Assert(chats.Visible && chats.Owner==null, "independent messenger survives hiding");
+            chats.Close();
+            form.Show();
             CheckHelper(form,true,true);
             CheckHelper(form,false,true);
             Assert(Letter.Opening()!=id,"fresh opening");

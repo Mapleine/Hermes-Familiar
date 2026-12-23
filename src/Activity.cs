@@ -16,7 +16,27 @@ namespace Moonleaf
         // Keep child lifetimes separate from the short-lived tool reactions.
         bool liveChildren;
         int loggedCalls;
-        double lastStart;
+        double lastStart, quietUntil, thinkingSince, finishThinking, reviewUntil;
+        // The log carries a session tag. One-shot plugin pulses do not.
+        readonly HashSet<string> ended = new HashSet<string>();
+        readonly HashSet<string> quietReviews = new HashSet<string>();
+        string foreground;
+        internal bool IgnorePulse(double now)
+        {
+            return now < quietUntil || (foreground == null && quietReviews.Count > 0 && now < reviewUntil);
+        }
+
+        void Finish(string session, Mood outcome, double now)
+        {
+            if (ended.Count >= 128) ended.Clear();
+            ended.Add(session);
+            if (foreground != null && session != foreground) return;
+            foreground = null;
+            loggedCalls = 0;
+            quietUntil = now + 6;
+            Cue(outcome, now);
+            Busy = 0;
+        }
         public bool Delegating { get { return liveChildren || loggedCalls > 0; } }
 
         internal void SetChildren(bool active, double now)
@@ -52,7 +72,7 @@ namespace Moonleaf
 
         public double LastTime = -100, Until, Busy;
         readonly Dictionary<string, double> pending = new Dictionary<string, double>();
-        static readonly Regex Log = new Regex(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[,.]\d+ (?:INFO|WARNING|ERROR|CRITICAL) (?:\[[^\]]{1,160}\] )?([a-z_.]+): (.*)$", RegexOptions.CultureInvariant);
+        static readonly Regex Log = new Regex(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[,.]\d+ (?:INFO|WARNING|ERROR|CRITICAL) (?:\[(?<session>[^\]]{1,160})\] )?([a-z_.]+): (.*)$", RegexOptions.CultureInvariant);
         static readonly Regex Tool = new Regex(@"^[Tt]ool ([a-zA-Z0-9_.:-]+) (completed|failed|returned error|cancelled|started|timed out)\b");
         static readonly Regex Request = new Regex(@"request_id=([a-zA-Z0-9_.:-]+)");
         public static Mood Category(string name)
@@ -80,6 +100,9 @@ namespace Moonleaf
         {
             Count++;
             LastTime = now;
+            finishThinking = 0;
+            if (m == Mood.Complete && Last == Mood.Thinking && now < Busy)
+                finishThinking = Math.Min(now + 1.5, thinkingSince + 1.5);
             if (m == Mood.Idle)
             {
                 Last = m;
@@ -97,8 +120,9 @@ namespace Moonleaf
             if (Last == Mood.Traveling && now < Until && m == Mood.Writing) return;
             if (m == Mood.Thinking && now < Until && Last != Mood.Complete && Last != Mood.Approval && Last != Mood.Idle)
                 return;
+            if (m == Mood.Thinking) thinkingSince = now;
             Last = m;
-            Until = now + (Library.IsComputer(m) ? 3 : m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Traveling ? 8 : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
+            Until = Math.Max(now, finishThinking) + (m == Mood.Compressing ? 90 : Library.IsComputer(m) ? 3 : m == Mood.Study ? (start ? 60 : 6) : m == Mood.Art ? (start ? 90 : 5) : m == Mood.Traveling ? 8 : m == Mood.Composing ? 28 : m == Mood.Complete ? 4 : m == Mood.Error ? 4.5 : start ? 25 : m == Mood.Downloading ? 6.5 : 3.6);
         }
 
         public void Line(string line, double now)
@@ -107,7 +131,40 @@ namespace Moonleaf
             if (!log.Success)
                 return;
             string source = log.Groups[1].Value, v = log.Groups[2].Value.TrimEnd('\r');
-            if (source == "approval.gate")
+            string session = log.Groups["session"].Value;
+            bool start = source == "agent.turn_context" && v.StartsWith("conversation turn:");
+            bool end = (source == "agent.conversation_loop" || source == "agent.turn_finalizer") && v.StartsWith("Turn ended: reason=");
+            bool review = v.EndsWith(" origin=background_review", StringComparison.Ordinal);
+            if (start && !review)
+            {
+                foreground = session;
+                ended.Remove(session);
+                quietReviews.Remove(session);
+                quietUntil = 0;
+                Until = Busy = 0;
+            }
+            else if (ended.Contains(session) && source != "approval.gate")
+            {
+                // A post-turn review can share the same tag and produce many tool calls.
+                if (start && review && quietReviews.Count < 128)
+                {
+                    quietReviews.Add(session);
+                    reviewUntil = now + 180;
+                }
+                if (end && review && quietReviews.Remove(session) && foreground == null)
+                    quietUntil = Math.Max(quietUntil, now + 1);
+                return;
+            }
+            if (source == "agent.conversation_compression")
+            {
+                if (v.StartsWith("context compression started:")) Cue(Mood.Compressing, now);
+                else if (Last == Mood.Compressing && (v.StartsWith("context compression done:") || v.StartsWith("context compression failed:")))
+                {
+                    Until = now;
+                    Cue(Mood.Thinking, now);
+                }
+            }
+            else if (source == "approval.gate")
             {
                 string id = Request.Match(v).Groups[1].Value;
                 if (v.StartsWith("Approval prompt handed") || v.StartsWith("Approval wait started"))
@@ -123,9 +180,9 @@ namespace Moonleaf
                     Cue(v.Contains("interrupted") || v.Contains("resolved=False") || v.Contains("choice=deny") ? Mood.Error : Mood.Thinking, now);
                 }
             }
-            else if (source == "agent.turn_context" && v.StartsWith("conversation turn:"))
+            else if (start)
             {
-                if (v.EndsWith(" origin=background_review", StringComparison.Ordinal))
+                if (review)
                     Cue(Mood.Study, now, true);
                 else
                 {
@@ -137,24 +194,24 @@ namespace Moonleaf
             {
                 Cue(Mood.Thinking, now);
             }
-            else if ((source == "agent.conversation_loop" || source == "agent.turn_finalizer") && v.StartsWith("Turn ended: reason="))
+            else if (end)
             {
                 // A background review shares its parent's session ID. It never
                 // earns a second completion jingle or ends a new foreground turn.
-                if (v.EndsWith(" origin=background_review", StringComparison.Ordinal))
+                if (review)
                 {
                     if (Last == Mood.Study) { Until = Math.Min(Until, now + 2); Busy = 0; }
                     return;
                 }
                 string reason = v.Substring("Turn ended: reason=".Length).Split(' ')[0];
                 if (reason.Contains("interrupt") || reason.Contains("cancel"))
-                    Cue(Mood.Idle, now);
+                    Finish(session, Mood.Idle, now);
                 else if (reason.Contains("error") || reason.Contains("failed") || reason.Contains("timeout") || reason.Contains("max_iterations") || reason.Contains("length"))
-                    Cue(Mood.Error, now);
+                    Finish(session, Mood.Error, now);
                 else if (reason.StartsWith("text_response") || reason == "success" || reason == "completed")
-                    Cue(Mood.Complete, now);
+                    Finish(session, Mood.Complete, now);
                 else
-                    Cue(Mood.Idle, now);
+                    Finish(session, Mood.Idle, now);
             }
             else if (source == "agent.tool_executor")
             {
@@ -198,8 +255,7 @@ namespace Moonleaf
                 Cue(Mood.Reading, now, true);
             else if (source == "run_agent" && v.StartsWith("Interrupt requested"))
             {
-                loggedCalls = 0;
-                Cue(Mood.Idle, now);
+                Finish(session, Mood.Idle, now);
             }
         }
 
@@ -219,6 +275,7 @@ namespace Moonleaf
 
             if (now - lastStart > 1800) loggedCalls = 0; // Lost log tail after a crash.
             if (Delegating) return Mood.Delegating;
+            if (now < finishThinking) return Mood.Thinking;
             if (now < Until && Last != Mood.Approval)
                 return Last;
             return now < Busy ? Mood.Thinking : Mood.Idle;
@@ -235,7 +292,7 @@ namespace Moonleaf
         bool first = true;
         string partial = "";
         bool overflow;
-        readonly byte[] buf = new byte[32768];
+        readonly byte[] buf = new byte[262144];
         byte[] mark = new byte[24];
         int size;
         public Tail(string path)
@@ -332,8 +389,8 @@ namespace Moonleaf
         {
             foreach (string m in new[]
             {
-                "Traveling", "Pointer", "Typing", "Processing", "Permission", "Complete", "Error", "Thinking", "Downloading", "Writing", "Reading", "Researching",
-                "Composing", "Painting", "PixelArt", "Sculpting", "Reflecting", "Learning", "Remembering"
+                "Traveling", "Pointer", "Typing", "Processing", "Permission", "Thinking", "Downloading", "Writing", "Reading", "Researching",
+                "Composing", "Painting", "PixelArt", "Sculpting", "Reflecting", "Learning", "Remembering", "Error", "Complete"
             }
 
             )
@@ -367,6 +424,7 @@ namespace Moonleaf
             foreach (var p in handles)
                 if (p.Value.WaitOne(0))
                 {
+                    if (a.IgnorePulse(now) && p.Key != "Permission") continue;
                     int pose = p.Key == "Painting" ? 0 : p.Key == "PixelArt" ? 1 : p.Key == "Sculpting" ? 2 : -1;
                     int study = p.Key == "Reflecting" ? 0 : p.Key == "Learning" ? 1 : p.Key == "Remembering" ? 2 : -1;
                     if (study >= 0) a.Cue(Mood.Study, now, true, study);

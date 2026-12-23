@@ -22,15 +22,16 @@ extension Library {
     R(mx - 1, 113, 2, 2, pink)
     let lx = 74 + Wave(14, 5)
     let rx = 92 + Wave(12, 5)
-    if m == .typing {
+    if m == .typing || m == .compressing {
       R(lx, 115, 3, 2, q % 6 < 3 ? mint : gold)
       R(rx, 112, 3, 2, q % 6 < 3 ? gold : mint)
     }
-    Hand(lx, 107 + (m == .typing ? Wave(6, 2) : 0), 63, 103)
+    let tap = m == .compressing ? (q%2 == 0 ? 3 : -2) : 0
+    Hand(lx, 107 + tap + (m == .typing ? Wave(6, 2) : 0), 63, 103)
     if m == .pointer {
       Hand(mx, 109 + Wave(12, 1), 109, 102)
     } else {
-      Hand(rx, 106 + (m == .typing ? Wave(5, 2) : 0), 110, 103)
+      Hand(rx, 106 - tap + (m == .typing ? Wave(5, 2) : 0), 110, 103)
     }
 
     // The glass faces the librarian. We see the side bevel, vents and brass moon.
@@ -75,6 +76,11 @@ extension Library {
       L(px + 2, y + 7, px + 5, y + 10, paper)
     } else if m == .typing {
       for i in 0...(q / 2) { R(125 + i % 6 * 3, y + 4 + i / 6 * 4, 2, 2, i == q / 2 ? gold : mint) }
+    } else if m == .compressing {
+      let inset = q/4
+      for i in 0..<3 {
+        R(124+inset, y+3+i*3, 18-2*inset, 2, i == 1 ? gold : mint)
+      }
     } else if m == .processing {
       for i in 0..<3 {
         D(126 + i * 7, y + 7 + (q / 4 % 3 == i ? -2 : 1), 2, 2, i == 1 ? gold : mint)

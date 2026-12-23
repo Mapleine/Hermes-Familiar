@@ -11,6 +11,7 @@ extension Library {
     // Choose the accent from the actual scene before a pose borrows another mood.
     func ReactionAt(_ scene: Mood) -> Reaction {
         let k = t % 32
+        if scene == .incoming { return astraReaction() }
         if (scene == .error) {
             if (variant == 0 && k >= 15 && k < 26) { return .wink }
             if (variant == 1 && k >= 7 && k < 23) { return .dizzy }

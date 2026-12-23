@@ -91,7 +91,9 @@ namespace Moonleaf
             {"Counting stars",null,null},
             {"Sealed with a star",null,null},
             {"Summon Pip","Pip & the post chicks",null},
-            {"Bon voyage",null,null}
+            {"Bon voyage",null,null},
+            {"Star strings",null,null},
+            {"Overclocked",null,null}
         };
         void Headphones(int x, int y)
         {

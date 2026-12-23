@@ -50,6 +50,24 @@ final class Activity {
     private var childLease: Double = 0
     private var loggedCalls = 0
     private var lastStart: Double = 0
+    private var reviewUntil = 0.0, quietUntil = 0.0, thinkingSince = 0.0, finishThinking = 0.0
+    private var ended = Set<String>(), quietReviews = Set<String>()
+    private var foreground: String?
+
+    func ignorePulse(_ now: Double) -> Bool {
+        now < quietUntil || (foreground == nil && !quietReviews.isEmpty && now < reviewUntil)
+    }
+
+    private func finish(_ session: String, _ outcome: Mood, _ now: Double) {
+        if ended.count >= 128 { ended.removeAll() }
+        ended.insert(session)
+        if let foreground, foreground != session { return }
+        foreground = nil
+        loggedCalls = 0
+        quietUntil = now + 6
+        cue(outcome, now)
+        busy = 0
+    }
 
     func setChildren(_ active: Bool, _ now: Double) {
         childLease = active ? now + 10 : 0
@@ -63,7 +81,7 @@ final class Activity {
 
     var waiting: Bool { return !pending.isEmpty }
 
-    static let logRe = #"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[,.]\d+ (?:INFO|WARNING|ERROR|CRITICAL) (?:\[[^\]]{1,160}\] )?([a-z_.]+): (.*)$"#
+    static let logRe = #"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d[,.]\d+ (?:INFO|WARNING|ERROR|CRITICAL) (?:\[([^\]]{1,160})\] )?([a-z_.]+): (.*)$"#
     static let toolRe = #"^[Tt]ool ([a-zA-Z0-9_.:-]+) (completed|failed|returned error|cancelled|started|timed out)\b"#
     static let requestRe = #"request_id=([a-zA-Z0-9_.:-]+)"#
 
@@ -99,6 +117,10 @@ final class Activity {
     func cue(_ m: Mood, _ now: Double, start: Bool = false, pose: Int = 0) {
         count += 1
         lastTime = now
+        finishThinking = 0
+        if m == .complete && last == .thinking && now < busy {
+            finishThinking = min(now + 1.5, thinkingSince + 1.5)
+        }
         if m == .idle {
             last = m
             until = 0
@@ -115,9 +137,11 @@ final class Activity {
         if (last == .composing || last == .art) && now < until && (m == .writing || m == .thinking) { return }
         if last == .traveling && now < until && m == .writing { return }
         if m == .thinking && now < until && last != .complete && last != .approval && last != .idle { return }
+        if m == .thinking { thinkingSince = now }
         last = m
+        if m == .compressing { until = now + 90; return }
         if m == .traveling { until = now + 8; return }
-        until = now + (m == .study ? (start ? 60 : 6)
+        until = max(now, finishThinking) + (m == .study ? (start ? 60 : 6)
                         : m == .art ? (start ? 90 : 5)
                         : m == .composing ? 28
                         : m == .complete ? 4
@@ -131,11 +155,38 @@ final class Activity {
         let ns = line as NSString
         let match = re.firstMatch(in: line, options: [], range: NSRange(location: 0, length: ns.length))
         guard let m = match else { return }
-        let source = ns.substring(with: m.range(at: 1))
-        var v = ns.substring(with: m.range(at: 2))
+        let session = m.range(at: 1).location == NSNotFound ? "" : ns.substring(with: m.range(at: 1))
+        let source = ns.substring(with: m.range(at: 2))
+        var v = ns.substring(with: m.range(at: 3))
         if v.hasSuffix("\r") { v.removeLast() }
 
-        if source == "approval.gate" {
+        let start = source == "agent.turn_context" && v.hasPrefix("conversation turn:")
+        let end = (source == "agent.conversation_loop" || source == "agent.turn_finalizer") && v.hasPrefix("Turn ended: reason=")
+        let review = v.hasSuffix(" origin=background_review")
+        if start && !review {
+            foreground = session
+            ended.remove(session)
+            quietReviews.remove(session)
+            quietUntil = 0
+            until = 0
+            busy = 0
+        } else if ended.contains(session) && source != "approval.gate" {
+            if start && review && quietReviews.count < 128 {
+                quietReviews.insert(session)
+                reviewUntil = now + 180
+            }
+            if end && review && quietReviews.remove(session) != nil && foreground == nil {
+                quietUntil = max(quietUntil, now + 1)
+            }
+            return
+        }
+        if source == "agent.conversation_compression" {
+            if v.hasPrefix("context compression started:") { cue(.compressing, now) }
+            else if last == .compressing && (v.hasPrefix("context compression done:") || v.hasPrefix("context compression failed:")) {
+                until = now
+                cue(.thinking, now)
+            }
+        } else if source == "approval.gate" {
             var id = ""
             if let rre = RegexCache.get(Activity.requestRe),
                let rm = rre.firstMatch(in: v, options: [], range: NSRange(v.startIndex..., in: v)) {
@@ -150,8 +201,8 @@ final class Activity {
                 let denied = v.contains("interrupted") || v.contains("resolved=False") || v.contains("choice=deny")
                 cue(denied ? .error : .thinking, now)
             }
-        } else if source == "agent.turn_context" && v.hasPrefix("conversation turn:") {
-            if v.hasSuffix(" origin=background_review") {
+        } else if start {
+            if review {
                 cue(.study, now, start: true)
             } else {
                 if last == .study { until = now }
@@ -159,23 +210,23 @@ final class Activity {
             }
         } else if source == "agent.conversation_loop" && v.hasPrefix("API call #") {
             cue(.thinking, now)
-        } else if (source == "agent.conversation_loop" || source == "agent.turn_finalizer") && v.hasPrefix("Turn ended: reason=") {
+        } else if end {
             // A background review shares its parent's session ID. It never earns
             // a second completion jingle or ends a new foreground turn.
-            if v.hasSuffix(" origin=background_review") {
+            if review {
                 if last == .study { until = min(until, now + 2); busy = 0 }
                 return
             }
             let reason = String(v.dropFirst("Turn ended: reason=".count).split(separator: " ").first ?? "")
             if reason.contains("interrupt") || reason.contains("cancel") {
-                cue(.idle, now)
+                finish(session, .idle, now)
             } else if reason.contains("error") || reason.contains("failed") || reason.contains("timeout")
                         || reason.contains("max_iterations") || reason.contains("length") {
-                cue(.error, now)
+                finish(session, .error, now)
             } else if reason.hasPrefix("text_response") || reason == "success" || reason == "completed" {
-                cue(.complete, now)
+                finish(session, .complete, now)
             } else {
-                cue(.idle, now)
+                finish(session, .idle, now)
             }
         } else if source == "agent.tool_executor" {
             guard let tre = RegexCache.get(Activity.toolRe) else { return }
@@ -213,8 +264,7 @@ final class Activity {
         } else if source == "tools.vision_tools" && v.hasPrefix("vision_analyze") {
             cue(.reading, now, start: true)
         } else if source == "run_agent" && v.hasPrefix("Interrupt requested") {
-            loggedCalls = 0
-            cue(.idle, now)
+            finish(session, .idle, now)
         }
     }
 
@@ -224,6 +274,7 @@ final class Activity {
             if !pending.isEmpty { return .approval }
         }
         if delegating(now) { return .delegating }
+        if now < finishThinking { return .thinking }
         if now < until && last != .approval { return last }
         return now < busy ? .thinking : .idle
     }
@@ -240,7 +291,7 @@ final class Tail {
     private var overflow = false
     private var mark = [UInt8](repeating: 0, count: 24)
     private var markSize = 0
-    private var buffer = [UInt8](repeating: 0, count: 32768)
+    private var buffer = [UInt8](repeating: 0, count: 262144)
 
     init(_ path: String) { self.path = path }
 
@@ -376,6 +427,7 @@ final class Signals {
             let idx = Int(byte)
             guard idx >= 0 && idx < MoodCue.names.count else { continue }
             let name = MoodCue.names[idx]
+            if a.ignorePulse(now) && name != "Delegating" && name != "DelegationEnd" { continue }
             switch name {
             case "Delegating", "DelegationEnd":
                 a.setChildren(name == "Delegating", now)

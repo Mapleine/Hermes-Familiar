@@ -26,14 +26,15 @@ namespace Moonleaf
             R(mx,113,1,4,oak);
             R(mx-1,113,2,2,pink);
             int lx=74+Wave(14,5), rx=92+Wave(12,5);
-            if(m==Mood.Typing)
+            if(m==Mood.Typing || m==Mood.Compressing)
             {
                 R(lx,115,3,2,q%6<3?mint:gold);
                 R(rx,112,3,2,q%6<3?gold:mint);
             }
-            Hand(lx,107+(m==Mood.Typing?Wave(6,2):0),63,103);
+            int tap = m == Mood.Compressing ? (q%2 == 0 ? 3 : -2) : 0;
+            Hand(lx,107+tap+(m==Mood.Typing?Wave(6,2):0),63,103);
             if(m==Mood.Pointer) Hand(mx,109+Wave(12,1),109,102);
-            else Hand(rx,106+(m==Mood.Typing?Wave(5,2):0),110,103);
+            else Hand(rx,106-tap+(m==Mood.Typing?Wave(5,2):0),110,103);
 
             // The glass faces the librarian. We see the side bevel, vents and brass moon.
             B(129,106,7,13,oak);
@@ -78,6 +79,12 @@ namespace Moonleaf
             else if(m==Mood.Typing)
             {
                 for(int i=0;i<=q/2;i++) R(125+i%6*3,y+4+i/6*4,2,2,i==q/2?gold:mint);
+            }
+            else if(m==Mood.Compressing)
+            {
+                int inset = q/4;
+                for (int i=0;i<3;i++)
+                    R(124+inset,y+3+i*3,18-2*inset,2,i==1?gold:mint);
             }
             else if(m==Mood.Processing)
             {

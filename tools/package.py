@@ -34,7 +34,7 @@ if (any(len(list((root / "Radio" / name).glob("*"))) != 6 for name in stations)
         or len(list((root / "Weather").glob("*.wav"))) != 6):
     raise SystemExit("Missing audio")
 clients = {
-    "Windows": ["Hermes-chan.exe", "optional/MacDesk.py", "optional/moonleaf-cues", "Familiar-pair.sha256",
+    "Windows": ["Hermes-chan.exe", "optional/MacDesk.py", "optional/Messenger.py", "optional/moonleaf-cues", "Familiar-pair.sha256",
                 "Update-Familiar.ps1", "previews", "Radio", "Weather"],
     "macOS": ["macos/.build/Moonleaf.app", "optional/moonleaf-desk", "macos/optional/moonleaf-cues"]
 }

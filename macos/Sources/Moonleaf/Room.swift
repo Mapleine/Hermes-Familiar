@@ -42,8 +42,8 @@ extension Library {
             }
         }
 
-        R(28, 12, 121, 4, dk)
-        R(30, 13, 117, 1, honey)
+        R(49, 12, 79, 4, dk)
+        R(49, 13, 79, 1, honey)
         R(26, 61, 125, 4, ink)
         R(26, 62, 125, 2, oak)
         for s in stride(from: -1, through: 1, by: 2) {

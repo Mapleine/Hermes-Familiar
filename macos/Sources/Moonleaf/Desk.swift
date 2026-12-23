@@ -80,6 +80,12 @@ final class Desk: NSObject {
   private var reply: DeskReply?
   private var result = ""
   var delegating: Bool { reply?.delegating == true }
+  // A delayed snapshot can still report the previous tool after the log ended.
+  // Drop that afterglow permanently while preserving live permission prompts.
+  func clearFinishedTool() {
+    recent = nil
+    until = .distantPast
+  }
   var mood: Mood? {
     if current != nil { return .permission }
     if let r = reply, r.running { return MoodNames.parse(r.state.mood ?? "") ?? .processing }

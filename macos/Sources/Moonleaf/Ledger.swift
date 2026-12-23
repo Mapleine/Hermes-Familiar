@@ -48,10 +48,14 @@ final class LedgerPage: NSView {
             NSRect(x: x, y: y, width: w, height: h).fill()
         }
         let ink = 0x392439, gold = 0xffcd76
-        block(0,0,384,296,ink)
-        block(6,6,372,284,gold)
-        block(9,9,366,278,0xffefce)
-        block(9,9,366,58,ink)
+        let w = Int(bounds.width), h = Int(bounds.height)
+        let pitch = max(38, (h - 98) / 6)
+        let font = min(23, min(CGFloat(w)/29, CGFloat(pitch)/2.4))
+        let divider = Int(font * 9.0) + 24
+        block(0,0,w,h,ink)
+        block(6,6,w-12,h-12,gold)
+        block(9,9,w-18,h-18,0xffefce)
+        block(9,9,w-18,66,ink)
         for (y, line) in ["     g     ","    ggg    ","     g     "," rrr   rrr ","rgggr rgggr","rggggrggggr","rggggrggggr","rggggrggggr","rrrrr rrrrr","     r     "].enumerated() {
             for (x,c) in line.enumerated() where c != " " {
                 block(24+x*3,22+y*3,3,3,c == "g" ? gold : 0xed7264)
@@ -61,16 +65,17 @@ final class LedgerPage: NSView {
             let style = NSMutableParagraphStyle()
             style.alignment = right ? .right : .left
             style.lineBreakMode = .byTruncatingMiddle
-            (s as NSString).draw(in: NSRect(x:x,y:y,width:w,height:24), withAttributes:
-                [.font: NSFont.monospacedSystemFont(ofSize:size,weight:.medium), .foregroundColor:color,.paragraphStyle:style])
+            (s as NSString).draw(in: NSRect(x:x,y:y,width:w,height:32), withAttributes:
+                [.font: NSFont.systemFont(ofSize:size,weight:right ? .medium : .regular), .foregroundColor:color,.paragraphStyle:style])
         }
-        label("Moonleaf Ledger",70,19,290,17,.white)
-        label("Latest session  •  click to refresh",70,42,300,12,.white)
+        label("Moonleaf Ledger",70,15,w-92,21,.white)
+        label("Latest session  •  click to refresh",70,44,w-92,14,.white)
         for (i,row) in rows.enumerated() {
-            let y = 81+i*34
-            block(23,y+24,338,1,0xe5c49d)
-            label(row.0,23,y,115,13,.black)
-            label(row.1,139,y,222,13,.black,right:true)
+            let top = 80+i*pitch
+            let y = top + (pitch - Int(font*1.25))/2
+            block(23,top+pitch-1,w-46,1,0xe5c49d)
+            label(row.0,23,y,divider-27,font,.black)
+            label(row.1,divider,y,w-divider-23,font,.black,right:true)
         }
     }
     var refresh: (() -> Void)?

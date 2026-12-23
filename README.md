@@ -1,10 +1,10 @@
-# Hermes Familiar 1.6.0
+# Hermes Familiar 1.7.0
 
 ![Moonleaf After Hours](docs/gallery/moonleaf.png)
 
 [Download Familiar for Windows or macOS](https://github.com/Mapleine/Hermes-Familiar/releases/latest)
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 62 scenes and three radio stations work without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 79 scenes and three radio stations work without connecting to Hermes.
 
 [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
@@ -18,6 +18,18 @@ Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Age
 Click the **red bookmark** hanging from the desk, just right of the diamond. Click the page to refresh or the bookmark to close it. With **Connect to Hermes** on, the ledger reads the most recently active visible, unarchived session with API calls in the local Hermes database. That may be a different conversation from the one on screen.
 
 The ledger shows the model, recorded or estimated USD cost, last prompt size against the context limit, cache reads, input and output tokens, and API calls. Cache reads count hits across the session. They cannot predict a hit on the next request. Missing prices appear as unknown. The read-only query skips messages and makes no network requests. It needs a recent Hermes session database and, on Windows, the system SQLite library.
+
+Drag the edges to resize the ledger.
+
+## Little Messenger for Windows
+
+Click the **teal bookmark** to the left of the desk diamond. Choose a conversation and check **Pin chat** to reopen it next time. **Send** starts a new turn. **Steer** adds guidance to a running one. **Attach** adds one local file. The messenger shows the latest saved reply and can stay on top independently, even while the library is hidden. Drag a corner to scale the window and text together.
+
+Delivery requires a running local Hermes Agent Canary gateway and its bundled Windows Python environment. See [Windows controls](docs/Windows.md) for file handling and privacy.
+
+## Rare scenes and context compression
+
+Look for ★ in Animations. Each of the 15 categories that already had at least three scenes has one new rare. A normal automatic selection has a 1 in 20 chance to find one, with no consecutive rares in that category. Preview them directly or pick **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
 
 ## Open the library
 
@@ -42,7 +54,15 @@ Extract the ZIP first. The combined edition contains separate Windows and macOS 
 | Right-click menu → CRT pixel filter | Optional subtle CRT-style scanline and soft-edge display filter for the room (off by default) |
 | Right-click → Always on top on Mac, or Library → Keep on top on Windows | Toggle the floating library. The choice survives relaunch |
 
-### Five new scenes
+### Star strings
+
+Choose **Animations → From Astra → Star strings** to preview the scene offline. A winged violet star tugs two golden threads, Hermes bounces up with stars in her eyes, and her paws get busy at the keyboard.
+
+With **Connect to Hermes** enabled, instrumented local Astra one-shot wrappers trigger this scene automatically. Extra lights on the keyboard show overlapping jobs, up to nine. When the last job finishes, look for hearts on success, a mint sparkle on cancellation or a teardrop on failure. If a wrapper disappears, its light expires after 12 seconds without a heartbeat. Review requests and questions still take priority.
+
+The Windows wrappers signal Familiar on the same computer and user account. The Mac app accepts the [same local events](docs/Star-strings.md) from a Mac emitter. Running a remote command over SSH does not forward this animation.
+
+### Five scenes from 1.5
 
 Open **Animations** to preview each scene. **Follow Hermes** returns to automatic play.
 

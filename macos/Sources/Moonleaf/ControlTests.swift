@@ -191,6 +191,7 @@ func testControls() {
     preview("Network & SSH", "Bon voyage", mood: .traveling, variant: 0)
     preview("Resting", "Deep sleep", mood: .resting, variant: 3)
     precondition(!AppController.shouldSleep(1799.9) && AppController.shouldSleep(1800))
+    preview("From Astra", "Star strings", mood: .incoming, variant: 0)
     precondition(Activity.category("ssh_exec") == .traveling)
 
     // The computer-use previews share the same path with a single pose.
