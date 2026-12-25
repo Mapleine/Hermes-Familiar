@@ -1,3 +1,13 @@
+# Familiar 1.8.0 verification
+
+The current build has 80 scenes. The Windows suite passed its 3,840 render checks (palette, hand-count, desk coverage and loop variety), the 150,000-sample pose picker, reminder timing and deduplication, restricted approval wording, all 18 score renders, weather and bridge checks. The native window and presence tests passed, including practice choices and sample letters. Offline Messenger, forwarding and cue-bridge tests passed.
+
+The repo's `moonleaf-cues` helper and plugin were probed live against a running Windows library with synthetic practice requests only: `probe_letter_session.py` clicked **This session** and returned the bound session choice; a restricted `--letter` card showed no session button, displayed "Hermes allows one-time approval only." and returned the bound once choice; the plugin's `present()` delivered both session-capable and restricted synthetic requests. The installed profile plugin and helper under `%LOCALAPPDATA%/hermes/plugins/moonleaf-cues` were left unchanged.
+
+On the MacBook Pro (`MacBook-Pro-16.local`, Apple silicon, macOS 26.7.4, Swift 6.3.3) the updated Swift renderer built in release and debug modes. `--selftest` passed. `--sweep` and `--sweep --lamp-off` each passed 3,840 renders with 80 distinct scenes; all nine palette selections passed both lamp settings. The debug `--controls` harness passed, including the new **Making biscuits** preview, after its On-the-shelf menu expectation was updated for the rare entry and its post-preview idle-frame check tolerated one timer tick under load. `--audio-check` passed all 18 tracks using the 1.7.0 AAC radio assets. The MacBook has no .NET SDK, so the build-time RadioBake step and full `.app` packaging were not run there; the macOS CI runner performs those.
+
+All 80 sampled Windows and Mac poses at fixed day/clear/theme-0/frame-7 conditions matched pixel-for-pixel except for a fixed 1,232-pixel region on the desk front where Windows draws the Little Messenger bookmark. Live host-gateway approval delivery beyond the plugin probe, the Mac ledger UI and notarization were not tested.
+
 # Familiar 1.7.0 verification
 
 The current preview has 79 scenes. The Windows and Mac sweeps each passed 3,792 frames. Turn-boundary fixtures cover a short thought, victory, late tools, context compression and failures. The Windows selection test samples 150,000 choices. The Windows chat check used synthetic same-title sessions and excluded hidden, archived and tool rows. Offline Messenger tests cover Send, Steer, stale generations, target mismatches and file staging. No live messages were sent or steered.

@@ -1,4 +1,4 @@
-# Familiar on Windows · 1.7.0
+# Familiar on Windows · 1.8.0
 
 ## Getting started on Windows
 
@@ -34,12 +34,12 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
-| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 79 scenes |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 80 scenes |
 | Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
 
-The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. **Connect to Hermes** controls log activity, tool cues, live approvals and questionnaires. Hiding, minimizing, pausing, closing or disconnecting the library stops forwarding. New approvals can use the configured built-in fallback. Check unanswered questions in Hermes. **Show review reminders** only controls log-based reminders.
+The app remembers window and sky preferences in `%LOCALAPPDATA%\MoonleafMini\window.txt`. Pausing or hiding the mascot stops animation. **Connect to Hermes** controls log activity, tool cues, live approvals and questionnaires. Hiding, minimizing, pausing, closing or disconnecting the library stops forwarding. New approvals can use the configured built-in fallback. Check unanswered questions in Hermes. **Show review reminders** only controls log-based reminders. A log-only reminder waits 1.5 seconds for the live letter window and duplicate handoff or wait log entries are suppressed.
 
 For an existing Mac desk setup, replace the old standalone console with the optional one in this package. Start it from the Windows folder with **python optional/MacDesk.py your-ssh-alias**. An identity file may follow the host. It needs Python 3 with Tk, a known SSH host and the bundled relay installed with the Mac desk plugin. It waits for a connected library before starting SSH, drops queued answers on disconnect and reconnects on return. Close the console to stop reconnecting. No machine address or key ships in the package.
 
@@ -123,6 +123,8 @@ Open **Animations → Computer use** for Pointing, Typing, Processing and Permis
 
 Open **Animations → On the shelf** for all eight idle scenes, including **Windowsill garden**, **Bubble wand**, **Memory index**, **Calico scarf** and **Moonboy**. In Moonboy, Hermes plays a handheld game and cheers as a rabbit collects the third star. Under **Resting**, choose **Star pillow** for a twinkling constellation or **Counting sheep** for a lamb leaping over the moon above the same purple pillow.
 
+The rare ★ scenes rotate with the ordinary ones: **Firefly lantern**, **Pop-up castle**, **Conspiracy board**, **Loading spiral**, **Orbital meteor mail**, **Paper plane**, **Disco ball**, **The dramatic wait**, **Crowning moment**, **Rain cloud**, **Out cold**, **Strawberry parfait**, **Peekaboo**, **Chalk rainbow** and, under **Cat pats**, **Cat portrait** and **Making biscuits**. Making biscuits shows a cat kneading a soft blue cushion. A 1-in-20 automatic pick avoids repeating a rare in the same category.
+
 Preview **Animations → Delegation → Summon Pip** or choose **Follow Hermes** for live activity. Load the updated **moonleaf-cues** plugin in Hermes to keep Pip around for background tasks, even after the tool that started them returns. The delegation cue tells Familiar only whether any children are active. Without the plugin, Familiar follows matching tool start and finish records when available.
 
 Her performances rotate on repeated visits and during long activities. Blinking, cat-tail flicks, steam and sky effects continue independently. She puts her headphones on for all three music scenes. Music-tool activity and the radio are independent. Hermes can put on her headphones without starting audio. The download meter is decorative, and confetti marks a normal turn ending.
@@ -178,7 +180,7 @@ Canary's `register_approval_transport` interface can replace the usual presenter
 - **Approve once** is for that one request only. The button becomes available after a brief delay to reduce accidental clicks.
 - **Deny**, Escape, closing the letter, or letting the countdown expire grants no permission.
 - If the helper cannot be opened or the plugin is unavailable, Hermes can return to its built-in prompt. An explicit denial is final for that request.
-- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. When Hermes allows **This session**, it replaces Review in Hermes and covers the matching patterns displayed on the letter. Permanent approval stays unavailable.
+- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. When Hermes allows **This session**, it replaces Review in Hermes and covers the matching patterns displayed on the letter. Permanent approval stays unavailable. When Hermes allows only a one-time approval, the letter says so and offers no session choice.
 - Other requests, including some tool permissions and clarification questions, can still use Hermes's own interface. If the letter only shows **Later** and **Review in Hermes**, the companion saw a log entry without an actionable request. Use the waiting conversation in Hermes for these decisions. The Windows notification settings are unchanged.
 
 The plugin starts a dedicated copy of the letter window from its own folder. It uses private redirected process streams for host-provided display fields and the reply. Requests are never put on the command line or in a temporary file. No listener port or dashboard credentials are used. Only one direct approval is shown at a time, and queued requests retain their own deadlines.
@@ -221,7 +223,7 @@ Clone this repository or extract the source ZIP and run `Build.ps1` from Windows
 
 The 17 MIDI files, one radio WAV and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 79 scenes in 3,792 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 80 scenes in 3,840 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 

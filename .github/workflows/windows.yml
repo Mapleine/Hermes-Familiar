@@ -85,12 +85,12 @@ jobs:
         with:
           name: verified-packages
           path: dist
-      - name: Publish verified Familiar 1.7.0
+      - name: Publish verified Familiar 1.8.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(cat VERSION)" = 1.7.0
+          test "$(cat VERSION)" = 1.8.0
           (cd dist && sha256sum -c SHA256SUMS)
           sed '/^---$/,$d' RELEASE-NOTES.md > notes.md
-          if gh release view v1.7.0 >/dev/null 2>&1; then exit 0; fi
-          gh release create v1.7.0 dist/* --target "$GITHUB_SHA" --title "Hermes Familiar 1.7.0" --notes-file notes.md
+          if gh release view v1.8.0 >/dev/null 2>&1; then exit 0; fi
+          gh release create v1.8.0 dist/* --target "$GITHUB_SHA" --title "Hermes Familiar 1.8.0" --notes-file notes.md

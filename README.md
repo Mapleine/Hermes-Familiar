@@ -1,10 +1,10 @@
-# Hermes Familiar 1.7.0
+# Hermes Familiar 1.8.0
 
 ![Moonleaf After Hours](docs/gallery/moonleaf.png)
 
 [Download Familiar for Windows or macOS](https://github.com/Mapleine/Hermes-Familiar/releases/latest)
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 79 scenes and three radio stations work without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 80 scenes and three radio stations work without connecting to Hermes.
 
 [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
@@ -29,7 +29,7 @@ Delivery requires a running local Hermes Agent Canary gateway and its bundled Wi
 
 ## Rare scenes and context compression
 
-Look for ★ in Animations. Each of the 15 categories that already had at least three scenes has one new rare. A normal automatic selection has a 1 in 20 chance to find one, with no consecutive rares in that category. Preview them directly or pick **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
+Look for ★ in Animations. Fifteen categories hide at least one rare scene, and **Cat pats** now has two: **Cat portrait** and **Making biscuits**, a pillow-kneading cameo on a soft blue cushion. A normal automatic selection has a 1 in 20 chance to find a rare, with no consecutive rares in that category. The rare set has been refreshed, including **Conspiracy board**, **Loading spiral**, **Orbital meteor mail**, **Disco ball**, **The dramatic wait**, **Out cold**, **Strawberry parfait**, **Peekaboo** and **Chalk rainbow**. Preview them directly or pick **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
 
 ## Open the library
 

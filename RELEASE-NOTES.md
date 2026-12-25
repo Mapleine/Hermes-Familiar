@@ -1,3 +1,13 @@
+# Hermes Familiar 1.8.0
+
+The rare ★ set has been refreshed. **Cat pats** gains a second rare, **Making biscuits**, where a cat kneads a soft blue cushion beside the refreshed **Cat portrait**. Other refreshed rares include **Conspiracy board**, **Loading spiral**, **Orbital meteor mail**, **Disco ball**, **The dramatic wait**, **Out cold**, **Strawberry parfait**, **Peekaboo** and **Chalk rainbow**. Cheers now use a shaded pink open mouth.
+
+On Windows, approval log reminders now wait 1.5 seconds for the live helper card and ignore duplicate handoff and wait entries. One-time-only requests say that Hermes allows one-time approval only. Session permission remains host-controlled.
+
+This release keeps the three radio stations, Little Messenger and Star strings from 1.7.0. Extract your platform ZIP before opening it. Windows builds are unsigned. The Apple silicon app is ad-hoc signed and requires macOS 13 or newer.
+
+---
+
 # Hermes Familiar 1.7.0
 
 Windows now has a Little Messenger on the teal bookmark. Pin a conversation, send a message, steer an active turn or attach a file through the local Canary gateway. Drag a corner to scale it. The messenger can stay above other windows while the library is in the tray.
