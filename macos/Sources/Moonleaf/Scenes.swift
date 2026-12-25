@@ -244,7 +244,7 @@ extension Library {
         if reaction == .happy { expression = .complete }
         Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction)
         if peek { px.replaceSubrange(row..<px.count, with: room[row..<px.count]) }
-        if !rest && !peek {
+        if !rest && (!peek || y < 91) {
             Bow(x, y + 24, 1)
             Bow(x, y + 24, -1)
             D(x, y + 24, 4, 5, ink)

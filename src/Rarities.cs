@@ -492,6 +492,11 @@ namespace Moonleaf
             {
                 for (int s = -1; s <= 1; s += 2)
                 {
+                    if (y < 91)
+                    {
+                        int dy = y - 76;
+                        Sleeve(x + s * 23, 108, s < 0 ? x - 25 : x + 23, (s < 0 ? 106 : 105) + dy);
+                    }
                     Paw(x+s*23,108);
                     if (y > 98) continue;
                     E(x+s*15,y+7,6,3,0xff8993);

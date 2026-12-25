@@ -361,7 +361,7 @@ namespace Moonleaf
             if (reaction == Reaction.Happy) expression = Mood.Complete;
             Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction);
             if (peek) Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
-            if (!rest && !peek)
+            if (!rest && (!peek || y < 91))
             {
                 Bow(x, y + 24, 1);
                 Bow(x, y + 24, -1);
