@@ -214,7 +214,16 @@ namespace Moonleaf
                 R(x + s * 16 - 3, y + 7, 7, 1, 0xff9589);
                 for (int i = -2; i < 4; i += 3)
                     L(x + s * 16 + i, y + 6, x + s * 16 + i - 1, y + 8, 0xf47f7d);
-                Eye(x + s * 11, y, s, m, gaze, blink, reaction);
+                if (m == Mood.Thinking && Variant == 3 && t%24 < 17)
+                {
+                    O(x+s*11,y,5,6,white,navy);
+                }
+                else if (m == Mood.Researching && Variant == 3 && t%24 < 15)
+                {
+                    L(x+s*16,y-3,x+s*8,y,ink,2);
+                    L(x+s*16,y+3,x+s*8,y,ink,2);
+                }
+                else { Eye(x + s * 11, y, s, m, gaze, blink, reaction); }
             }
 
             if (reaction == Reaction.Dizzy)
@@ -232,9 +241,7 @@ namespace Moonleaf
             }
             else if (reaction == Reaction.Hearts || reaction == Reaction.Stars || m == Mood.Hello || m == Mood.Complete || m == Mood.Composing && t % 10 < 5)
             {
-                E(x, y + 10, 3, 3, 0x60283e);
-                R(x - 2, y + 11, 5, 2, 0xff7d88);
-                R(x - 3, y + 7, 7, 1, skin);
+                O(x, y + 10, 3, 3, 0xf58291, 0x963c4b);
             }
             else
             {

@@ -230,8 +230,8 @@ class Test
             int last=0, rare=0;
             for(int i=0;i<10000;i++) {
                 int n=Window.PickPose(m,m==Mood.Art ? 1 : -1,last,rng);
-                if(n==common) {
-                    if(last==common+1) throw new Exception("repeated rare");
+                if(n>=common && n<Library.PoseCount(m)) {
+                    if(last>common) throw new Exception("repeated rare");
                     rare++;
                 } else if(n>=common || (m==Mood.Art && n!=1) || (m==Mood.Resting && n==3))
                     throw new Exception("lost pose routing");
@@ -410,6 +410,9 @@ class Test
         tail.Poll(a, 5);
         Check(a.Get(5) == Mood.Researching, "larger replacement");
         a.Line(L("approval.gate: Approval prompt handed to gateway notifier (request_id=123, session=mock)"), 6);
+        int beforeWait = a.Requests;
+        a.Line(L("approval.gate: Approval wait started request_id=123"), 6.5);
+        Check(a.Requests == beforeWait, "handoff and wait share a reminder");
         a.Line(L("approval.gate: Approval prompt handed to gateway notifier (request_id=456, session=mock)"), 7);
         a.Line(L("approval.gate: Approval wait ended (state=set, resolved=True, choice=once, request_id=456, session=mock)"), 8);
         a.Line(L("agent.tool_executor: tool terminal completed"), 9);
@@ -496,6 +499,13 @@ class Test
                 "stereo loop " + Library.Skies[w] + " peak " + peak);
         }
         ChatSelection();
+        var reminder = new Window.ApprovalReminder();
+        Check(!reminder.Poll(0,true,true,false) && !reminder.Poll(.5,false,true,true)
+            && !reminder.Poll(2,false,true,false), "live card cancels delayed reminder");
+        Check(!reminder.Poll(3,true,true,false) && reminder.Poll(5,false,true,false)
+            && !reminder.Poll(6,false,true,false), "missing card gets one reminder");
+        Check(!reminder.Poll(7,true,true,false) && !reminder.Poll(8,false,false,false)
+            && !reminder.Poll(9,false,true,false), "resolved request cancels reminder");
         TurnBoundaries();
         Delegation();
         IncomingTests();
@@ -507,7 +517,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==79 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
+        Check(gallery.Count==80 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -634,7 +644,7 @@ class Test
             art.Theme = theme;
             art.Variant = 0;
             art.Draw(Mood.Hello, 3, 85);
-            if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0xff7d88)
+            if ((art.px[(Library.Y + 88) * Library.W + Library.X + 88] & 0xffffff) != 0xf58291)
                 throw new Exception("Smile changed in " + theme);
             if (theme == Library.Automatic)
                 continue;
@@ -722,8 +732,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 79, "79 distinct animated scenes");
-        Console.WriteLine("3792 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 80, "80 distinct animated scenes");
+        Console.WriteLine("3840 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

@@ -169,7 +169,8 @@ namespace Moonleaf
                 string id = Request.Match(v).Groups[1].Value;
                 if (v.StartsWith("Approval prompt handed") || v.StartsWith("Approval wait started"))
                 {
-                    Requests++;
+                    // Handoff and wait-start can describe the same request.
+                    if (!pending.ContainsKey(id)) Requests++;
                     if (pending.Count < 64)
                         pending[id] = now + 900;
                     Cue(Mood.Approval, now);

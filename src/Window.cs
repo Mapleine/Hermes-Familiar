@@ -142,12 +142,29 @@ namespace Moonleaf
                 if (ledger != null && !ledger.IsDisposed) ledger.Close();
                 activity = new Activity();
                 seenRequests = 0;
+                fallback.Clear();
                 letterLive = questionLive = false;
                 if (alert != null && !alert.IsDisposed) alert.Close();
             }
         }
 
         bool notices = true, letterLive, questionLive, crt;
+        // Log notifications can precede the helper window. Give it time to take
+        // the request, then show a reminder only if Hermes still needs an answer.
+        internal sealed class ApprovalReminder
+        {
+            double? due;
+            public void Clear() { due = null; }
+            public bool Poll(double now, bool fresh, bool waiting, bool live)
+            {
+                if (!waiting || live) { Clear(); return false; }
+                if (fresh) due = now + 1.5;
+                if (!due.HasValue || now < due.Value) return false;
+                Clear();
+                return true;
+            }
+        }
+        readonly ApprovalReminder fallback = new ApprovalReminder();
         Letter alert;
         EventWaitHandle liveFlag;
         void Letters(double now)
@@ -177,16 +194,14 @@ namespace Moonleaf
 
             if (alert != null && !alert.IsDisposed && (!activity.Waiting || !notices || letterLive))
                 alert.Close();
-            if (activity.Requests != seenRequests)
+            bool fresh = activity.Requests != seenRequests;
+            seenRequests = activity.Requests;
+            if (fallback.Poll(now, fresh, notices && activity.Waiting, letterLive)
+                && !Letter.ShowingLetter())
             {
-                seenRequests = activity.Requests;
-                if (activity.Waiting && notices && !letterLive)
-                {
-                    if (alert != null && !alert.IsDisposed)
-                        alert.Close();
-                    alert = new Letter(Visible ? Bounds : Letter.FindLibrary());
-                    alert.Show();
-                }
+                if (alert != null && !alert.IsDisposed) alert.Close();
+                alert = new Letter(Visible ? Bounds : Letter.FindLibrary());
+                alert.Show();
             }
         }
 
@@ -194,7 +209,8 @@ namespace Moonleaf
         internal static int PickPose(Mood m, int requested, int last, Random rng)
         {
             int common = Library.CommonCount(m);
-            if (common < Library.PoseCount(m) && last != common + 1 && rng.Next(20) == 0) return common;
+            if (common < Library.PoseCount(m) && last <= common && rng.Next(20) == 0)
+                return m == Mood.Pet ? common + rng.Next(2) : common;
             if (requested >= 0) return requested;
             int count = m == Mood.Resting ? 3 : m == Mood.Delegating ? 1 : common;
             if (m == Mood.Composing) return last % count;

@@ -294,7 +294,7 @@ namespace Moonleaf
             using (var full = art.Bitmap(1))
                 stamp = full.Clone(new Rectangle(52 + Library.X, 42 + Library.Y, 76, 71), full.PixelFormat);
             LabelAt(demo ? "SAMPLE   /   No live request" : "MOONLEAF   /   HERMES", new Rectangle(108, 18, direct || asking ? 216 : 172, 22), amber, ink, 13, true);
-            LabelAt(asking ? "A question for you" : direct ? "Allow this action?" : "A letter for you", new Rectangle(107, 40, direct || asking ? 213 : 177, 36), cream, ink, 22, true);
+            LabelAt(asking ? "A question for you" : direct ? "Allow this action?" : "Reminder", new Rectangle(107, 40, direct || asking ? 213 : 177, 36), cream, ink, 22, true);
             if (asking)
                 BuildQuestions(w,h);
             else
@@ -329,7 +329,7 @@ namespace Moonleaf
                 if (direct)
                 {
                     var review = new Button();
-                    ButtonAt(review, allowSession ? "This session" : "Review in Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
+                    ButtonAt(review, allowSession ? "This session" : "Open Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
                     {
                         if (allowSession)
                         {
@@ -368,7 +368,8 @@ namespace Moonleaf
                     Controls.Add(details);
                     if (details.Text != content)
                         throw new InvalidDataException();
-                    LabelAt("Read the full command before deciding.", new Rectangle(24, h - 99, w - 215, 30), wine, cream, 14, false);
+                    LabelAt(allowSession ? "Read the full command before deciding."
+                        : "Hermes allows one-time approval only.", new Rectangle(24, h - 99, w - 215, 30), wine, cream, 14, false);
                     var copy = new Button();
                     ButtonAt(copy, "Copy request", new Rectangle(w - 178, h - 99, 154, 31), Color.FromArgb(55, 72, 101), delegate
                     {
@@ -409,7 +410,7 @@ namespace Moonleaf
                 }
                 else
                 {
-                    LabelAt("Hermes is waiting for your approval. Open the request in Hermes to see the details.", new Rectangle(24, 95, w - 48, 60), ink, cream, 16, false);
+                    LabelAt("No approval card arrived. Check the pending request in Hermes.", new Rectangle(24, 95, w - 48, 60), ink, cream, 16, false);
                 }
 
             }
@@ -543,13 +544,18 @@ namespace Moonleaf
                         if (owns && clock.Elapsed.TotalSeconds < timeout - 1)
                         {
                             using (var e = new EventWaitHandle(false, EventResetMode.ManualReset, Flag))
-                            using (var card = new Letter(FindLibrary(), command, reason, surface, timeout - (int)Math.Ceiling(clock.Elapsed.TotalSeconds), allowSession: allowSession))
                             {
                                 e.Set();
-                                try { if (!ShowLive(card, opening)) return 2; }
+                                try
+                                {
+                                    using (var card = new Letter(FindLibrary(), command, reason, surface, timeout - (int)Math.Ceiling(clock.Elapsed.TotalSeconds), allowSession: allowSession))
+                                    {
+                                        if (!ShowLive(card, opening)) return 2;
+                                        session = allowSession && card.Session && clock.Elapsed.TotalSeconds < timeout;
+                                        once = card.Once && clock.Elapsed.TotalSeconds < timeout;
+                                    }
+                                }
                                 finally { e.Reset(); }
-                                session = allowSession && card.Session && clock.Elapsed.TotalSeconds < timeout;
-                                once = card.Once && clock.Elapsed.TotalSeconds < timeout;
                             }
                         }
 

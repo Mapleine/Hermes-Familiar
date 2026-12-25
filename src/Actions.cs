@@ -326,13 +326,42 @@ namespace Moonleaf
             if (m == Mood.Compressing) y += Wave(4, 1);
             if (m == Mood.Downloading && Variant < 3)
                 DownloadPose(ref x, ref y, ref gaze, ref expression);
-            Body(x, 90 + (done ? y - 76 : 0));
+            bool starPose = Variant >= CommonCount(m) && Variant < PoseCount(m);
+            bool peek = starPose && m == Mood.Hello;
+            int phase = t%24;
+            if (starPose && rest)
+            {
+                // Both hands and the sleeper stay behind the desk.
+                Paw(72,119);
+                Paw(101,119);
+                Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
+                RadioCabinet(ambient);
+                Cat(false,true,false,ambient,false);
+                Snores();
+                return;
+            }
+            if (starPose && m == Mood.Approval && phase < 8) { expression = Mood.Reading; }
+            if (pet && Variant == 4 && phase < 15) { expression = Mood.Reading; }
+            if (starPose && m == Mood.Approval) { gaze = phase < 8 ? 1 : 0; }
+            if (starPose && m == Mood.Thinking && phase >= 17) { expression = Mood.Complete; }
+            if (starPose && m == Mood.Researching && phase >= 15 && phase <= 19)
+            {
+                y += 6-3*Math.Abs(phase-17);
+                expression = Mood.Complete;
+            }
+            if (peek)
+            {
+                int edge = Math.Min(phase,23-phase);
+                y = edge < 3 ? 153 : edge == 3 ? 128 : edge == 4 ? 95 : edge == 5 ? 70 : 76+b;
+            }
+            Body(x, 90 + (done || peek ? y - 76 : 0));
             Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
             RadioCabinet(ambient);
             Reaction reaction = ReactionAt(m);
             if (reaction == Reaction.Happy) expression = Mood.Complete;
             Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction);
-            if (!rest)
+            if (peek) Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
+            if (!rest && !peek)
             {
                 Bow(x, y + 24, 1);
                 Bow(x, y + 24, -1);
@@ -351,7 +380,7 @@ namespace Moonleaf
                 return;
             }
             if (m == Mood.Compressing) { Overclock(x, y); return; }
-            if (Variant == CommonCount(m) && Variant < PoseCount(m)) { RareScene(m, x, y); return; }
+            if (starPose) { RareScene(m, x, y); return; }
             if (m == Mood.Incoming) { StarStrings(x); return; }
             if (m == Mood.Traveling)
             {

@@ -263,7 +263,7 @@ func sweep() -> Int32 {
         || Library.lightAt(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 0))!) != 4 {
         failures.append("day/night thresholds")
     }
-    if seen.count != 79 { failures.append("distinct scenes \(seen.count) of 79") }
+    if seen.count != 80 { failures.append("distinct scenes \(seen.count) of 80") }
 
     print("\(frames) renders, \(seen.count) distinct scenes, \(failures.count) failures")
     for f in failures.prefix(20) { print("  FAIL \(f)") }

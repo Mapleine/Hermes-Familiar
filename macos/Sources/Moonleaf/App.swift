@@ -109,6 +109,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var rareKey = ""
     private var lastRare = Set<Mood>()
     private var rare = false
+    private var rarePose = 0
     private var scene: (mood: Mood, variant: Int)?
     private var pinnedPose: Int?
     private var pinned: (mood: Mood, expires: Date)?
@@ -318,10 +319,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             rare = false
             if chosenPose == nil && !sleeping && poses < Library.poseCount(mood) {
                 rare = !lastRare.contains(mood) && Int.random(in: 0..<20) == 0
-                if rare { lastRare.insert(mood) } else { lastRare.remove(mood) }
+                if rare {
+                    rarePose = Int.random(in: poses..<Library.poseCount(mood))
+                    lastRare.insert(mood)
+                } else { lastRare.remove(mood) }
             }
         }
-        if rare { art.variant = poses }
+        if rare { art.variant = rarePose }
 
         art.theme = options.theme
         art.station = options.station

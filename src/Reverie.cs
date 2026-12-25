@@ -7,24 +7,24 @@ namespace Moonleaf
         static readonly string[] Rares = {
             "Firefly lantern ★",
             "Pop-up castle ★",
-            "Sun compass ★",
-            "Clockwork planets ★",
-            "Meteor mail ★",
+            "Conspiracy board ★",
+            "Loading spiral ★",
+            "Orbital meteor mail ★",
             "Paper plane ★",
-            "Music box ★",
-            "Carrier pigeon ★",
+            "Disco ball ★",
+            "The dramatic wait ★",
             "Crowning moment ★",
             "Rain cloud ★",
-            "Dream boat ★",
-            "Matcha float ★",
+            "Out cold ★",
+            "Strawberry parfait ★",
             "Cat portrait ★",
-            "Festival fan ★",
-            "Rainbow brush ★"
+            "Peekaboo ★",
+            "Chalk rainbow ★"
         };
 
         public static int PoseCount(Mood m)
         {
-            return CommonCount(m) + ((int)m < Rares.Length ? 1 : 0);
+            return CommonCount(m) + (m == Mood.Pet ? 2 : (int)m < Rares.Length ? 1 : 0);
         }
 
         internal static int CommonCount(Mood m)
@@ -35,6 +35,7 @@ namespace Moonleaf
 
         public static string PoseTitle(int m, int v)
         {
+            if (m == (int)Mood.Pet && v == 4) return "Making biscuits ★";
             if (m < Rares.Length && v == CommonCount((Mood)m)) return Rares[m];
             if (m == (int)Mood.Resting && v == 3) return "Deep sleep";
             return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : v == 7 ? "Moonboy" : v == 8 ? "Pancake Paws" : "Pearl Dive";

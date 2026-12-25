@@ -43,195 +43,408 @@ extension Library {
         Star(x, y+2, 2, gold)
     }
 
+    func CaseBoard(_ x: Int, _ y: Int) {
+        let k = t%24
+        let drop = k < 3 ? (3-k)*12 : k > 20 ? (k-20)*12 : 0
+        if (drop >= 24) {
+            Hand(66,108,65,104)
+            Hand(109,108,111,104)
+            return
+        }
+        let a = 136
+        let h = 74+drop
+        Sleeve(a-8,h+22,110,104)
+        B(a-20,h-18,43,36,wood)
+        B(a-18,h-16,39,32,0xc87a50,honey)
+        for i in 0..<5 {
+            let u = a-13+i*7
+            let v = h+(i%2 == 0 ? -9+i : 6)
+            R(u-4,v-2,10,10,oak)
+            R(u-4,v-3,9,10,i == 1 ? mint : i == 2 ? 0xffa6be : light)
+            R(u-2,v+2,5,1,wood)
+            R(u-2,v+4,3,1,honey)
+        }
+        L(a-13,h-9,a-6,h+6,red,2)
+        L(a-6,h+6,a+15,h-5,red,2)
+        L(a+15,h-5,a-13,h-9,red,2)
+        L(a+1,h-7,a+8,h+6,red,2)
+        for i in 0..<5 {
+            O(a-13+i*7,h+(i%2 == 0 ? -9+i : 6),2,2,pink,red)
+        }
+        Paw(a-7,h+18)
+        let u0 = x-11+Wave(12,2)
+        let v0 = k > 14 ? 90 : y+drop
+        L(u0-15,v0+18,u0,v0,ink,6)
+        L(u0-14,v0+19,u0,v0,oak,3)
+        Hand(u0-12,v0+17,65,104)
+        O(u0,v0,12,12,gold)
+        O(u0,v0,10,10,0xbce7f4)
+        if (k > 14) {
+            L(u0-6,v0+2,u0+1,v0-6,white,2)
+            return
+        }
+        E(u0+2,v0,5,6,navy)
+        E(u0+3,v0-1,3,4,ink)
+        L(u0-7,v0,u0-2,v0-6,white,2)
+        P(u0+4,v0-3,white)
+    }
+
+    func Idea(_ x: Int) {
+        let k = t%24
+        let h = 19+Wave(12,1)
+        Hand(66,105,65,102)
+        Hand(109,105,110,102)
+        if (k < 8) {
+            for i in 0..<8 {
+                let j = (i+k)%8
+                let u = j < 3 ? j*6-6 : j == 3 ? 9 : j < 7 ? 30-j*6 : -9
+                let v = j < 3 ? -7 : j == 3 || j == 7 ? 0 : 7
+                B(x+u-2,h+v-2,6,6,i < 3 ? sky : i < 6 ? 0x74bdff : white)
+            }
+        } else if (k >= 13 && k < 17) {
+            let d = (k-12)*5
+            for s in [-1, 1] {
+                D(x+s*d,h-d/2,2,4,white)
+                D(x+s*d/2,h+d,3,2,gold)
+                Star(x+s*d,h+5,3,light)
+            }
+        } else {
+            let bright = k >= 17
+            let r = bright ? 12 : 9
+            let c = bright ? 0xffef72 : k%2 == 0 ? gold : sky
+            if (bright) {
+                for s in [-1, 1] {
+                    Star(x+s*20,h,3+Wave(6,1),white)
+                    L(x+s*12,h-12,x+s*16,h-16,gold,2)
+                    L(x+s*12,h+12,x+s*16,h+16,gold,2)
+                }
+                E(x,h,15,15,light)
+            }
+            O(x,h,r,r,c)
+            B(x-5,h+r-2,11,8,sky)
+            R(x-4,h+r,9,2,white)
+            R(x-3,h+r+3,7,1,lilac)
+            L(x-4,h,x,h+5,wood)
+            L(x,h+5,x+4,h,wood)
+            L(x,h+5,x,h+r-3,wood)
+            E(x-4,h-4,2,3,white)
+            if (bright) { Star(x+4,h-4,4,white) }
+        }
+    }
+
+    func OrbitMail(_ x: Int) {
+        let k = t%24
+        let u = Wave(24,32)
+        let v = k < 12 ? 7-k : k-19
+        O(x,20,38,10,gold)
+        E(x,20,36,8,navy)
+        Star(x,20,7+Wave(12,2),light)
+        O(x+u,20+v,6,6,mint)
+        L(x+u-8,23+v,x+u+8,17+v,white)
+        O(x-u,20-v,4,4,pink)
+        let d = k < 5 ? 0 : k < 17 ? k-5 : 12
+        let a = x+51-d*d/3
+        let h = 22+d*7+(k == 17 ? 4 : 0)
+        Hand(73,108+(k == 17 ? 4 : 0),66,104)
+        Hand(108,108+(k == 17 ? 4 : 0),111,104)
+        if (k < 5) {
+            Star(x+50,21,2+k,white)
+        } else {
+            if (k < 18) {
+                for i in 1..<6 {
+                    Star(a+i*d/2,h-i*5,1+i%2,i%2 == 0 ? gold : mint)
+                }
+            }
+            Parcel(a,h)
+            if (k >= 18) { Star(a+16,h-12,3,light) }
+        }
+    }
+
+    func MirrorBall(_ x: Int) {
+        let h = 17+Wave(12,1)
+        L(x,-12,x,h,ink,3)
+        L(x+1,-12,x+1,h,white)
+        O(x,h,17,17,navy)
+        for j in -3...3 {
+            for i in -4...4 {
+                let u = i*4+t%4-1
+                let c = (i+j+15-t/4%5)%5
+                if (u*u+j*j*16 < 196) {
+                    R(x+u-1,h+j*4-1,3,3,c == 0 ? pink : c == 1 ? mint : c == 2 ? light : c == 3 ? lilac : white)
+                }
+            }
+        }
+        Star(x+Wave(16,9),h-6,4,white)
+        for s in [-1, 1] {
+            let a = x+s*(49+Wave(24,10))
+            let c = s < 0 ? pink : mint
+            L(x+s*14,h+8,a,52,c,2)
+            Star(a,52,4,white)
+            Note(a+s*6,76+Wave(12,4),c)
+            E(a,116,13,2,c)
+            Hand(x+s*34,88+s*Wave(12,10),x+s*21,102)
+        }
+    }
+
+    func Watch(_ x: Int) {
+        let k = t%24
+        let h = 98+(k < 4 ? (4-k)*2 : k > 20 ? (k-20)*2 : 0)
+        let tap = k < 8 ? 7 : (k%5)*2
+        let a = x+17
+        Hand(a+15,h+8,111,104)
+        O(a,h-17,5,5,gold)
+        E(a,h-17,2,2,wood)
+        O(a,h,16,16,honey)
+        O(a,h,14,14,paper,gold)
+        for s in [-1, 1] {
+            R(a-1,h+11*s,3,2,wood)
+            R(a+11*s,h-1,2,3,wood)
+            D(a+8*s,h-8,1,1,honey)
+            D(a+8*s,h+8,1,1,honey)
+        }
+        L(a,h,a-6,h-4,navy,2)
+        L(a,h,a+4+k/6,h-8+k/6,red,2)
+        O(a,h,2,2,gold)
+        Hand(a-14-tap,h-4-tap,65,104)
+        if (tap == 0) { Star(a-18,h-13,4,light) }
+    }
+
+    func SweetCrown(_ x: Int, _ y: Int) {
+        let h = y-34+Wave(24,1)
+        F(ink,[x-21,h-15,x-9,h-7,x,h-23,x+9,h-7,x+21,h-15,x+16,h+2,x-16,h+2])
+        F(gold,[x-19,h-12,x-8,h-5,x,h-20,x+8,h-5,x+19,h-12,x+15,h,x-15,h])
+        B(x-17,h-3,35,6,honey)
+        R(x-15,h-2,31,2,light)
+        for s in [-1, 1] {
+            O(x+s*19,h-14,3,3,white,honey)
+            D(x+s*12,h-5,3,4,red)
+            D(x+s*12,h-6,2,2,pink)
+            for i in 1...3 {
+                E(x+s*i*5,h,1,1,white)
+            }
+            Star(x+s*26,h-5,3+Wave(12,2),light)
+            Hand(x+s*33,y+11+Wave(24,5),x+s*20,100)
+        }
+        D(x,h-7,8,9,light)
+        Heart(x,h-6,red)
+        Heart(x,h-8,pink)
+        P(x-2,h-10,white)
+        Star(x,h-19,4,white)
+    }
+
+    func Snores() {
+        for i in 0..<3 {
+            let age = (t+i*8)%24
+            let x = 80+age+Wave(24,5)
+            let y = 99-age*4
+            let w = 4+age/4
+            for j in 0..<3 {
+                let r = 4-j
+                let c = j == 0 ? navy : j == 1 ? lilac : white
+                for d in (-w)...w {
+                    E(x+d,y-w,r,r,c)
+                    E(x-d,y+d,r,r,c)
+                    E(x+d,y+w,r,r,c)
+                }
+            }
+        }
+    }
+
+    func Berry(_ x: Int, _ y: Int) {
+        D(x,y+1,6,7,red)
+        E(x,y-1,5,4,pink)
+        R(x-4,y-5,9,2,leaf)
+        D(x,y-6,2,3,mint)
+        P(x-2,y-2,white)
+        P(x+2,y,light)
+        P(x-1,y+2,light)
+    }
+
+    func Parfait(_ x: Int) {
+        let a = x+31
+        O(a,117,12,3,0xa6def2)
+        B(a-3,105,7,12,white)
+        F(ink,[a-17,88,a+17,88,a+9,109,a-9,109])
+        for i in 0..<19 {
+            let w = 15-i*2/5
+            R(a-w,89+i,w*2+1,1,i < 4 ? pink : i < 9 ? paper : i < 13 ? red : i < 16 ? light : honey)
+            R(a-w+2,89+i,2,1,white)
+        }
+        L(a+7,88,a+15,66,wood,5)
+        L(a+8,88,a+16,67,gold,2)
+        O(a,88,17,4,paper)
+        E(a,84,13,6,white)
+        E(a-1,78,8,5,paper)
+        E(a,75,5,4,white)
+        Berry(a-9,85)
+        Berry(a+9,85)
+        Berry(a,71)
+        Hand(a+13,105,110,104)
+        let h = 96+Wave(24,8)
+        Hand(x-19,h+12,65,104)
+        L(x-18,h+11,x-5,h,navy,3)
+        L(x-18,h+11,x-5,h,white)
+        O(x-4,h,5,3,lilac)
+        E(x-4,h-2,4,2,pink)
+        Star(a+21,83,2+t%3,light)
+    }
+
+    func Portrait(_ x: Int) {
+        let h = 107+Wave(24,1)
+        B(x-21,h-17,43,35,wood)
+        B(x-19,h-15,39,31,gold,honey)
+        B(x-16,h-13,33,27,pine)
+        E(x,h,14,12,leaf)
+        F(ink,[x-11,h,x-11,h-10,x-4,h-6,x+4,h-6,x+11,h-10,x+11,h])
+        O(x,h+1,12,8,paper)
+        for s in [-1, 1] {
+            let a = x+5*s
+            E(a,h-4,4,3,s < 0 ? honey : wood)
+            D(x+9*s,h-6,1,2,pink)
+            E(a,h+1,1,2,ink)
+            P(a,h,white)
+            R(a-1,h+4,3,1,pink)
+            L(x+8*s,h+3,x+14*s,h+2,wood)
+            D(x+4*s,h+10,4,3,red)
+            Flower(x+17*s,h-13,light)
+            Hand(x+s*20,h+6,x+s*23,104)
+        }
+        D(x,h+3,2,1,wood)
+        E(x,h+10,2,2,gold)
+        Star(x+10+Wave(24,5),h-14,3,white)
+    }
+
+    func Biscuits(_ x: Int) {
+        let a = 148
+        let press = Wave(12,3)
+        O(a,115,23,7,sky)
+        E(a,113,21,5,lilac)
+        R(a-15,116,31,1,0xffc4ee)
+        for s in [-1, 1] {
+            let h = 111+s*press
+            E(a+s*7,h+3,6,2,sky)
+            L(a+s*6-3,106,a+s*7-3,h,paper,6)
+            O(a+s*7,h,5,3,paper)
+            P(a+s*7-1,h+2,tan)
+            P(a+s*7+1,h+2,tan)
+            D(a+s*17,114,2,2,white)
+            Hand(x+s*13,107,x+s*22,103)
+        }
+    }
+
+    func Chalk(_ x: Int) {
+        let k = t%24
+        let a = 112
+        B(a-25,90,51,30,wood)
+        B(a-23,92,47,26,0x183e45,honey)
+        R(a-25,116,51,2,tan)
+        let n = k < 18 ? k : 17
+        for i in 0...n {
+            let u = a-18+i*2
+            let h = 112-(i < 9 ? i : 17-i)
+            let c = i < 6 ? pink : i < 12 ? light : mint
+            R(u,h,2,2,c)
+            R(u,h-4,2,2,lilac)
+            R(u,h-8,2,2,0x86daff)
+        }
+        Star(a-14,96,3,light)
+        Star(a+15,95,2,white)
+        Hand(a-26,108,65,104)
+        let tip = a-18+n*2
+        let top = 112-(n < 9 ? n : 17-n)
+        Hand(tip+10,top+4,115,104)
+        L(tip,top,tip+8,top+4,white,3)
+    }
+
     func RareScene(_ m: Mood, _ x: Int, _ y: Int) {
         let k = t%24
-        let bob = Wave(24, 2)
-        let sway = Wave(24, 5)
-        let lift = Wave(12, 2)
+        let bob = Wave(24,2)
+        let sway = Wave(24,5)
+        let lift = Wave(12,2)
         if (m == .idle) {
             let j = 102+bob
-            B(x-10, j-11, 21, 24, pine)
-            R(x-8, j-9, 17, 19, leaf)
-            R(x-6, j-8, 2, 15, mint)
-            B(x-11, j-13, 23, 5, honey)
+            B(x-10,j-11,21,24,pine)
+            R(x-8,j-9,17,19,leaf)
+            R(x-6,j-8,2,15,mint)
+            B(x-11,j-13,23,5,honey)
             for i in 0..<6 {
                 let a = (k+4*i)%24
                 let u = x+(i%2 == 0 ? 1 : -1)*(a*2+i)
-                Star(u, j-3-a*3, 1+a%3, a%2 == 0 ? light : mint)
+                Star(u,j-3-a*3,1+a%3,a%2 == 0 ? light : mint)
             }
-            Hand(x-12, j+3, 65, 104)
-            Hand(x+12, j+3, 111, 104)
+            Hand(x-12,j+3,65,104)
+            Hand(x+12,j+3,111,104)
         } else if (m == .reading) {
-            Glasses(x, y)
-            Sleeve(x-22, 107, 65, 103)
-            Sleeve(x+22, 107, 111, 103)
-            Book(x, 115, false)
+            Glasses(x,y)
+            Sleeve(x-22,107,65,103)
+            Sleeve(x+22,107,111,103)
+            Book(x,115,false)
             let top = 91-bob
-            B(x-13, top+5, 27, 9+bob, 0xb699d7)
+            B(x-13,top+5,27,9+bob,0xb699d7)
             for s in [-1, 1] {
                 let a = x+s*11
-                B(a-4, top, 9, 12, paper)
-                D(a, top+4, 1, 2, navy)
-                F(ink, [a-6, top, a, top-9, a+6, top])
-                F(red, [a-4, top-1, a, top-7, a+4, top-1])
+                B(a-4,top,9,12,paper)
+                D(a,top+4,1,2,navy)
+                F(ink,[a-6,top,a,top-9,a+6,top])
+                F(red,[a-4,top-1,a,top-7,a+4,top-1])
             }
-            O(x, 100, 4, 5, wood)
-            Star(x, top-5, 3, gold)
+            O(x,100,4,5,wood)
+            Star(x,top-5,3,gold)
         } else if (m == .researching) {
-            let a = 88+sway
-            O(a, 102, 16, 16, honey)
-            O(a, 102, 13, 13, paper)
-            D(a, 102, 11, 2, gold)
-            D(a, 102, 2, 11, gold)
-            L(a-sway, 112, a+sway, 92, pine, 3)
-            L(a, 102, a+sway, 92, red, 3)
-            O(a, 102, 3, 3, gold)
-            Hand(a-15, 107, 65, 104)
-            Hand(a+15, 107, 111, 104)
-            Star(a+12, 90, 2+k%3, white)
+            CaseBoard(x,y)
         } else if (m == .thinking) {
-            let a = x+sway*4
-            let h = 30+bob
-            O(x, 30, 34, 9, sky)
-            E(x, 30, 32, 7, navy)
-            Star(x, 30, 6+lift, gold)
-            O(a, h, 5, 5, mint)
-            O(2*x-a, 60-h, 4, 4, pink)
-            L(a-7, h+2, a+7, h-2, light)
-            Hand(72, 99+bob, 64, 105)
-            Hand(107, 94-bob, 108, 104)
+            Idea(x)
         } else if (m == .downloading) {
-            let fall = k < 15 ? k*5 : 70
-            let a = 143-fall*fall/100
-            let h = 30+fall
-            for i in 1..<5 {
-                Star(a+i*3, h-i*5, 1+i%2, i%2 == 0 ? gold : mint)
-            }
-            let dip = k == 15 ? 4 : 0
-            Hand(77, 106+dip, 66, 104)
-            Hand(107, 106+dip, 111, 104)
-            Parcel(a, h+dip)
+            OrbitMail(x)
         } else if (m == .writing) {
-            Sheet(88, 115, false)
-            let dx = k < 8 ? 0 : (k-8)*6
-            let a = 78+dx
-            let h = 104-dx*dx/105
-            Hand(70, 105-bob, 65, 104)
-            Hand(104, 100-sway, 110, 104)
-            F(ink, [a-14, h-2, a+17, h-10, a-5, h+10, a-6, h+3])
-            F(white, [a-12, h-2, a+14, h-9, a-4, h+7, a-5, h+2])
-            L(a-5, h+2, a+13, h-8, tan)
-            if (dx > 0) { Star(a-12, h+7, 2, light) }
+            Sheet(88,115,false)
+            let dx = k < 6 ? 0 : (k-6)*8
+            let a = 83+dx
+            let h = 104-dx*dx/132-Wave(12,2)
+            Hand(69,106-bob,65,104)
+            Hand(101+sway,103-sway,110,104)
+            for i in 1..<6 {
+                if (dx > i*7) { D(a-14-i*5,h+i*3,1,1,light) }
+            }
+            F(ink,[a-17,h-3,a+19,h-11,a-4,h+11,a-7,h+3])
+            F(white,[a-14,h-3,a+15,h-10,a-4,h+8,a-6,h+2])
+            F(lilac,[a-6,h+2,a+15,h-10,a-4,h+8])
+            L(a-6,h+2,a+15,h-10,sky)
+            L(a-4,h+7,a+13,h-8,white)
+            if (dx > 0) { Star(a-12,h+7,2,light) }
         } else if (m == .composing) {
-            B(71, 100, 34, 17, wood)
-            B(69, 99, 38, 5, gold)
-            D(88, 110, 5, 4, honey)
-            O(88, 110, 2, 2, red)
-            L(107, 108, 116, 108, ink, 2)
-            L(116, 108, 116, 108+sway, oak, 2)
-            Hand(70, 109, 64, 105)
-            Hand(117, 108+sway, 108, 103)
-            O(88, 95, 5, 4, mint)
-            D(88+sway, 90, 5, 6, light)
-            for i in 0..<3 {
-                let age = (k+8*i)%24
-                Note(122+age/2, 85-age*2, i == 1 ? pink : gold)
-            }
+            MirrorBall(x)
         } else if (m == .approval) {
-            let h = 85+bob
-            let a = 121+sway
-            E(a, h, 11, 8, 0xb3ace3)
-            O(a+7, h-6, 6, 6, paper)
-            P(a+9, h-7, ink)
-            D(a+14, h-5, 3, 1, gold)
-            F(white, [a, h, a-19, h-8-lift*3, a-11, h+2])
-            Parcel(a, h+14)
-            Hand(a-12, h+18, 108, 104)
-            Hand(69, 99+bob, 64, 103)
+            Watch(x)
         } else if (m == .complete) {
-            let h = y-33+bob
-            F(ink, [x-20, h-15, x-8, h-6, x, h-21, x+9, h-6, x+20, h-15, x+16, h+2, x-16, h+2])
-            F(gold, [x-18, h-12, x-7, h-4, x, h-18, x+8, h-4, x+18, h-12, x+15, h, x-15, h])
-            B(x-17, h-3, 35, 6, honey)
-            D(x, h-4, 6, 7, red)
-            D(x, h-5, 3, 4, pink)
-            Star(x, h-18, 3, white)
-            for s in [-1, 1] {
-                Star(x+s*26, h-5, 3+lift, light)
-                Hand(x+s*33, y+11+sway, x+s*20, 100)
-            }
+            SweetCrown(x,y)
         } else if (m == .error) {
             let h = 29+bob
-            O(x, h, 23, 7, navy)
-            O(x-7, h-5, 10, 8, sky)
-            E(x+8, h-4, 9, 7, sky)
+            O(x,h,23,7,navy)
+            O(x-7,h-5,10,8,sky)
+            E(x+8,h-4,9,7,sky)
             for i in 0..<7 {
                 let drop = (k+5*i)%12
-                L(x-18+i*6, h+8+drop, x-19+i*6, h+11+drop, 0x8ee4ff)
+                L(x-18+i*6,h+8+drop,x-19+i*6,h+11+drop,0x8ee4ff)
             }
-            Hand(x-25, 77+lift, 65, 102)
-            Hand(x+25, 77-lift, 110, 102)
-        } else if (m == .resting) {
-            let a = 122+sway
-            let h = 37+bob
-            O(111, 57, 2, 2, paper)
-            O(116, 51, 3, 3, paper)
-            O(a, h-6, 21, 16, paper)
-            F(wood, [a-16, h, a+16, h, a+9, h+6, a-9, h+6])
-            F(leaf, [a-1, h-2, a-1, h-19, a-14, h-2])
-            F(pink, [a+1, h-2, a+1, h-15, a+12, h-2])
-            L(a-11, h+7, a+11, h+7, mint, 2)
-            Hand(74, 111, 65, 104)
-            Hand(100, 111, 111, 104)
+            Hand(x-25,77+lift,65,102)
+            Hand(x+25,77-lift,110,102)
         } else if (m == .tea) {
-            B(78, 94, 21, 23, pine)
-            R(80, 97, 17, 17, mint)
-            R(82, 99, 2, 13, white)
-            L(94, 99, 101+sway, 78, red, 2)
-            O(88, 94, 10, 4, leaf)
-            O(86, 90, 7, 6, paper)
-            Flower(90, 85+bob, pink)
-            Hand(76, 103, 65, 104)
-            Hand(100+sway, 93, 110, 104)
+            Parfait(x)
+        } else if (m == .pet && variant == 4) {
+            Biscuits(x)
         } else if (m == .pet) {
-            let a = 97+sway
-            B(a-17, 87, 35, 31, wood)
-            B(a-15, 89, 31, 27, gold)
-            R(a-12, 92, 25, 21, leaf)
-            D(a-7, 98, 3, 5, paper)
-            D(a+7, 98, 3, 5, paper)
-            O(a, 104, 10, 8, paper)
-            E(a-5, 100, 4, 4, honey)
-            R(a-6, 103, 2, 3, ink)
-            R(a+4, 103, 2, 3, ink)
-            D(a, 107, 2, 1, pink)
-            Hand(a-17, 107, 70, 104)
-            Hand(a+17, 107, 115, 104)
-            Heart(147, 75+bob, pink)
+            Portrait(x)
         } else if (m == .hello) {
-            let a = 122+sway
-            let h = 75+bob
-            O(a, h, 14, 15, paper)
-            E(a, h, 12, 13, red)
-            Flower(a, h, gold)
-            L(a, h+14, a, 102, wood, 3)
-            Hand(a, 97, 109, 104)
-            Hand(64, 91+sway, 65, 102)
-            Star(a+14, h-12, 3+lift, light)
-        } else {
-            let a = 88+sway*3
-            let h = 107+bob
-            B(62, 99, 54, 20, paper)
-            for i in 0..<5 {
-                let c = i == 0 ? red : i == 1 ? honey : i == 2 ? gold : i == 3 ? mint : sky
-                L(66, 104+i*2, a, h-4+i*2, c, 2)
+            for s in [-1, 1] {
+                Paw(x+s*23,108)
+                if y > 98 { continue }
+                E(x+s*15,y+7,6,3,0xff8993)
+                for i in [-3, 0, 3] {
+                    L(x+s*15+i,y+6,x+s*15+i-1,y+8,0xff586e)
+                }
             }
-            L(a, h, a+14, h-23, ink, 4)
-            L(a+1, h, a+15, h-23, gold, 2)
-            D(a, h, 4, 5, leaf)
-            Hand(64, 111, 64, 104)
-            Hand(a+11, h-15, 110, 104)
-            Star(a-4, h-5, 3+lift, white)
-        }
+            if (k >= 6 && k < 21) { Heart(x+40,67-k,pink) }
+        } else { Chalk(x) }
     }
 }

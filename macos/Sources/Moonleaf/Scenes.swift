@@ -1,5 +1,5 @@
 // Scenes.swift
-// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 79-scene
+// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 80-scene
 // pose dispatcher). Composition order — body, desk restore, radio, head, props —
 // is preserved exactly so layering matches the Windows build.
 
@@ -35,23 +35,23 @@ extension Library {
     static let rares = [
             "Firefly lantern ★",
             "Pop-up castle ★",
-            "Sun compass ★",
-            "Clockwork planets ★",
-            "Meteor mail ★",
+            "Conspiracy board ★",
+            "Loading spiral ★",
+            "Orbital meteor mail ★",
             "Paper plane ★",
-            "Music box ★",
-            "Carrier pigeon ★",
+            "Disco ball ★",
+            "The dramatic wait ★",
             "Crowning moment ★",
             "Rain cloud ★",
-            "Dream boat ★",
-            "Matcha float ★",
+            "Out cold ★",
+            "Strawberry parfait ★",
             "Cat portrait ★",
-            "Festival fan ★",
-            "Rainbow brush ★"
+            "Peekaboo ★",
+            "Chalk rainbow ★"
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        commonCount(m) + (m.rawValue < rares.count ? 1 : 0)
+        commonCount(m) + (m == .pet ? 2 : m.rawValue < rares.count ? 1 : 0)
     }
 
     static func commonCount(_ m: Mood) -> Int {
@@ -60,6 +60,7 @@ extension Library {
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
+        if m == Mood.pet.rawValue && v == 4 { return "Making biscuits ★" }
         if m < rares.count, let mood = Mood(rawValue: m), v == commonCount(mood) { return rares[m] }
         if m == Mood.resting.rawValue && v == 3 { return "Deep sleep" }
         if v < 3 { return titles[m][v] ?? "" }
@@ -206,7 +207,33 @@ extension Library {
         }
         if m == .compressing { y += Wave(4, 1) }
         if m == .downloading && variant < 3 { DownloadPose(&x, &y, &gaze, &expression) }
-        Body(x, 90 + (done ? y - 76 : 0))
+        let starPose = variant >= Library.commonCount(m) && variant < Library.poseCount(m)
+        let peek = starPose && m == .hello
+        let phase = t%24
+        if (starPose && rest) {
+            // Both hands and the sleeper stay behind the desk.
+            Paw(72,119)
+            Paw(101,119)
+            let desk = Library.W * (109 + Library.Y)
+            px.replaceSubrange(desk..<px.count, with: room[desk..<px.count])
+            RadioCabinet(ambient)
+            Cat(false,true,false,ambient,false)
+            Snores()
+            return
+        }
+        if (starPose && m == .approval && phase < 8) { expression = .reading }
+        if (pet && variant == 4 && phase < 15) { expression = .reading }
+        if (starPose && m == .approval) { gaze = phase < 8 ? 1 : 0 }
+        if (starPose && m == .thinking && phase >= 17) { expression = .complete }
+        if (starPose && m == .researching && phase >= 15 && phase <= 19) {
+            y += 6-3*abs(phase-17)
+            expression = .complete
+        }
+        if (peek) {
+            let edge = min(phase,23-phase)
+            y = edge < 3 ? 153 : edge == 3 ? 128 : edge == 4 ? 95 : edge == 5 ? 70 : 76+b
+        }
+        Body(x, 90 + (done || peek ? y - 76 : 0))
         let row = Library.W * (109 + Library.Y)
         if row < px.count {
             px.replaceSubrange(row..<px.count, with: room[row..<px.count])
@@ -216,7 +243,8 @@ extension Library {
         let reaction = ReactionAt(m)
         if reaction == .happy { expression = .complete }
         Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction)
-        if !rest {
+        if peek { px.replaceSubrange(row..<px.count, with: room[row..<px.count]) }
+        if !rest && !peek {
             Bow(x, y + 24, 1)
             Bow(x, y + 24, -1)
             D(x, y + 24, 4, 5, ink)
@@ -232,7 +260,7 @@ extension Library {
             return
         }
         if m == .compressing { Overclock(x, y); return }
-        if variant == Library.commonCount(m) && variant < Library.poseCount(m) { RareScene(m, x, y); return }
+        if starPose { RareScene(m, x, y); return }
         if m == .incoming { starStrings(x); return }
         if m == .traveling { BonVoyage(); return }
         if rest && variant == 3 { DeepSleep(x, y); return }
