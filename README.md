@@ -1,4 +1,4 @@
-# Hermes Familiar 1.8.0
+# Hermes Familiar 1.8.1
 
 ![Moonleaf After Hours](docs/gallery/moonleaf.png)
 

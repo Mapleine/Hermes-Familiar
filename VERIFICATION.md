@@ -1,8 +1,8 @@
-# Familiar verification
+# Familiar 1.8.1 verification
 
-## Local stability build after 1.8.0
+## Stability pass
 
-Windows passed 3,936 renders across 82 scenes, regular pose distribution, usage calculations, native controls, presence transitions, and offline Messenger and forwarding checks. The macOS renderer passed selftest and 3,936 renders. Both plugin implementations passed the Canary pending-control tests in `test_questions.py`. A Windows synthetic gateway probe exercised the real helper buttons and withdrawal. A disposable copy of the older installed plugin verified backup, matching hashes, rollback on a locked manifest and protection for edited Python. No real action was approved.
+Windows passed 3,936 renders across 82 scenes, regular pose distribution, usage calculations, native controls, presence transitions, and offline Messenger and forwarding checks. The macOS renderer passed selftest and 3,936 renders, and the debug `--controls` harness passed every menu, preview, radio and sample-letter check with the 18 AAC tracks staged in `.build/Radio`. Both plugin implementations passed the Canary pending-control tests in `test_questions.py`. A Windows synthetic gateway probe exercised the real helper buttons and withdrawal. A disposable copy of the older installed plugin verified backup, matching hashes, rollback on a locked manifest and protection for edited Python. No real action was approved.
 
 ## Original 1.8.0 release
 

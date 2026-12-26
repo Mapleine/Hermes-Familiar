@@ -39,3 +39,14 @@ Tracked text is ~320k cl100k tokens (127 files); a single-platform task needs ro
 - Build/test: Windows `powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1` /
   `Test.ps1`; macOS `swift build` + selftest (see `hermes-familiar` skill). Never hand-edit
   generated binaries, `dist/` or release artifacts.
+
+## Verification
+
+- While editing: compile the changed side and run the single affected check. At the checkpoint:
+  one full Windows `Test.ps1` and one Mac `--selftest` + `--sweep` + `--controls` run. After a
+  fix, re-run only the suite its code can affect; docs/comments need no re-run.
+- Mac `--controls` and `--audio-check` need the 18 AAC `.m4a` tracks in `<worktree>/.build/Radio`
+  (source `Radio/` holds only `.mid`/WAV); stage them from a packaged app before treating the
+  radio assertions as code failures.
+- Approval transport/letter changes are security-sensitive: full matrix on both platforms plus
+  fresh synthetic request probes.

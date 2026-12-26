@@ -1,3 +1,19 @@
+# Hermes Familiar 1.8.1
+
+Stability pass for the 1.8.0 features, drawn and tested in both renderers.
+
+**Letters.** Approval requests that reach Hermes through the local gateway are now handled by the Moonleaf letter too: the card re-checks the pending session, turn and request before replying, closes when the request is withdrawn, and only shows **This session** when Hermes allows it. The library can compare the installed letter plugin with its bundled copy: **Letters and sounds → Check letter plugin**, then **Update letter plugin** backs up the old copy, verifies the replacement and restores everything if anything goes wrong. Restart Hermes after an update.
+
+**Ledger.** The page now follows the cream-paper design with a plum header, a capacity bar between the prompt and context-limit lines, right-aligned values, cache hit rate, context compactions, uncached input, output and last activity. API and cost rows are gone. Drag the header to move it or the edges to resize.
+
+**Messenger.** The Little Messenger is larger by default, uses a native window header without the Python title bar, and fits its controls at the smallest size.
+
+**Animations.** All 82 scenes now share their category's regular rotation: the ★ marks and rare-only rolls are gone. **Thinking** adds **Puzzle click** and **Eureka kettle** for longer turns, and surprising older scenes reuse the wide-eyed spiral expression.
+
+Extract the platform ZIP before opening it. Windows builds are unsigned. The Apple silicon app is ad-hoc signed and requires macOS 13 or newer.
+
+---
+
 # Hermes Familiar 1.8.0
 
 The rare ★ set has been refreshed. **Cat pats** gains a second rare, **Making biscuits**, where a cat kneads a soft blue cushion beside the refreshed **Cat portrait**. Other refreshed rares include **Conspiracy board**, **Loading spiral**, **Orbital meteor mail**, **Disco ball**, **The dramatic wait**, **Out cold**, **Strawberry parfait**, **Peekaboo** and **Chalk rainbow**. Cheers now use a shaded pink open mouth.

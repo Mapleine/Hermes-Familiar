@@ -1,4 +1,4 @@
-# Familiar on Windows · 1.8.0
+# Familiar on Windows · 1.8.1
 
 ## Getting started on Windows
 
