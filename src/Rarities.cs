@@ -102,6 +102,100 @@ namespace Moonleaf
             P(u0+4,v0-3,white);
         }
 
+        void PuzzleClick(int x)
+        {
+            int j = t % 48;
+            int gap = System.Math.Min(10, System.Math.Max(0, System.Math.Max(27-j, j-39)*2));
+            int rise = System.Math.Max(0, 4-System.Math.Abs(28-j));
+            int h = 105-rise;
+            int wobble = gap*Wave(24,4)/10;
+            int a = x-gap, b = x+gap;
+            int left = h+wobble, right = h-wobble;
+            Sleeve(a-17,left+4,64,104);
+            Sleeve(b+17,right+4,110,104);
+            // Recess on the mint piece, matching tab on the rose one.
+            B(b-1,right-9,19,19,pine);
+            R(b,right-8,16,13,mint);
+            R(b+1,right-8,14,2,0xd2ffed);
+            O(b+8,right-11,4,4,mint);
+            R(b+6,right-11,5,5,mint);
+            O(b+3,right,5,5,shade);
+            R(b-1,right-2,4,5,shade);
+            B(a-17,left-9,18,19,red);
+            R(a-16,left-8,16,13,pink);
+            R(a-15,left-8,14,2,0xffc7bd);
+            O(a-9,left-10,4,4,shade);
+            O(a+3,left,4,4,pink);
+            R(a-2,left-2,6,5,pink);
+            R(a+2,left-2,3,1,white);
+            Paw(a-17,left+5);
+            Paw(b+17,right+5);
+            if (j >= 27 && j < 41)
+            {
+                int age = j-27;
+                Heart(x,29-age*2,pink);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Star(x+s*(9+age),22-age,age < 7 ? 3 : 1,light);
+                    if (age < 6) { Star(x+s*(20+age),h-11-age,3,gold); }
+                }
+            }
+        }
+
+        void EurekaKettle(int x, int y)
+        {
+            int j = t%48;
+            int a = 111;
+            int h = 107+(j >= 21 && j < 29 ? Wave(4,1) : 0);
+            int pop = System.Math.Max(0, 12-System.Math.Abs(j-28)*3);
+            Hand(x-17,y+14,64,105);
+            Sleeve(a-14,h+2,110,105);
+            O(a-12,h-1,9,9,gold);
+            O(a-13,h-1,5,5,sky);
+            L(a+9,h+2,a+22,h-11,ink,9);
+            L(a+8,h+1,a+22,h-11,mint,6);
+            B(a+18,h-15,10,5,gold);
+            O(a,h,16,12,pine);
+            E(a,h-3,14,8,mint);
+            E(a-8,h-5,3,2,white);
+            Star(a+2,h,5,light);
+            B(a-10,h-13-pop,21,5,gold);
+            O(a,h-16-pop,4,3,pink);
+            R(a-7,h+10,15,2,honey);
+            Paw(a-17,h+1);
+            // The whistle writes a question. The lid pops at the answer.
+            for (int i = 0; i < 4; i++)
+            {
+                int age = (j+6*i)%24;
+                int u = 134+Wave(16,3)*(i%2 == 0 ? 1 : -1);
+                O(u,89-age,1+age/10,1+age/10,white,0xa7dce5);
+            }
+            int z = 135+Wave(24,2);
+            int top = 32+Wave(16,2)+System.Math.Max(0,System.Math.Max(4-j,j-43))*3;
+            if (j >= 26 && j < 42)
+            {
+                B(z-4,top-3,9,21,gold);
+                R(z-2,top,2,11,light);
+                O(z,top+24,4,4,gold);
+                Star(z-12,top+5,3,white);
+                Star(z+11,top+15,3,light);
+            }
+            else
+            {
+                L(z-9,top+6,z-5,top,sky,8);
+                L(z-5,top,z+5,top,sky,8);
+                L(z+5,top,z+9,top+6,sky,8);
+                L(z+9,top+6,z,top+14,sky,8);
+                L(z,top+14,z,top+17,sky,8);
+                L(z-9,top+6,z-5,top,white,5);
+                L(z-5,top,z+5,top,white,5);
+                L(z+5,top,z+9,top+6,white,5);
+                L(z+9,top+6,z,top+14,white,5);
+                L(z,top+14,z,top+17,white,5);
+                O(z,top+25,3,3,white,sky);
+            }
+        }
+
         void Idea(int x)
         {
             int k = t%24;
@@ -405,7 +499,7 @@ namespace Moonleaf
             L(tip,top,tip+8,top+4,white,3);
         }
 
-        void RareScene(Mood m, int x, int y)
+        void ExtraScene(Mood m, int x, int y)
         {
             int k = t%24;
             int bob = Wave(24,2);
@@ -447,7 +541,12 @@ namespace Moonleaf
                 Star(x,top-5,3,gold);
             }
             else if (m == Mood.Researching) { CaseBoard(x,y); }
-            else if (m == Mood.Thinking) { Idea(x); }
+            else if (m == Mood.Thinking)
+            {
+                if (Variant == 4) PuzzleClick(x);
+                else if (Variant == 5) EurekaKettle(x,y);
+                else Idea(x);
+            }
             else if (m == Mood.Downloading) { OrbitMail(x); }
             else if (m == Mood.Writing)
             {

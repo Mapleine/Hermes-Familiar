@@ -1,5 +1,5 @@
 // Scenes.swift
-// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 80-scene
+// Port of src/Actions.cs Draw/Animate and src/Encore.cs Encore (the 82-scene
 // pose dispatcher). Composition order — body, desk restore, radio, head, props —
 // is preserved exactly so layering matches the Windows build.
 
@@ -32,36 +32,37 @@ extension Library {
         "Cat pats", "Hello!", "Art studio", "Learning and reflection", "Pointing", "Typing", "Processing", "Permission", "Delegation", "Network & SSH", "From Astra", "Context compression",
     ]
 
-    static let rares = [
-            "Firefly lantern ★",
-            "Pop-up castle ★",
-            "Conspiracy board ★",
-            "Loading spiral ★",
-            "Orbital meteor mail ★",
-            "Paper plane ★",
-            "Disco ball ★",
-            "The dramatic wait ★",
-            "Crowning moment ★",
-            "Rain cloud ★",
-            "Out cold ★",
-            "Strawberry parfait ★",
-            "Cat portrait ★",
-            "Peekaboo ★",
-            "Chalk rainbow ★"
+    static let extras = [
+            "Firefly lantern",
+            "Pop-up castle",
+            "Conspiracy board",
+            "Loading spiral",
+            "Orbital meteor mail",
+            "Paper plane",
+            "Disco ball",
+            "The dramatic wait",
+            "Crowning moment",
+            "Rain cloud",
+            "Out cold",
+            "Strawberry parfait",
+            "Cat portrait",
+            "Peekaboo",
+            "Chalk rainbow"
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        commonCount(m) + (m == .pet ? 2 : m.rawValue < rares.count ? 1 : 0)
+        baseCount(m) + (m == .thinking ? 3 : m == .pet ? 2 : m.rawValue < extras.count ? 1 : 0)
     }
 
-    static func commonCount(_ m: Mood) -> Int {
+    static func baseCount(_ m: Mood) -> Int {
         return m.computer || m == .traveling || m == .incoming || m == .compressing ? 1 : m == .idle ? 10 :
             m == .resting ? 4 : m == .study || m == .delegating ? 2 : 3
     }
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
-        if m == Mood.pet.rawValue && v == 4 { return "Making biscuits ★" }
-        if m < rares.count, let mood = Mood(rawValue: m), v == commonCount(mood) { return rares[m] }
+        if m == Mood.thinking.rawValue && v >= 4 { return v == 4 ? "Puzzle click" : "Eureka kettle" }
+        if m == Mood.pet.rawValue && v == 4 { return "Making biscuits" }
+        if m < extras.count, let mood = Mood(rawValue: m), v == baseCount(mood) { return extras[m] }
         if m == Mood.resting.rawValue && v == 3 { return "Deep sleep" }
         if v < 3 { return titles[m][v] ?? "" }
         return v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : v == 7 ? "Moonboy" : v == 8 ? "Pancake Paws" : "Pearl Dive"
@@ -207,10 +208,10 @@ extension Library {
         }
         if m == .compressing { y += Wave(4, 1) }
         if m == .downloading && variant < 3 { DownloadPose(&x, &y, &gaze, &expression) }
-        let starPose = variant >= Library.commonCount(m) && variant < Library.poseCount(m)
-        let peek = starPose && m == .hello
+        let extraPose = variant >= Library.baseCount(m) && variant < Library.poseCount(m)
+        let peek = extraPose && m == .hello
         let phase = t%24
-        if (starPose && rest) {
+        if (extraPose && rest) {
             // Both hands and the sleeper stay behind the desk.
             Paw(72,119)
             Paw(101,119)
@@ -221,13 +222,18 @@ extension Library {
             Snores()
             return
         }
-        if (starPose && m == .approval && phase < 8) { expression = .reading }
+        if (extraPose && m == .approval && phase < 8) { expression = .reading }
         if (pet && variant == 4 && phase < 15) { expression = .reading }
-        if (starPose && m == .approval) { gaze = phase < 8 ? 1 : 0 }
-        if (starPose && m == .thinking && phase >= 17) { expression = .complete }
-        if (starPose && m == .researching && phase >= 15 && phase <= 19) {
+        if (extraPose && m == .approval) { gaze = phase < 8 ? 1 : 0 }
+        if (variant == 3 && m == .thinking && phase >= 17) { expression = .complete }
+        if (extraPose && m == .researching && phase >= 15 && phase <= 19) {
             y += 6-3*abs(phase-17)
             expression = .complete
+        }
+        if m == .thinking && variant >= 4 {
+            let j = t % 48
+            gaze = variant == 5 ? 1 : j < 10 ? -1 : j < 18 ? 1 : 0
+            y -= max(0, 5 - abs(j-28)*2)
         }
         if (peek) {
             let edge = min(phase,23-phase)
@@ -260,7 +266,7 @@ extension Library {
             return
         }
         if m == .compressing { Overclock(x, y); return }
-        if starPose { RareScene(m, x, y); return }
+        if extraPose { ExtraScene(m, x, y); return }
         if m == .incoming { starStrings(x); return }
         if m == .traveling { BonVoyage(); return }
         if rest && variant == 3 { DeepSleep(x, y); return }

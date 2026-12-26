@@ -326,10 +326,10 @@ namespace Moonleaf
             if (m == Mood.Compressing) y += Wave(4, 1);
             if (m == Mood.Downloading && Variant < 3)
                 DownloadPose(ref x, ref y, ref gaze, ref expression);
-            bool starPose = Variant >= CommonCount(m) && Variant < PoseCount(m);
-            bool peek = starPose && m == Mood.Hello;
+            bool extraPose = Variant >= BaseCount(m) && Variant < PoseCount(m);
+            bool peek = extraPose && m == Mood.Hello;
             int phase = t%24;
-            if (starPose && rest)
+            if (extraPose && rest)
             {
                 // Both hands and the sleeper stay behind the desk.
                 Paw(72,119);
@@ -340,14 +340,20 @@ namespace Moonleaf
                 Snores();
                 return;
             }
-            if (starPose && m == Mood.Approval && phase < 8) { expression = Mood.Reading; }
+            if (extraPose && m == Mood.Approval && phase < 8) { expression = Mood.Reading; }
             if (pet && Variant == 4 && phase < 15) { expression = Mood.Reading; }
-            if (starPose && m == Mood.Approval) { gaze = phase < 8 ? 1 : 0; }
-            if (starPose && m == Mood.Thinking && phase >= 17) { expression = Mood.Complete; }
-            if (starPose && m == Mood.Researching && phase >= 15 && phase <= 19)
+            if (extraPose && m == Mood.Approval) { gaze = phase < 8 ? 1 : 0; }
+            if (Variant == 3 && m == Mood.Thinking && phase >= 17) { expression = Mood.Complete; }
+            if (extraPose && m == Mood.Researching && phase >= 15 && phase <= 19)
             {
                 y += 6-3*Math.Abs(phase-17);
                 expression = Mood.Complete;
+            }
+            if (m == Mood.Thinking && Variant >= 4)
+            {
+                int j = t % 48;
+                gaze = Variant == 5 ? 1 : j < 10 ? -1 : j < 18 ? 1 : 0;
+                y -= Math.Max(0, 5 - Math.Abs(j-28)*2);
             }
             if (peek)
             {
@@ -380,7 +386,7 @@ namespace Moonleaf
                 return;
             }
             if (m == Mood.Compressing) { Overclock(x, y); return; }
-            if (starPose) { RareScene(m, x, y); return; }
+            if (extraPose) { ExtraScene(m, x, y); return; }
             if (m == Mood.Incoming) { StarStrings(x); return; }
             if (m == Mood.Traveling)
             {

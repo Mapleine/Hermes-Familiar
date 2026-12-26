@@ -77,13 +77,13 @@ namespace Moonleaf
         }
     }
 
-    sealed class ChatWindow : Form
+    sealed class ChatWindow : MoonleafPanel
     {
         readonly ComboBox picker = new ComboBox { DropDownStyle=ComboBoxStyle.DropDownList };
         readonly TextBox message = new TextBox { Multiline=true, ReadOnly=true, ScrollBars=ScrollBars.Vertical };
         readonly TextBox draft = new TextBox { Multiline=true, AcceptsReturn=true, ScrollBars=ScrollBars.Vertical };
         readonly PictureBox portrait = new PictureBox { SizeMode=PictureBoxSizeMode.StretchImage };
-        readonly Label heading = new Label { Text="Hermes-chan", AutoSize=false };
+        readonly Label heading = new Label { Text="Moonleaf Messenger", AutoSize=false };
         readonly Label status = new Label { AutoEllipsis=true };
         readonly Label file = new Label { AutoEllipsis=true };
         readonly CheckBox pin = new CheckBox { Text="Pin chat" };
@@ -93,8 +93,8 @@ namespace Moonleaf
         readonly string path, prefs;
         string attachment, pinned, generation;
         bool loading, pending;
-        Font body, title;
-        const int W=600, H=440;
+        Font body, title, actions;
+        const int W=620, H=470;
         Ledger.Chat Selected { get { return picker.SelectedItem as Ledger.Chat; } }
 
         internal ChatWindow(string database, Action library)
@@ -103,8 +103,9 @@ namespace Moonleaf
             Text="Moonleaf  ·  Messenger";
             AutoScaleMode=AutoScaleMode.None;
             StartPosition=FormStartPosition.CenterScreen;
-            ClientSize=new Size(W,H);
-            MinimumSize=SizeFromClientSize(new Size(480,352));
+            SizeToScreen(806,611,558,423);
+            DragFrom(portrait);
+            DragFrom(heading);
             MaximizeBox=false;
             BackColor=Color.FromArgb(57,36,57);
             ForeColor=Color.FromArgb(255,239,206);
@@ -119,12 +120,12 @@ namespace Moonleaf
             using(var roomImage=art.Bitmap(3))
                 portrait.Image=roomImage.Clone(new Rectangle(72*3,62*3,80*3,74*3),roomImage.PixelFormat);
             Controls.AddRange(new Control[]{portrait,heading,status,picker,message,draft,file,pin,top});
-            refresh=Ledger.AddButton(this,"Refresh",0,delegate { if(picker.Enabled) Reload(); else ReadReply(); });
-            open=Ledger.AddButton(this,"Open Hermes",0,OpenHermes);
-            room=Ledger.AddButton(this,"Library",0,library);
-            attach=Ledger.AddButton(this,"Attach",0,ChooseFile);
-            send=Ledger.AddButton(this,"Send",0,delegate { Deliver(false); });
-            steer=Ledger.AddButton(this,"Steer",0,delegate { Deliver(true); });
+            refresh=AddButton("Refresh",delegate { if(picker.Enabled) Reload(); else ReadReply(); });
+            open=AddButton("Open Hermes",OpenHermes);
+            room=AddButton("Library",library);
+            attach=AddButton("Attach",ChooseFile);
+            send=AddButton("Send",delegate { Deliver(false); });
+            steer=AddButton("Steer",delegate { Deliver(true); });
             send.BackColor=Color.FromArgb(34,101,94);
             foreach(Control c in Controls) c.Anchor=AnchorStyles.Top|AnchorStyles.Left;
             prefs=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MoonleafMini","messenger.txt");
@@ -178,7 +179,7 @@ namespace Moonleaf
                 var r=(Edges)Marshal.PtrToStructure(m.LParam,typeof(Edges));
                 int dx=Width-ClientSize.Width, dy=Height-ClientSize.Height;
                 double scale=edge==3 || edge==6 ? (r.bottom-r.top-dy)/(double)H : (r.right-r.left-dx)/(double)W;
-                scale=Math.Max(.8,scale);
+                scale=Math.Max(.9,scale);
                 int w=(int)Math.Round(W*scale)+dx,h=(int)Math.Round(H*scale)+dy;
                 if(edge==1 || edge==4 || edge==7) r.left=r.right-w; else r.right=r.left+w;
                 if(edge>=3 && edge<=5) r.top=r.bottom-h; else r.bottom=r.top+h;
@@ -191,21 +192,26 @@ namespace Moonleaf
 
         void FitControls()
         {
-            float z=Math.Max(.8f,Math.Min(ClientSize.Width/(float)W,ClientSize.Height/(float)H));
-            var old=body; var oldTitle=title;
-            body=new Font("Segoe UI",16*z,GraphicsUnit.Pixel);
+            float z=Math.Max(.9f,Math.Min(ClientSize.Width/(float)W,ClientSize.Height/(float)H));
+            var old=body; var oldTitle=title; var oldActions=actions;
+            body=new Font("Segoe UI",17*z,GraphicsUnit.Pixel);
             title=new Font("Segoe UI",22*z,FontStyle.Bold,GraphicsUnit.Pixel);
             Font=body;
             heading.Font=title;
+            actions=new Font("Segoe UI",16*z,GraphicsUnit.Pixel);
+            foreach(Control c in Controls) if(c is Button) c.Font=actions;
+            if(oldActions!=null) oldActions.Dispose();
             if(old!=null) old.Dispose();
             if(oldTitle!=null) oldTitle.Dispose();
             Action<Control,int,int,int,int> box=(c,x,y,w,h)=>c.SetBounds((int)(x*z),(int)(y*z),(int)(w*z),(int)(h*z));
-            box(portrait,20,6,45,42); box(heading,72,10,210,35); box(top,426,10,158,32);
-            box(picker,20,54,450,32); box(pin,485,52,100,32);
-            box(status,20,91,560,26); box(message,20,120,560,115);
-            box(file,20,244,560,24); box(draft,20,271,560,88);
-            box(attach,20,378,86,40); box(refresh,113,378,82,40); box(room,202,378,80,40);
-            box(open,289,378,119,40); box(steer,423,378,75,40); box(send,505,378,75,40);
+            headerHeight=(int)(58*z);
+            box(portrait,18,8,45,42); box(heading,71,11,260,34); box(top,332,12,185,32);
+            box(minimize,520,10,36,34); box(close,564,10,36,34);
+            box(picker,20,61,465,32); box(pin,500,59,105,32);
+            box(status,20,95,580,26); box(message,20,124,580,140);
+            box(file,20,271,580,26); box(draft,20,300,580,88);
+            box(attach,20,406,88,42); box(refresh,115,406,84,42); box(room,206,406,82,42);
+            box(open,295,406,132,42); box(steer,435,406,78,42); box(send,520,406,80,42);
         }
 
         protected override void Dispose(bool disposing)
@@ -215,6 +221,7 @@ namespace Moonleaf
             if(disposing) {
                 timer.Dispose();
                 if(body!=null) body.Dispose();
+                if(actions!=null) actions.Dispose();
                 if(title!=null) title.Dispose();
             }
         }

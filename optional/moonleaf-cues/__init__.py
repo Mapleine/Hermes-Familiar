@@ -4,6 +4,7 @@ import asyncio
 import contextvars
 import json
 import secrets
+import time
 import threading
 import logging
 from urllib.parse import urlsplit
@@ -198,8 +199,54 @@ def present(request):
     return _decode_decision(request, result.stdout)
 
 
-# This path only handles gateway clarify prompts. Never take an approval,
-# sudo, vault or secret prompt through the question/reply channel.
+# Gateway approvals are separate from the selected transport. Some actions
+# go straight to the native waiter. Only accept its redacted viewer event.
+def _approval_fields(p):
+    command, choices = p["command"], p["choices"]
+    if (p.get("kind") != "approval" or "jobs" in p or "edit" in p
+            or p.get("approval_kind", "command") not in ("command", "schedule", "schedule_edit")
+            or not isinstance(command, str) or not command.strip()
+            or not isinstance(choices, list) or not {"once", "deny"}.issubset(choices)
+            or set(choices) - {"once", "deny", "session", "always"}):
+        raise ValueError("unsupported approval")
+    details = [p["description"]]
+    for name, label in (("why", "Why"), ("runs_on", "Runs on"), ("boundary", "Boundary"), ("effect", "Effect")):
+        if name in p:
+            value = p[name]
+            details.append(label + " · " + (value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)))
+    if "session" in choices:
+        details.append("This session also allows matching requests in this conversation.")
+    return command, "\n".join(details), "Hermes · " + p.get("approval_kind", "command")
+
+
+def _approval_packet(p, timeout):
+    # Private helper binding, independent of the gateway's opaque prompt ID.
+    nonce, digest = secrets.token_hex(16), secrets.token_hex(32)
+    lines = [nonce.encode(), digest.encode(), str(timeout).encode()]
+    lines.extend(base64.b64encode(v.encode("utf8")) for v in _approval_fields(p))
+    return b"\n".join(lines)+b"\n", f"{nonce} {digest} ".encode()
+
+
+async def _approve(client, key, card, choice, live):
+    from gateway.session_prompt_hooks import _redacted
+    sid, pid, generation = key
+    if (type(generation) is not int or choice not in ("once", "session", "deny")
+            or choice not in card["choices"] or not live()):
+        return False
+    snapshot = await client.rpc("session.resume", session_id=sid, omit_messages=True)
+    if snapshot.get("session_id") != sid or snapshot.get("execution_generation") != generation:
+        return False
+    current = next((p for p in snapshot.get("prompts", []) if p.get("kind") == "approval"
+                    and p.get("prompt_id") == pid and p.get("execution_generation") == generation), None)
+    # Only the countdown may change between the hook and the fresh snapshot.
+    if (not current or _redacted({k:v for k,v in current.items() if k != "remaining_s"}) != card
+            or current.get("remaining_s", 1) <= 0 or not live()):
+        return False
+    result = await client.rpc("approval.respond", session_id=sid, execution_generation=generation,
+                              prompt_id=pid, choice=choice)
+    return result.get("status") == "resolved" and result.get("prompt_id") == pid
+
+
 _open = {}
 _guard = threading.Lock()
 
@@ -286,7 +333,7 @@ async def _deliver(client, key, pages, answers, live=lambda: True):
     return result.get("remaining") == []
 
 
-async def _reply(home, key, pages, answers, live):
+async def _reply(home, key, pages, answers, live, deliver):
     if not live():
         return False
     from hermes_cli.gateway_runtime import discover_gateway_endpoint
@@ -297,10 +344,10 @@ async def _reply(home, key, pages, answers, live):
     if urlsplit(owner.endpoint.api_origin).hostname not in ("localhost","127.0.0.1","::1"):
         return False
     async with connect_gateway(endpoint=owner.endpoint) as client:
-        return live() and await _deliver(client, key, pages, answers, live)
+        return live() and await deliver(client, key, pages, answers, live)
 
 
-def _ask(key, stop, pages, timeout, home, opening):
+def _ask(key, stop, pages, timeout, home, opening, approval=False):
     def live():
         return not stop.is_set() and _library_running() == opening
     helper = Path(__file__).resolve().with_name("MoonleafLetter.exe")
@@ -310,9 +357,14 @@ def _ask(key, stop, pages, timeout, home, opening):
     try:
         if not live() or not helper.is_file():
             return
-        nonce = secrets.token_hex(16)
-        packet = _question_payload(nonce, timeout, pages)
-        with subprocess.Popen([str(helper), "--question"], stdin=subprocess.PIPE,
+        if approval:
+            mode = "--letter-session" if "session" in pages["choices"] else "--letter"
+            packet, prefix = _approval_packet(pages, timeout)
+        else:
+            mode = "--question"
+            nonce = secrets.token_hex(16)
+            packet = _question_payload(nonce, timeout, pages)
+        with subprocess.Popen([str(helper), mode], stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, **options) as child:
             def expire():
                 if child.poll() is None:
@@ -332,10 +384,14 @@ def _ask(key, stop, pages, timeout, home, opening):
         if child.returncode or not raw or not live():
             return
         submitted = True
-        answers = _answers(raw, nonce, pages)
-        submitted = not asyncio.run(asyncio.wait_for(_reply(home, key, pages, answers, live), 15))
+        if approval:
+            answers = next(c for c in ("deny", "once", "session") if raw.rstrip(b"\r\n") == prefix+c.encode())
+        else:
+            answers = _answers(raw, nonce, pages)
+        deliver = _approve if approval else _deliver
+        submitted = not asyncio.run(asyncio.wait_for(_reply(home, key, pages, answers, live, deliver), 15))
     except Exception:
-        logging.getLogger(__name__).warning("Moonleaf question unavailable. Use Hermes.")
+        logging.getLogger(__name__).warning("Moonleaf letter unavailable. Use Hermes.")
     finally:
         with _guard:
             _open.pop(key, None)
@@ -344,23 +400,36 @@ def _ask(key, stop, pages, timeout, home, opening):
 
 
 def prompt(kind="", session_id="", prompt_id="", execution_generation=None, params=None, **kw):
-    if kind != "clarify" or not session_id or not prompt_id or not isinstance(params, dict):
+    if kind not in ("clarify", "approval") or not session_id or not prompt_id or not isinstance(params, dict):
         return
     opening = _library_running()
     if not opening:
         return
     if execution_generation is None:
-        if not prompt_id.startswith("srq-") or "questions" not in params:
+        if kind != "clarify" or not prompt_id.startswith("srq-") or "questions" not in params:
             return
     elif (type(execution_generation) is not int or "questions" in params or
-          params.get("prompt_id") != prompt_id or params.get("kind") != "clarify"
+          params.get("prompt_id") != prompt_id or params.get("kind") != kind
           or params.get("execution_generation") != execution_generation):
         return
     from hermes_constants import get_hermes_home
     home = get_hermes_home()
     try:
-        pages = _pages(params)
-        timeout = max(2, min(int(params.get("timeout_s") or 600), 3600))
+        timeout = min(int(params.get("timeout_s") or 600), 3600)
+        if kind == "approval":
+            from approval.context import _get_approval_transport_config
+            if _get_approval_transport_config()[0] != "moonleaf":
+                return
+            _approval_fields(params)
+            pages = dict(params)
+            if "deadline_at" in params:
+                timeout = min(timeout, int(params["deadline_at"] - time.time()))
+            if timeout < 4:
+                return
+            timeout -= 1
+        else:
+            pages = _pages(params)
+            timeout = max(2, timeout)
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
         return
     key = (session_id, prompt_id, execution_generation)
@@ -371,11 +440,11 @@ def prompt(kind="", session_id="", prompt_id="", execution_generation=None, para
         _open[key] = (stop, None)
     # Preserve the profile running this hook for the gateway client's own home lookup.
     context = contextvars.copy_context()
-    threading.Thread(target=context.run, args=(_ask,key,stop,pages,timeout,home,opening), daemon=True).start()
+    threading.Thread(target=context.run, args=(_ask,key,stop,pages,timeout,home,opening,kind=="approval"), daemon=True).start()
 
 
 def settled(kind="", session_id="", prompt_id="", execution_generation=None, **kw):
-    if kind != "clarify":
+    if kind not in ("clarify", "approval"):
         return
     with _guard:
         pair = _open.get((session_id, prompt_id, execution_generation))

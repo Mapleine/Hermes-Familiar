@@ -167,6 +167,10 @@ class Test
                 child.WaitForExit();
                 Check(child.ExitCode == 0, "synthetic chat fixture");
             }
+            var usage = Ledger.Read(path);
+            Check(usage.Compactions==1 && usage.Output==441341 && usage.Prompt==192934 &&
+                Math.Round(usage.Capacity.Value*100,1)==19.3 && Math.Round(usage.Hits.Value*100,1)==96.8 &&
+                !new Ledger.Usage().Capacity.HasValue && !new Ledger.Usage().Hits.HasValue, "ledger capacity, compactions, cache and missing data");
             var rows = Ledger.Chats(path, null);
             Check(rows.Count == 2 && rows[0].Id == "first" && rows[1].Id == "second'chat",
                 "only visible top-level local chats");
@@ -224,22 +228,31 @@ class Test
         var rng=new Random(123);
         int categories=0;
         foreach (Mood m in Enum.GetValues(typeof(Mood))) {
-            int common=Library.CommonCount(m);
-            if(common<3) { if(Library.PoseCount(m)!=common) throw new Exception("unexpected rare"); continue; }
+            int count=Library.PoseCount(m);
+            if (count<3) continue;
             categories++;
-            int last=0, rare=0;
+            int last=0;
+            int[] hits=new int[count];
             for(int i=0;i<10000;i++) {
-                int n=Window.PickPose(m,m==Mood.Art ? 1 : -1,last,rng);
-                if(n>=common && n<Library.PoseCount(m)) {
-                    if(last>common) throw new Exception("repeated rare");
-                    rare++;
-                } else if(n>=common || (m==Mood.Art && n!=1) || (m==Mood.Resting && n==3))
-                    throw new Exception("lost pose routing");
+                int n=Window.PickPose(m,-1,last,rng);
+                if(n+1==last || (m==Mood.Resting && n==3)) throw new Exception("lost pose routing");
+                hits[n]++;
                 last=n+1;
             }
-            if(rare<380 || rare>590) throw new Exception("rare frequency "+m);
+            double expected=10000.0/(count-(m==Mood.Resting ? 1 : 0));
+            for(int i=0;i<count;i++) {
+                if(m==Mood.Resting && i==3) continue;
+                if(Math.Abs(hits[i]-expected)>expected*.12 || Library.PoseTitle((int)m,i).Contains("★"))
+                    throw new Exception("pose frequency or title "+m+" "+i);
+            }
         }
-        Check(categories==15,"15 rare categories, 150000 selections");
+        int rainbows=0;
+        for(int i=0;i<10000;i++) {
+            int n=Window.PickPose(Mood.Art,1,0,rng);
+            if(n==3) rainbows++;
+            else if(n!=1) throw new Exception("art cue");
+        }
+        Check(categories==15 && rainbows>2300 && rainbows<2700,"equal pose rotation and subject-specific art cues");
     }
 
     static void Delegation()
@@ -517,7 +530,7 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==80 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
+        Check(gallery.Count==82 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -732,8 +745,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 80, "80 distinct animated scenes");
-        Console.WriteLine("3840 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 82, "82 distinct animated scenes");
+        Console.WriteLine("3936 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

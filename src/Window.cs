@@ -166,28 +166,14 @@ namespace Moonleaf
         }
         readonly ApprovalReminder fallback = new ApprovalReminder();
         Letter alert;
-        EventWaitHandle liveFlag;
         void Letters(double now)
         {
             if (smoke)
                 return;
             if (now >= checkAt)
             {
-                try
-                {
-                    if (liveFlag == null)
-                        liveFlag = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\Moonleaf_LetterOpen");
-                    letterLive = liveFlag.WaitOne(0);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    letterLive = false;
-                }
-                catch (System.Threading.WaitHandleCannotBeOpenedException)
-                {
-                    letterLive = false;
-                }
-
+                // Don't hold the event open after a helper is withdrawn by Hermes.
+                letterLive = Letter.ShowingLetter();
                 questionLive = Letter.ShowingLetter(Letter.QuestionFlag);
                 checkAt = now + .35;
             }
@@ -205,16 +191,19 @@ namespace Moonleaf
             }
         }
 
-        // One roll per scene, including art cues that normally request a specific pose.
+        // Last is one-based. Deep sleep and the delegation follow-up are timed,
+        // and an explicit art cue retains its subject on non-rainbow turns.
         internal static int PickPose(Mood m, int requested, int last, Random rng)
         {
-            int common = Library.CommonCount(m);
-            if (common < Library.PoseCount(m) && last <= common && rng.Next(20) == 0)
-                return m == Mood.Pet ? common + rng.Next(2) : common;
-            if (requested >= 0) return requested;
-            int count = m == Mood.Resting ? 3 : m == Mood.Delegating ? 1 : common;
+            int count = Library.PoseCount(m);
+            if (requested >= 0)
+                return m == Mood.Art && rng.Next(count) == 0 ? count - 1 : requested;
+            if (count == 1 || m == Mood.Delegating) return 0;
             if (m == Mood.Composing) return last % count;
-            return last == 0 || last > count ? rng.Next(count) : (last + rng.Next(count - 1)) % count;
+            int next;
+            do next = rng.Next(count);
+            while (next + 1 == last || (m == Mood.Resting && next == 3));
+            return next;
         }
 
         int sourcePose = -1;
@@ -230,7 +219,7 @@ namespace Moonleaf
 
             art.Variant = variant;
             current = m;
-            changeAt = m == Mood.Delegating || m == Mood.Incoming || (m == Mood.Resting && variant == 3) ? double.PositiveInfinity : now + (m == Mood.Idle ? 14 : m == Mood.Resting ? 19 : m == Mood.Composing ? 6 : 8);
+            changeAt = m == Mood.Delegating || m == Mood.Incoming || (m == Mood.Resting && variant == 3) ? double.PositiveInfinity : now + (m == Mood.Idle ? 14 : m == Mood.Resting ? 19 : m == Mood.Composing || m == Mood.Thinking ? 6 : 8);
             frame = 0;
             paint = -1;
         }
@@ -424,7 +413,7 @@ namespace Moonleaf
             art.Station = sound.Folder == "" ? sound.Station : Radio.Channels.Length;
             art.Theme = sound.Theme;
             // Fit the full 48-frame sequence into a short tour stop.
-            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Idle && (art.Variant == 5 || art.Variant >= 7)) ? Math.Min(47, frame * 2) : frame, ambient++);
+            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Thinking || current == Mood.Idle && (art.Variant == 5 || art.Variant >= 7)) ? Math.Min(47, frame * 2) : frame, ambient++);
             frame++;
             ScalePixels(art.px, pixels, scale, crt);
             Marshal.Copy(pixels, 0, bits, pixels.Length);
@@ -910,6 +899,33 @@ namespace Moonleaf
             }
         }
 
+        readonly string pluginHome;
+        string pluginStatus;
+        bool pluginUpdate;
+
+        void CheckPlugin()
+        {
+            if (pluginHome == null) return;
+            pluginStatus = PluginUpdate.Inspect(pluginHome, out pluginUpdate);
+            if (pluginUpdate)
+                tray.ShowBalloonTip(8000, "Moonleaf letters need an update",
+                    "Right-click the library and choose Update letter plugin. " + pluginStatus, ToolTipIcon.Info);
+        }
+
+        void UpdatePlugin()
+        {
+            if (MessageBox.Show(pluginStatus + "\n\nBack up and replace the letter plugin and helper in\n" +
+                Path.Combine(pluginHome, "plugins", "moonleaf-cues") + "?\n\nRestart Hermes afterwards. Your settings stay in place.",
+                "Moonleaf letters", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try {
+                string backup = PluginUpdate.Install(pluginHome);
+                CheckPlugin();
+                MessageBox.Show("Letter files updated. Restart Hermes to load the plugin.\n\nBackup\n" + backup, "Moonleaf letters");
+            } catch (Exception ex) {
+                MessageBox.Show("Couldn't finish the update.\n" + ex.Message, "Moonleaf letters", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         void MenuAt(Point point)
         {
             if (menu.Visible)
@@ -927,9 +943,19 @@ namespace Moonleaf
             var room = Add(list, "Library", delegate {}).DropDownItems;
             var poses = Add(list, "Animations", delegate {}).DropDownItems;
             var mail = Add(list, "Letters and sounds", delegate {}).DropDownItems;
+            if (pluginStatus != null && connect) {
+                Add(mail, pluginStatus, null);
+                Add(mail, "Check letter plugin", delegate {
+                    CheckPlugin();
+                    MessageBox.Show(pluginStatus + (pluginUpdate ? "\nChoose Update letter plugin on the main menu." :
+                        "\nRestart Hermes if you recently changed the plugin."), "Moonleaf letters");
+                });
+                if (pluginUpdate) Add(list, "Update letter plugin…", UpdatePlugin);
+            }
             Add(list, "Connect to Hermes", delegate
             {
                 connect = !connect;
+                if (connect) CheckPlugin();
                 Save();
                 Step();
             }, connect);
@@ -1090,6 +1116,8 @@ namespace Moonleaf
                 Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             AutoScaleMode = AutoScaleMode.None;
             tail = new Tail(LogPath(args));
+            if (!smoke && args.Length == 0)
+                pluginHome = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(tail.Path)));
             LoadPosition();
             tray.Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             tray.Text = "Hermes-chan";
@@ -1190,6 +1218,7 @@ namespace Moonleaf
             FormClosing += delegate { SyncForwarding(true); };
             Shown += delegate
             {
+                if (connect) CheckPlugin();
                 until = Now + 2.5;
                 Step();
                 tick.Start();
@@ -1203,8 +1232,6 @@ namespace Moonleaf
                 tick.Dispose();
                 ambience.Dispose();
                 radio.Dispose();
-                if (liveFlag != null)
-                    liveFlag.Dispose();
                 if (alert != null)
                     alert.Dispose();
                 tray.Visible = false;
@@ -1237,7 +1264,7 @@ namespace Moonleaf
             if (args.Length == 1 && args[0] == "--undelivered")
             {
                 if (Letter.Opening() == IntPtr.Zero) return 2;
-                MessageBox.Show("I couldn't confirm your answer. Please check the question in Hermes.", "Moonleaf · Question", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("I couldn't confirm your answer. Please check the request in Hermes.", "Moonleaf · Letter", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
 #if LETTER_HELPER

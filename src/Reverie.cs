@@ -4,30 +4,30 @@ namespace Moonleaf
 {
     public partial class Library
     {
-        static readonly string[] Rares = {
-            "Firefly lantern ★",
-            "Pop-up castle ★",
-            "Conspiracy board ★",
-            "Loading spiral ★",
-            "Orbital meteor mail ★",
-            "Paper plane ★",
-            "Disco ball ★",
-            "The dramatic wait ★",
-            "Crowning moment ★",
-            "Rain cloud ★",
-            "Out cold ★",
-            "Strawberry parfait ★",
-            "Cat portrait ★",
-            "Peekaboo ★",
-            "Chalk rainbow ★"
+        static readonly string[] Extras = {
+            "Firefly lantern",
+            "Pop-up castle",
+            "Conspiracy board",
+            "Loading spiral",
+            "Orbital meteor mail",
+            "Paper plane",
+            "Disco ball",
+            "The dramatic wait",
+            "Crowning moment",
+            "Rain cloud",
+            "Out cold",
+            "Strawberry parfait",
+            "Cat portrait",
+            "Peekaboo",
+            "Chalk rainbow"
         };
 
         public static int PoseCount(Mood m)
         {
-            return CommonCount(m) + (m == Mood.Pet ? 2 : (int)m < Rares.Length ? 1 : 0);
+            return BaseCount(m) + (m == Mood.Thinking ? 3 : m == Mood.Pet ? 2 : (int)m < Extras.Length ? 1 : 0);
         }
 
-        internal static int CommonCount(Mood m)
+        internal static int BaseCount(Mood m)
         {
             return IsComputer(m) || m == Mood.Traveling || m == Mood.Incoming || m == Mood.Compressing ? 1 : m == Mood.Idle ? 10 :
                 m == Mood.Resting ? 4 : m == Mood.Study || m == Mood.Delegating ? 2 : 3;
@@ -35,8 +35,9 @@ namespace Moonleaf
 
         public static string PoseTitle(int m, int v)
         {
-            if (m == (int)Mood.Pet && v == 4) return "Making biscuits ★";
-            if (m < Rares.Length && v == CommonCount((Mood)m)) return Rares[m];
+            if (m == (int)Mood.Thinking && v >= 4) return v == 4 ? "Puzzle click" : "Eureka kettle";
+            if (m == (int)Mood.Pet && v == 4) return "Making biscuits";
+            if (m < Extras.Length && v == BaseCount((Mood)m)) return Extras[m];
             if (m == (int)Mood.Resting && v == 3) return "Deep sleep";
             return v < 3 ? Titles[m, v] : v == 3 ? "Windowsill garden" : v == 4 ? "Bubble wand" : v == 5 ? "Memory index" : v == 6 ? "Calico scarf" : v == 7 ? "Moonboy" : v == 8 ? "Pancake Paws" : "Pearl Dive";
         }

@@ -105,11 +105,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var summonFrame = 0
     private var ambient = 0
     private var tick = 0
-    private var variantSeed = 0
-    private var rareKey = ""
-    private var lastRare = Set<Mood>()
-    private var rare = false
-    private var rarePose = 0
+    private var nextPose = Date.distantPast
+    private var previousPose: [Mood: Int] = [:]
+    private var artSubject = -1
     private var scene: (mood: Mood, variant: Int)?
     private var pinnedPose: Int?
     private var pinned: (mood: Mood, expires: Date)?
@@ -123,22 +121,29 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func showLedger() {
         if let panel = ledgerPanel, panel.isVisible { panel.orderOut(nil); return }
-        let page = LedgerPage(frame: NSRect(x: 0, y: 0, width: 520, height: 382))
+        let page = LedgerPage(frame: NSRect(x: 0, y: 0, width: 696, height: 602))
         let panel = NSPanel(contentRect: page.frame, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         panel.title = "Moonleaf Ledger"
+        panel.titleVisibility = .hidden
+        panel.titlebarAppearsTransparent = true
+        panel.styleMask.insert(.fullSizeContentView)
         panel.isReleasedWhenClosed = false
         panel.level = window.level
-        panel.contentMinSize = NSSize(width: 440, height: 340)
+        panel.contentMinSize = NSSize(width: 468, height: 460)
         panel.setFrameAutosaveName("MoonleafLedger")
         page.autoresizingMask = [.width, .height]
         panel.contentView = page
         page.refresh = { [weak self, weak page] in
             guard let self = self, self.forwarding != nil else {
-                page?.rows = [("Offline", "Turn on Connect to Hermes")]
+                page?.data = Ledger(notice: "Turn on Connect to Hermes")
                 return
             }
             let home = URL(fileURLWithPath: self.hermesLog).deletingLastPathComponent().deletingLastPathComponent()
-            page?.rows = Ledger.rows(home.appendingPathComponent("state.db").path)
+            page?.data = Ledger.read(home.appendingPathComponent("state.db").path)
+        }
+        page.library = { [weak self, weak panel] in
+            panel?.orderOut(nil)
+            self?.window.makeKeyAndOrderFront(nil)
         }
         ledgerPanel = panel
         page.refresh?()
@@ -274,7 +279,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var mood = summoned ? Mood.delegating : (desk.mood ?? reaction)
         if before != activity.count || summoned || desk.mood != nil || reaction == .approval || lettersUp { lastActive = now }
         
-        if let p = pinned, now < p.expires { mood = p.0 } else if pinned != nil { pinned = nil }
+        if let p = pinned, now < p.expires { mood = p.0 }
+        else if pinned != nil { pinned = nil; scene = nil }
 
         if pinned == nil {
             chosenPose = nil
@@ -293,39 +299,30 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if sleeping { mood = .resting }
         if desk.mood == .permission { mood = .permission }
         if !window.isVisible { schedule(interval: 0.30); return }
-        if mood != lastMood {
-            lastMood = mood
-            variantSeed += 1
-        }
-        let poses = Library.commonCount(mood)
-        // Rotate ordinary variants first. Rare picks are held for a whole scene.
-        art.variant = poses <= 1 ? 0 : Int(now.timeIntervalSince1970 / 90) % poses + variantSeed % poses
-        art.variant %= poses
+        lastMood = mood
+        let poses = Library.poseCount(mood)
         if sleeping { art.variant = 3 }
-        if mood == .delegating { art.variant = 0 }
-        if pinned?.0 == mood, let chosenPose {
-            art.variant = chosenPose
-        } else if pinned?.0 == mood {
-            // Keep the pose selected for this reaction until it ends; the
-            // 90-second rotation must not swap scenes mid-animation.
-            if let held = pinnedPose { art.variant = held } else { pinnedPose = art.variant }
-        }
-        if pinned == nil && mood == .art { art.variant = activity.artPose % poses }
-        if pinned == nil && mood == .study { art.variant = activity.studyPose % poses }
-        // Roll once per automatic selection. Pinned gallery choices stay exact.
-        let key = "\(mood.rawValue)/\(art.variant)/\(variantSeed)/\(sleeping)/\(chosenPose ?? -1)"
-        if key != rareKey {
-            rareKey = key
-            rare = false
-            if chosenPose == nil && !sleeping && poses < Library.poseCount(mood) {
-                rare = !lastRare.contains(mood) && Int.random(in: 0..<20) == 0
-                if rare {
-                    rarePose = Int.random(in: poses..<Library.poseCount(mood))
-                    lastRare.insert(mood)
-                } else { lastRare.remove(mood) }
+        else if pinned?.0 == mood, let chosenPose { art.variant = chosenPose }
+        else if mood == .delegating { art.variant = 0 }
+        else if pinned == nil && mood == .study { art.variant = activity.studyPose % poses }
+        else if pinned?.0 == mood, let held = pinnedPose { art.variant = held }
+        else if scene?.mood != mood || now >= nextPose || (mood == .art && artSubject != activity.artPose)
+                    || (mood == .resting && art.variant == 3) {
+            let last = previousPose[mood]
+            if mood == .art && pinned == nil {
+                artSubject = activity.artPose
+                art.variant = Int.random(in: 0..<poses) == 0 ? poses - 1 : artSubject
+            } else if mood == .composing {
+                art.variant = ((last ?? -1) + 1) % poses
+            } else {
+                repeat { art.variant = Int.random(in: 0..<poses) }
+                while (poses > 1 && art.variant == last) || (mood == .resting && art.variant == 3)
             }
+            previousPose[mood] = art.variant
+            if pinned?.0 == mood { pinnedPose = art.variant }
+            nextPose = now.addingTimeInterval(mood == .idle ? 14 : mood == .resting ? 19 :
+                                             mood == .thinking || mood == .composing ? 6 : 8)
         }
-        if rare { art.variant = rarePose }
 
         art.theme = options.theme
         art.station = options.station
@@ -719,6 +716,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pinned = nil
         chosenPose = nil
         pinnedPose = nil
+        nextPose = .distantPast
         step()
     }
 

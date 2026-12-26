@@ -38,6 +38,9 @@ class Client:
         if method=="clarify.respond":
             assert params["session_id"]==sid and params["execution_generation"]==generation
             return controls.respond(sid,generation,params["prompt_id"],{"answer":params["answer"]},kind="clarify")
+        if method=="approval.respond":
+            assert params["session_id"] == sid and params["execution_generation"] == generation
+            return controls.respond(sid, generation, params["prompt_id"], {"choice":params["choice"]})
         assert method=="clarify.lock"
         remaining=server.lock_answer(**params, session_ok=lambda s,e:s==sid and e is events)
         return dict(status="ok" if remaining is not None else "expired", remaining=remaining)
@@ -94,4 +97,50 @@ with patch.object(hooks,"_enqueue",capture):
         assert actual["outcome"]=="submitted" and [q["user_response"] for q in actual["responses"]]==[["Cat","Sun"],"月と星"],actual
         assert not deliver(key,pages,answers)
         print("PASS real batch waiter, multi-select and Unicode typed reply through Hermes result assembly")
+# Real prompt hooks and native pending controls. Only the final in-memory
+# receiver is synthetic. No tool executes and no running gateway is contacted.
+import time
+for folder in ("optional", "macos/optional"):
+    cues = runpy.run_path(folder+"/moonleaf-cues/__init__.py")
+    for choice in ("session", "once", "deny"):
+        pid = "test-" + choice
+        key = (sid, pid, generation)
+        received = []
+        data = dict(command="<example> (plugin approval rule)", description="Practice 月", request_id=pid,
+                    allow_session=choice=="session", allow_permanent=False, runs_on="local", why="Test")
+        with patch.dict(sys.modules, {"gateway.run":SimpleNamespace(_redact_approval_command=lambda s:s)}):
+            controls.register(sid, "test", generation, data, timeout_s=60, created_at=time.time(),
+                              deadline_at=time.time()+60)
+        controls.remote_responders[pid] = lambda *args:received.append(args)
+        with patch.object(hooks, "_enqueue", capture):
+            hooks.control_opened(None,sid,controls,pid)
+        event = opened.pop()
+        card = event["params"] = hooks._redacted(event["params"])
+        ns = cues["prompt"].__globals__
+        with patch.dict(ns, {"_library_running":lambda:1}), patch("threading.Thread") as thread, \
+             patch("approval.context._get_approval_transport_config", return_value=("moonleaf","builtin")):
+            cues["prompt"](**event)
+            cues["prompt"](**event)
+            thread.assert_called_once()
+            args = thread.call_args.kwargs["args"]
+            assert args[1] == key and args[3] == card and args[-1] is True
+            cues["settled"](**event)
+            assert args[2].is_set()
+            cues["_open"].clear()
+        def approve(card=card, key=key, answer=choice, live=True):
+            return asyncio.run(cues["_approve"](Client(),key,card,answer,lambda:live))
+        for bad in (dict(jobs=[]), dict(edit={}), dict(kind="secret"), dict(choices=["always"])):
+            try:
+                cues["_approval_packet"]({**card, **bad}, 45)
+            except ValueError:
+                continue
+            raise AssertionError(bad)
+        assert not approve(answer="always") and not approve(live=False)
+        assert not approve(key=(sid,pid,6)) and not approve(key=(sid,"wrong",7))
+        assert not approve(card=dict(card,command="changed"))
+        if choice!="session":
+            assert not approve(answer="session")
+        assert not received and approve() and not approve()
+        assert received==[("approval",pid,choice)]
+    print("PASS", folder, "gateway hooks, exact live approval binding, replay, stale, restricted and withdrawn cards")
 temp.cleanup()

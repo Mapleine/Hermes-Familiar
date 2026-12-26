@@ -4,7 +4,7 @@
 
 [Download Familiar for Windows or macOS](https://github.com/Mapleine/Hermes-Familiar/releases/latest)
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 80 scenes and three radio stations work without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 82 scenes and three radio stations work without connecting to Hermes.
 
 [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
@@ -15,11 +15,15 @@ Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Age
 
 ## Moonleaf Ledger
 
-Click the **red bookmark** hanging from the desk, just right of the diamond. Click the page to refresh or the bookmark to close it. With **Connect to Hermes** on, the ledger reads the most recently active visible, unarchived session with API calls in the local Hermes database. That may be a different conversation from the one on screen.
+Click the **red bookmark** hanging from the desk, just right of the diamond. Click the page to refresh or the bookmark to close it. With **Connect to Hermes** on, the ledger reads the most recently active visible, unarchived session with token usage in the local Hermes database. That may be a different conversation from the one on screen.
 
-The ledger shows the model, recorded or estimated USD cost, last prompt size against the context limit, cache reads, input and output tokens, and API calls. Cache reads count hits across the session. They cannot predict a hit on the next request. Missing prices appear as unknown. The read-only query skips messages and makes no network requests. It needs a recent Hermes session database and, on Windows, the system SQLite library.
+The ledger shows the model, last prompt against the context limit, remaining space, cache hit rate, context compactions, uncached input, output and last activity. Cache hit rate uses cached reads divided by cached reads plus uncached input. Compactions count saved summary markers for that session. Missing values show a dash. The read-only query skips message content and makes no network requests.
 
-Drag the edges to resize the ledger.
+Drag the header to move the ledger or the edges to resize it.
+
+## Windows letter updates
+
+Hermes loads the letter plugin from its own profile. A portable app upgrade can leave that copy behind. With **Connect to Hermes** enabled, right-click the library and choose **Letters and sounds → Check letter plugin** to compare the installed files. When an update is available, choose **Update letter plugin** on the main menu, confirm the backup and restart Hermes. See the [Windows guide](docs/Windows.md) for details.
 
 ## Little Messenger for Windows
 
@@ -27,9 +31,9 @@ Click the **teal bookmark** to the left of the desk diamond. Choose a conversati
 
 Delivery requires a running local Hermes Agent Canary gateway and its bundled Windows Python environment. See [Windows controls](docs/Windows.md) for file handling and privacy.
 
-## Rare scenes and context compression
+## Animations and context compression
 
-Look for ★ in Animations. Fifteen categories hide at least one rare scene, and **Cat pats** now has two: **Cat portrait** and **Making biscuits**, a pillow-kneading cameo on a soft blue cushion. A normal automatic selection has a 1 in 20 chance to find a rare, with no consecutive rares in that category. The rare set has been refreshed, including **Conspiracy board**, **Loading spiral**, **Orbital meteor mail**, **Disco ball**, **The dramatic wait**, **Out cold**, **Strawberry parfait**, **Peekaboo** and **Chalk rainbow**. Preview them directly or pick **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
+All scenes now share their category’s regular rotation. **Thinking** changes every six seconds during longer turns. Watch her fit two pieces together in **Puzzle click** or spot the moment the steam changes shape in **Eureka kettle**. Find **Loading spiral** under Thinking and **Making biscuits** under Cat pats. Choose **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
 
 ## Open the library
 

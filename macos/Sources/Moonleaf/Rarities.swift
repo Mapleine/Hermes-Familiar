@@ -89,6 +89,93 @@ extension Library {
         P(u0+4,v0-3,white)
     }
 
+    func PuzzleClick(_ x: Int) {
+        let j = t % 48
+        let gap = min(10, max(0, max(27-j, j-39)*2))
+        let rise = max(0, 4-abs(28-j))
+        let h = 105-rise
+        let wobble = gap*Wave(24,4)/10
+        let a = x-gap, b = x+gap
+        let left = h+wobble, right = h-wobble
+        Sleeve(a-17,left+4,64,104)
+        Sleeve(b+17,right+4,110,104)
+        // Recess on the mint piece, matching tab on the rose one.
+        B(b-1,right-9,19,19,pine)
+        R(b,right-8,16,13,mint)
+        R(b+1,right-8,14,2,0xd2ffed)
+        O(b+8,right-11,4,4,mint)
+        R(b+6,right-11,5,5,mint)
+        O(b+3,right,5,5,shade)
+        R(b-1,right-2,4,5,shade)
+        B(a-17,left-9,18,19,red)
+        R(a-16,left-8,16,13,pink)
+        R(a-15,left-8,14,2,0xffc7bd)
+        O(a-9,left-10,4,4,shade)
+        O(a+3,left,4,4,pink)
+        R(a-2,left-2,6,5,pink)
+        R(a+2,left-2,3,1,white)
+        Paw(a-17,left+5)
+        Paw(b+17,right+5)
+        if (j >= 27 && j < 41) {
+            let age = j-27
+            Heart(x,29-age*2,pink)
+            for s in [-1, 1] {
+                Star(x+s*(9+age),22-age,age < 7 ? 3 : 1,light)
+                if (age < 6) { Star(x+s*(20+age),h-11-age,3,gold) }
+            }
+        }
+    }
+
+    func EurekaKettle(_ x: Int, _ y: Int) {
+        let j = t%48
+        let a = 111
+        let h = 107+(j >= 21 && j < 29 ? Wave(4,1) : 0)
+        let pop = max(0, 12-abs(j-28)*3)
+        Hand(x-17,y+14,64,105)
+        Sleeve(a-14,h+2,110,105)
+        O(a-12,h-1,9,9,gold)
+        O(a-13,h-1,5,5,sky)
+        L(a+9,h+2,a+22,h-11,ink,9)
+        L(a+8,h+1,a+22,h-11,mint,6)
+        B(a+18,h-15,10,5,gold)
+        O(a,h,16,12,pine)
+        E(a,h-3,14,8,mint)
+        E(a-8,h-5,3,2,white)
+        Star(a+2,h,5,light)
+        B(a-10,h-13-pop,21,5,gold)
+        O(a,h-16-pop,4,3,pink)
+        R(a-7,h+10,15,2,honey)
+        Paw(a-17,h+1)
+        // The whistle writes a question. The lid pops at the answer.
+        for i in 0..<4 {
+            let age = (j+6*i)%24
+            let u = 134+Wave(16,3)*(i%2 == 0 ? 1 : -1)
+            O(u,89-age,1+age/10,1+age/10,white,0xa7dce5)
+        }
+        let z = 135+Wave(24,2)
+        let top = 32+Wave(16,2)+max(0,max(4-j,j-43))*3
+        if (j >= 26 && j < 42) {
+            B(z-4,top-3,9,21,gold)
+            R(z-2,top,2,11,light)
+            O(z,top+24,4,4,gold)
+            Star(z-12,top+5,3,white)
+            Star(z+11,top+15,3,light)
+        }
+        else {
+            L(z-9,top+6,z-5,top,sky,8)
+            L(z-5,top,z+5,top,sky,8)
+            L(z+5,top,z+9,top+6,sky,8)
+            L(z+9,top+6,z,top+14,sky,8)
+            L(z,top+14,z,top+17,sky,8)
+            L(z-9,top+6,z-5,top,white,5)
+            L(z-5,top,z+5,top,white,5)
+            L(z+5,top,z+9,top+6,white,5)
+            L(z+9,top+6,z,top+14,white,5)
+            L(z,top+14,z,top+17,white,5)
+            O(z,top+25,3,3,white,sky)
+        }
+    }
+
     func Idea(_ x: Int) {
         let k = t%24
         let h = 19+Wave(12,1)
@@ -356,7 +443,7 @@ extension Library {
         L(tip,top,tip+8,top+4,white,3)
     }
 
-    func RareScene(_ m: Mood, _ x: Int, _ y: Int) {
+    func ExtraScene(_ m: Mood, _ x: Int, _ y: Int) {
         let k = t%24
         let bob = Wave(24,2)
         let sway = Wave(24,5)
@@ -393,7 +480,9 @@ extension Library {
         } else if (m == .researching) {
             CaseBoard(x,y)
         } else if (m == .thinking) {
-            Idea(x)
+            if variant == 4 { PuzzleClick(x) }
+            else if variant == 5 { EurekaKettle(x,y) }
+            else { Idea(x) }
         } else if (m == .downloading) {
             OrbitMail(x)
         } else if (m == .writing) {

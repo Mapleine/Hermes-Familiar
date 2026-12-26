@@ -21,3 +21,11 @@ if __name__ == "__main__":
             db.execute("INSERT INTO messages VALUES(NULL, ?, 'assistant','summary', NULL, 1, 1, 0)", (key,))
             db.execute("INSERT INTO messages VALUES(NULL, ?, 'assistant','tool', '[{}]', 1, 0, 0)", (key,))
             db.execute("INSERT INTO messages VALUES(NULL, ?, 'user','new prompt', NULL, 1, 0, 0)", (key,))
+        db.executescript("""
+            ALTER TABLE sessions ADD COLUMN model_config;
+            ALTER TABLE sessions ADD COLUMN cache_read_tokens;
+            ALTER TABLE sessions ADD COLUMN input_tokens;
+            ALTER TABLE sessions ADD COLUMN output_tokens;
+            UPDATE sessions SET model='deepseek-v4.1-flash', model_config='{"_usage_anchor":{"prompt_tokens":192934},"_context_route":{"context_length":1000000}}',
+                cache_read_tokens=61295616,input_tokens=2020021,output_tokens=441341 WHERE id='first';
+        """)

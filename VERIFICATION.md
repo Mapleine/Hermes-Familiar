@@ -1,6 +1,12 @@
-# Familiar 1.8.0 verification
+# Familiar verification
 
-The current build has 80 scenes. The Windows suite passed its 3,840 render checks (palette, hand-count, desk coverage and loop variety), the 150,000-sample pose picker, reminder timing and deduplication, restricted approval wording, all 18 score renders, weather and bridge checks. The native window and presence tests passed, including practice choices and sample letters. Offline Messenger, forwarding and cue-bridge tests passed.
+## Local stability build after 1.8.0
+
+Windows passed 3,936 renders across 82 scenes, regular pose distribution, usage calculations, native controls, presence transitions, and offline Messenger and forwarding checks. The macOS renderer passed selftest and 3,936 renders. Both plugin implementations passed the Canary pending-control tests in `test_questions.py`. A Windows synthetic gateway probe exercised the real helper buttons and withdrawal. A disposable copy of the older installed plugin verified backup, matching hashes, rollback on a locked manifest and protection for edited Python. No real action was approved.
+
+## Original 1.8.0 release
+
+The released build had 80 scenes. The Windows suite passed its 3,840 render checks (palette, hand-count, desk coverage and loop variety), the 150,000-sample pose picker, reminder timing and deduplication, restricted approval wording, all 18 score renders, weather and bridge checks. The native window and presence tests passed, including practice choices and sample letters. Offline Messenger, forwarding and cue-bridge tests passed.
 
 The repo's `moonleaf-cues` helper and plugin were probed live against a running Windows library with synthetic practice requests only: `probe_letter_session.py` clicked **This session** and returned the bound session choice; a restricted `--letter` card showed no session button, displayed "Hermes allows one-time approval only." and returned the bound once choice; the plugin's `present()` delivered both session-capable and restricted synthetic requests. The installed profile plugin and helper under `%LOCALAPPDATA%/hermes/plugins/moonleaf-cues` were left unchanged.
 

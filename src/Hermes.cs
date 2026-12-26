@@ -12,13 +12,26 @@ namespace Moonleaf
             return (int)Math.Round(a * Math.Sin(2 * Math.PI * t / p));
         }
 
-        enum Reaction { Standard, Hearts, Stars, Dizzy, Wink, Happy }
+        enum Reaction { Standard, Hearts, Stars, Dizzy, Wink, Happy, Wide, Squeeze }
 
         // Choose the accent from the actual scene before a pose borrows another mood.
         Reaction ReactionAt(Mood scene)
         {
             if (scene == Mood.Incoming) return AstraReaction();
             int k = t % 32;
+            if (scene == Mood.Thinking && Variant == 3 && t%24 >= 0 && t%24 < 17) return Reaction.Wide;
+            if (scene == Mood.Researching && Variant == 3 && t%24 >= 0 && t%24 < 15) return Reaction.Squeeze;
+            if (scene == Mood.Thinking && Variant == 4 && t%48 >= 16 && t%48 < 23) return Reaction.Squeeze;
+            if (scene == Mood.Thinking && Variant == 4 && t%48 >= 27 && t%48 < 37) return Reaction.Stars;
+            if (scene == Mood.Thinking && Variant == 5 && t%48 >= 18 && t%48 < 27) return Reaction.Wide;
+            if (scene == Mood.Thinking && Variant == 5 && t%48 >= 27 && t%48 < 38) return Reaction.Happy;
+            if (scene == Mood.Thinking && Variant == 2 && t%48 >= 29 && t%48 < 36) return Reaction.Wide;
+            if (scene == Mood.Downloading && Variant == 0 && t%48 >= 12 && t%48 < 20) return Reaction.Wide;
+            if (scene == Mood.Writing && Variant == 1 && t%48 >= 32 && t%48 < 39) return Reaction.Squeeze;
+            if (scene == Mood.Reading && Variant == 2 && t%48 >= 30 && t%48 < 39) return Reaction.Stars;
+            if (scene == Mood.Pet && Variant == 2 && t%48 >= 26 && t%48 < 35) return Reaction.Hearts;
+            if (scene == Mood.Tea && Variant == 1 && t%48 >= 14 && t%48 < 21) return Reaction.Happy;
+            if (scene == Mood.Composing && Variant == 2 && t%48 >= 17 && t%48 < 23) return Reaction.Squeeze;
             if (scene == Mood.Error)
             {
                 if (Variant == 0 && k >= 15 && k < 26) return Reaction.Wink;
@@ -214,11 +227,11 @@ namespace Moonleaf
                 R(x + s * 16 - 3, y + 7, 7, 1, 0xff9589);
                 for (int i = -2; i < 4; i += 3)
                     L(x + s * 16 + i, y + 6, x + s * 16 + i - 1, y + 8, 0xf47f7d);
-                if (m == Mood.Thinking && Variant == 3 && t%24 < 17)
+                if (reaction == Reaction.Wide)
                 {
                     O(x+s*11,y,5,6,white,navy);
                 }
-                else if (m == Mood.Researching && Variant == 3 && t%24 < 15)
+                else if (reaction == Reaction.Squeeze)
                 {
                     L(x+s*16,y-3,x+s*8,y,ink,2);
                     L(x+s*16,y+3,x+s*8,y,ink,2);

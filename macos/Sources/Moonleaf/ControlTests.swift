@@ -177,15 +177,17 @@ func testControls() {
         print(String(format: "PASS preview %@ starts at frame 0 and returns after %.2fs", title, elapsed))
     }
     preview("Cat pats", "Ribbon chase", mood: .pet, variant: 1)
-    preview("Cat pats", "Making biscuits ★", mood: .pet, variant: 4)
+    preview("Thinking", "Puzzle click", mood: .thinking, variant: 4)
+    preview("Thinking", "Eureka kettle", mood: .thinking, variant: 5)
+    preview("Cat pats", "Making biscuits", mood: .pet, variant: 4)
 
     // The added idle pose is listed under On the shelf and previews like the rest.
     let shelfMenu = NSMenu()
     controller.menuNeedsUpdate(shelfMenu)
     let shelfTitles = shelfMenu.item(withTitle: "Animations")!.submenu!
         .item(withTitle: "On the shelf")!.submenu!.items.map { $0.title }
-    precondition(shelfTitles.count == 11 && shelfTitles.last == "Firefly lantern ★",
-                 "On the shelf menu missing the rare pose: \(shelfTitles)")
+    precondition(shelfTitles.count == 11 && shelfTitles.last == "Firefly lantern",
+                 "On the shelf menu missing the lantern pose: \(shelfTitles)")
     preview("On the shelf", "Calico scarf", mood: .idle, variant: 6)
     preview("On the shelf", "Moonboy", mood: .idle, variant: 7)
 

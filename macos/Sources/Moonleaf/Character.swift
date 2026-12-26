@@ -6,12 +6,25 @@ import Foundation
 
 extension Library {
     static let fringe = [-8, -8, -8, -8, -8, -10, -10, -10, -11, -10, -10, -10, -10, -10, -10, -10, -9, -9, -7, -7, -7, -7, -7, -9, -8, -8, -8, -9, -9, -10, -10, -10, -10, -10, -11, -10, -10, -10, -10, -10, -8, -8, -8]
-    enum Reaction { case standard, hearts, stars, dizzy, wink, happy }
+    enum Reaction { case standard, hearts, stars, dizzy, wink, happy, wide, squeeze }
 
     // Choose the accent from the actual scene before a pose borrows another mood.
     func ReactionAt(_ scene: Mood) -> Reaction {
         let k = t % 32
         if scene == .incoming { return astraReaction() }
+        if scene == .thinking && variant == 3 && (0..<17).contains(t % 24) { return .wide }
+        if scene == .researching && variant == 3 && (0..<15).contains(t % 24) { return .squeeze }
+        if scene == .thinking && variant == 4 && (16..<23).contains(t % 48) { return .squeeze }
+        if scene == .thinking && variant == 4 && (27..<37).contains(t % 48) { return .stars }
+        if scene == .thinking && variant == 5 && (18..<27).contains(t % 48) { return .wide }
+        if scene == .thinking && variant == 5 && (27..<38).contains(t % 48) { return .happy }
+        if scene == .thinking && variant == 2 && (29..<36).contains(t % 48) { return .wide }
+        if scene == .downloading && variant == 0 && (12..<20).contains(t % 48) { return .wide }
+        if scene == .writing && variant == 1 && (32..<39).contains(t % 48) { return .squeeze }
+        if scene == .reading && variant == 2 && (30..<39).contains(t % 48) { return .stars }
+        if scene == .pet && variant == 2 && (26..<35).contains(t % 48) { return .hearts }
+        if scene == .tea && variant == 1 && (14..<21).contains(t % 48) { return .happy }
+        if scene == .composing && variant == 2 && (17..<23).contains(t % 48) { return .squeeze }
         if (scene == .error) {
             if (variant == 0 && k >= 15 && k < 26) { return .wink }
             if (variant == 1 && k >= 7 && k < 23) { return .dizzy }
@@ -183,9 +196,9 @@ extension Library {
             for i in stride(from: -2, to: 4, by: 3) {
                 L(x + s * 16 + i, y + 6, x + s * 16 + i - 1, y + 8, 0xF47F7D)
             }
-            if (m == .thinking && variant == 3 && t%24 < 17) {
+            if (reaction == .wide) {
                 O(x+s*11,y,5,6,white,navy)
-            } else if (m == .researching && variant == 3 && t%24 < 15) {
+            } else if (reaction == .squeeze) {
                 L(x+s*16,y-3,x+s*8,y,ink,2)
                 L(x+s*16,y+3,x+s*8,y,ink,2)
             } else { Eye(x + s * 11, y, s, m, gaze, blink, reaction) }

@@ -8,7 +8,11 @@ The companion watches the local Hermes log by default. For a different location,
 
 ### Upgrading a curated installation
 
-Close Familiar and finish any open letters. From a separately extracted build, run `./Update-Familiar.ps1 -InstallDir "C:\path\to\installed\library"` in PowerShell. The updater looks for `plugins\moonleaf-cues` under `HERMES_HOME`, then the default Windows profile if no override is set. Use `-PluginDir` for a different plugin location. It checks the build’s paired SHA-256 hashes and synchronizes the portable and installed helpers automatically, even if the installed helper is missing. Without an installed plugin it updates only the portable library. Use this updater for every upgrade. Copying just the main executable skips helper synchronization. The rollback backup preserves the previous radio collection and any recognized original preview archive under `before\Radio`. Keep this backup if you want those recordings. Unknown tracks block the update. Keep any additional personal tracks separately. Configuration and preferences stay in place.
+**Already extracted a portable build?** Hermes keeps a separate plugin in its profile. With **Connect to Hermes** enabled, Familiar checks those files at launch. Right-click the library and choose **Letters and sounds → Check letter plugin** to see the installed versions and recheck. **Matched** refers to the files on disk. A running Hermes process may still have the previous version loaded.
+
+When the main menu offers **Update letter plugin**, finish open letters, select the update and confirm the profile path. The app carries its matching helper and Python files inside the executable. It backs up the previous files in the profile’s `backups\moonleaf-cues-…` folder, replaces and verifies the three files, and rolls back a failed replacement. Restart Hermes afterwards. This checks recognized Windows installs only. An absent plugin, an unfamiliar plugin source, a newer helper or an explicit `--log` overrides automatic detection. Review custom installations manually. The update leaves settings alone.
+
+**To update the complete portable folder**, close Familiar and finish any open letters. From a separately extracted build, run `./Update-Familiar.ps1 -InstallDir "C:\path\to\installed\library"` in PowerShell. The updater looks for `plugins\moonleaf-cues` under `HERMES_HOME`, then the default Windows profile if no override is set. Use `-PluginDir` for a different plugin location. It checks the build’s paired SHA-256 hashes and synchronizes the portable and installed helpers automatically, even if the installed helper is missing. Without an installed plugin it updates only the portable library. Use this updater for every upgrade. Copying just the main executable skips helper synchronization. The rollback backup preserves the previous radio collection and any recognized original preview archive under `before\Radio`. Keep this backup if you want those recordings. Unknown tracks block the update. Keep any additional personal tracks separately. Configuration and preferences stay in place.
 
 For rollback, close Familiar and finish any open letters, then double-click **Restore.cmd** inside the timestamped **Familiar-backup** directory under the installed library. Rollback checks for changed files before restoring. Restart Hermes when convenient to reload Python cue changes. Each new approval starts the helper from disk.
 
@@ -34,7 +38,7 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
-| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 80 scenes |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 82 scenes |
 | Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
@@ -45,7 +49,7 @@ For an existing Mac desk setup, replace the old standalone console with the opti
 
 ## Ledger and recent conversations
 
-Click the red bookmark to open the resizable usage ledger. Click the page or press F5 to refresh. **Library** closes this panel and brings the room forward.
+Click the red bookmark to open the resizable usage ledger. Both the ledger and Messenger have draggable headers and built-in window controls. They scale to the display. The ledger compares the latest prompt to the model’s context limit. Cache hits use cached reads divided by cached reads plus uncached input. Context compactions count saved summary markers for that session. The ledger reads no message text. Click the page or press F5 to refresh. **Library** closes this panel and brings the room forward.
 
 With **Connect to Hermes** on, click the teal bookmark or choose **Hermes messenger** from the tray or room. Pick a recent conversation. **Pin chat** remembers its exact ID in the local MoonleafMini preferences. Changing the selection temporarily lets you use another chat. Pin that one to replace the previous pin. The picker locks while a draft or file is present.
 
@@ -85,7 +89,7 @@ The built-in stereo synthesizer streams audio locally. It uses a small set of ti
 
 ## Music cues
 
-Moonleaf automatically recognizes music tools, score formats and common music code in bounded excerpts from file edits, patches and command arguments. Only a fixed animation signal leaves the plugin. Generic writing and thinking events keep a composing cue on screen for up to 28 seconds. She cycles through the three performances every six seconds while composing. Other activities, errors and approvals can interrupt her.
+Moonleaf automatically recognizes music tools, score formats and common music code in bounded excerpts from file edits, patches and command arguments. Only a fixed animation signal leaves the plugin. Generic writing and thinking events keep a composing cue on screen for up to 28 seconds. She cycles through the four performances every six seconds while composing. Other activities, errors and approvals can interrupt her.
 
 ## Learning and reflection
 
@@ -123,7 +127,7 @@ Open **Animations → Computer use** for Pointing, Typing, Processing and Permis
 
 Open **Animations → On the shelf** for all eight idle scenes, including **Windowsill garden**, **Bubble wand**, **Memory index**, **Calico scarf** and **Moonboy**. In Moonboy, Hermes plays a handheld game and cheers as a rabbit collects the third star. Under **Resting**, choose **Star pillow** for a twinkling constellation or **Counting sheep** for a lamb leaping over the moon above the same purple pillow.
 
-The rare ★ scenes rotate with the ordinary ones: **Firefly lantern**, **Pop-up castle**, **Conspiracy board**, **Loading spiral**, **Orbital meteor mail**, **Paper plane**, **Disco ball**, **The dramatic wait**, **Crowning moment**, **Rain cloud**, **Out cold**, **Strawberry parfait**, **Peekaboo**, **Chalk rainbow** and, under **Cat pats**, **Cat portrait** and **Making biscuits**. Making biscuits shows a cat kneading a soft blue cushion. A 1-in-20 automatic pick avoids repeating a rare in the same category.
+Automatic picks give each scene its normal share, including **Loading spiral**, **Cat portrait** and **Making biscuits**. **Thinking** also includes **Puzzle click** and **Eureka kettle**, with a new scene every six seconds. Deep sleep still follows extended inactivity, specific art cues keep their subject except for the regular Chalk rainbow turn, and gallery previews show exactly the selected scene.
 
 Preview **Animations → Delegation → Summon Pip** or choose **Follow Hermes** for live activity. Load the updated **moonleaf-cues** plugin in Hermes to keep Pip around for background tasks, even after the tool that started them returns. The delegation cue tells Familiar only whether any children are active. Without the plugin, Familiar follows matching tool start and finish records when available.
 
@@ -176,11 +180,14 @@ Use **−** and **+** in the upper right of an open letter, or press **Ctrl + mi
 
 Canary's `register_approval_transport` interface can replace the usual presenter for eligible command and code approvals while the library is visible and connected. The helper opens next to the library. With the built-in fallback configured, new approvals return to Hermes while disconnected. Drag its top bar to move it. Read both the command and reason, and scroll for longer text. The host redacts sensitive values, but details may still be private.
 
-- **Review in Hermes** brings Canary forward for context. The letter stays open and the countdown continues. Return to the letter to make your decision.
-- **Approve once** is for that one request only. The button becomes available after a brief delay to reduce accidental clicks.
+The plugin also shows ordinary approval cards opened directly by the local session gateway. The helper only sees redacted display fields. When you choose, the plugin checks that the session, turn, prompt, displayed details and available choices still match. It sends one reply through the local gateway. Answering in Hermes first withdraws the letter. Editor diffs, job batches, secrets and privileged credential prompts stay in Hermes.
+
+- **Open Hermes** brings Canary forward for context on a one-time card. Return to the letter to decide.
+- **Review in Hermes** appears on a log reminder when no actionable card arrived. A log entry cannot grant permission.
+- **Approve once** applies to this request only.
 - **Deny**, Escape, closing the letter, or letting the countdown expire grants no permission.
 - If the helper cannot be opened or the plugin is unavailable, Hermes can return to its built-in prompt. An explicit denial is final for that request.
-- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. When Hermes allows **This session**, it replaces Review in Hermes and covers the matching patterns displayed on the letter. Permanent approval stays unavailable. When Hermes allows only a one-time approval, the letter says so and offers no session choice.
+- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. When Hermes allows **This session**, it replaces Open Hermes and applies to matching requests in the current session. Permanent approval stays unavailable. When Hermes allows only a one-time approval, the letter says so and offers no session choice.
 - Other requests, including some tool permissions and clarification questions, can still use Hermes's own interface. If the letter only shows **Later** and **Review in Hermes**, the companion saw a log entry without an actionable request. Use the waiting conversation in Hermes for these decisions. The Windows notification settings are unchanged.
 
 The plugin starts a dedicated copy of the letter window from its own folder. It uses private redirected process streams for host-provided display fields and the reply. Requests are never put on the command line or in a temporary file. No listener port or dashboard credentials are used. Only one direct approval is shown at a time, and queued requests retain their own deadlines.
@@ -223,7 +230,7 @@ Clone this repository or extract the source ZIP and run `Build.ps1` from Windows
 
 The 17 MIDI files, one radio WAV and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 80 scenes in 3,840 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 82 scenes in 3,936 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 
