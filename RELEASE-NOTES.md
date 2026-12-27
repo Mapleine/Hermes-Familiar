@@ -2,11 +2,11 @@
 
 **Moonleaf Radio** has a fourth station. Six new pieces follow a traveler home, from *Where the Steps Begin* to *I Knew Your Footsteps*. Choose **Radio → Porchlight** and press the green triangle to listen. There are now 24 tracks in the library.
 
-**Animations** has 82 scenes. The calico kneads a cushion one paw at a time, the old glazed teapot stars in Eureka kettle, and the brush hand stays below the slate in Chalk rainbow. Watch the fireflies blink inside the jar before they fly out.
+**The library now has 82 animated scenes.** The calico kneads a cushion one paw at a time, the old glazed teapot stars in Eureka kettle, and the brush hand stays below the slate in Chalk rainbow. Watch the fireflies blink inside the jar before they fly out.
 
 **Approval letters** keep **This session** in the same place. It becomes available after the review delay when Hermes offers session approval. If Hermes permits one run, the button stays disabled and the letter says why. The plugin check explains what it verifies.
 
-**Upgrading on Windows**. Extract the complete ZIP and launch the new app. In **Letters and sounds**, select **Check letter plugin**, then **Update letter plugin** if offered. Finish open letters first and restart Hermes after updating. The helper is version 1.9.0. The Windows plugin remains at 3.4.0.
+To **upgrade on Windows**, extract the complete ZIP and launch the new app. In **Letters and sounds**, select **Check letter plugin**. Choose **Update letter plugin** on the main menu if offered. Finish open letters first and restart Hermes after updating. The helper is version 1.9.0. The Windows plugin remains at 3.4.0.
 
 This release also includes the 1.8.1 Ledger, Messenger and gateway letter changes. Windows builds are unsigned. The ad-hoc signed Mac app requires Apple silicon and macOS 13 or newer.
 

@@ -10,10 +10,10 @@ Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Age
 
 ## A night in the library
 
-| Making biscuits | Eureka kettle |
+| Cat pats · Making biscuits | Thinking · Eureka kettle |
 | :---: | :---: |
 | ![The calico kneads a violet cushion, one paw at a time](docs/gallery/Making-biscuits.gif) | ![A question turns into an exclamation as the teapot lid jumps](docs/gallery/Eureka-kettle.gif) |
-| **Chalk rainbow** | **Firefly lantern** |
+| **Art studio · Chalk rainbow** | **On the shelf · Firefly lantern** |
 | ![Hermes paints a four-colour rainbow from below the slate](docs/gallery/Chalk-rainbow.gif) | ![Golden fireflies blink in a glass jar and flutter up beside Hermes](docs/gallery/Firefly-lantern.gif) |
 
 Right-click the library and open **Animations** to try a scene. For music, choose **Radio → Porchlight** and click the green triangle. Listen for the little knock in *Where the Steps Begin*. It comes back in *I Knew Your Footsteps*.
@@ -48,7 +48,7 @@ Delivery requires a running local Hermes Agent Canary gateway and its bundled Wi
 
 ## Animations and context compression
 
-All scenes now share their category’s regular rotation. **Thinking** changes every six seconds during longer turns. Watch her fit two pieces together in **Puzzle click** or spot the moment the steam changes shape in **Eureka kettle**. Find **Loading spiral** under Thinking and **Making biscuits** under Cat pats. Choose **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
+Every scene has a place in its category’s rotation. **Thinking** changes every six seconds during longer turns. Watch her fit two pieces together in **Puzzle click** or spot the moment the steam changes shape in **Eureka kettle**. Find **Making biscuits** under Cat pats, **Chalk rainbow** under Art studio and **Firefly lantern** under On the shelf. Choose **Context compression → Overclocked** for the sweatband and foggy glasses. A finished turn drops lingering work. A short thought gets up to 1.5 seconds before four seconds of victory. Approvals, new turns and live child tasks still have priority.
 
 ## Open the library
 
@@ -81,7 +81,7 @@ With **Connect to Hermes** enabled, instrumented local Astra one-shot wrappers t
 
 The Windows wrappers signal Familiar on the same computer and user account. The Mac app accepts the [same local events](docs/Star-strings.md) from a Mac emitter. Running a remote command over SSH does not forward this animation.
 
-### Five scenes from 1.5
+### A few favorites
 
 Open **Animations** to preview each scene. **Follow Hermes** returns to automatic play.
 
@@ -93,7 +93,7 @@ Open **Animations** to preview each scene. **Follow Hermes** returns to automati
 | Network & SSH → Bon voyage | Hermes packs her scarf and snaps the case shut as a little plane traces a route. |
 | Resting → Deep sleep | After 30 quiet minutes, Hermes tucks in and dreams of a calico curled up on the moon. A room click or fresh Hermes activity wakes her. |
 
-Hermes plays the new handheld games herself, just like the original rabbit game under **Moonboy**. The sleep timer follows Familiar interactions and Hermes activity. It does not monitor system-wide input. Music and automatic idle scenes can continue without resetting it.
+The sleep timer follows Familiar interactions and Hermes activity. It does not monitor system-wide input. Music and automatic idle scenes can continue without resetting it.
 
 <details>
 <summary>Watch Hermes react to a busy night in the library</summary>

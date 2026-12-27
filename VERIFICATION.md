@@ -2,7 +2,13 @@
 
 ## Porchlight
 
-Reviewed the four revised animation loops, rendered all six original scores through the Familiar synthesizer and tested host-restricted and session-capable synthetic requests. No production approvals were issued.
+The Windows build passed 3,936 renders across 82 scenes and synthesized 24 tracks. Native controls covered four-station tuning and persistence. Messenger, forwarding and presence passed. Run the deep sleep fixture with no active Astra worker. A worker heartbeat correctly takes priority over sleep. Disposable portable, paired and missing-helper upgrades from 1.8.1 all rolled back to matching hashes.
+
+On Apple silicon the release app passed self-test, 24 stereo AAC checks, the bridge and relay tests and all nine themes with both lamp settings. Each sweep reported 3,936 renders and 82 distinct scenes. The debug controls passed with all 24 tracks staged, including tuning, menu previews and sample approvals. The six new AAC files were encoded from the Windows synth renders.
+
+Synthetic Canary requests covered both plugin copies, including mixed scopes, stale and withdrawn requests and rejected session replies. The Windows helper returned the bound session, once and deny replies in an isolated fixture. Windows cards were checked at 100–250% zoom. The Mac controls checked restricted, eligible and practice letters. No production requests were approved. The choices on a specific live prompt depend on Hermes.
+
+The four gallery GIFs each contain 48 frames. The new station contains six original MIDI scores. The other 18 recordings and scores are unchanged.
 
 ## Familiar 1.8.1 verification
 
