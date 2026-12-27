@@ -2,6 +2,8 @@
 
 Windows passed 3,984 renders across 83 scenes, the tour and menu checks, all four stations, native controls, presence, Messenger, forwarding and both cue bridges. Three disposable upgrades from 1.9.0 passed full hash rollback.
 
+On Apple silicon the release renderer passed self-test, all 24 radio tracks, the bridge test and 18 sweeps covering nine themes with the lamp on and off. Each sweep reported 3,984 renders, 83 distinct scenes and zero failures. The hosted controls test reported 2.988 seconds for a cat click against a 3.0 second lower bound. The unchanged controls suite passed on an M1 Pro with the 24 AAC files in place. The cat click measured 3.30 seconds there. The relay test passed on that Mac.
+
 The six gallery loops each contain 48 frames. The render checks cover the radio shadow, the parfait glass and both sides of the portrait frame.
 
 # Familiar 1.9.0 verification
