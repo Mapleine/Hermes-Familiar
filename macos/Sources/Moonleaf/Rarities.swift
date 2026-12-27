@@ -416,32 +416,32 @@ extension Library {
     }
 
     func Chalk(_ x: Int) {
-        // The elbow wraps around the lower rim, keeping the stroke clear.
+        // Paint both sleeves first. The brush hand stays below the bottom rail.
         let k = t%48
         let n = min(26,k)
         let tip = x-12+(k < 36 ? n : (47-k)*26/11)
-        let top = k < 36 ? 108-n*(26-n)/19 : 108+min(3,min(k-36,47-k))
-        let grip = tip+5
-        Sleeve(x-22,109,65,104)
-        Sleeve(x+17,113,110,104)
-        B(x-23,92,47,28,wood)
-        B(x-21,94,43,24,0x183e45,honey)
-        R(x-22,117,45,2,tan)
+        let top = k < 36 ? 106-n*(26-n)/25 : 106+min(3,min(k-36,47-k))
+        let grip = x+7+(tip-x)/2
+        Sleeve(x-24,108,65,104)
+        Sleeve(grip,117,111,105,5)
+        B(x-23,90,47,23,wood)
+        B(x-21,92,43,20,0x183e45,honey)
+        R(x-22,111,45,1,tan)
         for i in 0...n {
             let u = x-12+i
-            let h = 108-i*(26-i)/19
+            let h = 106-i*(26-i)/25
             R(u,h-4,1,2,pink)
             R(u,h-2,1,2,light)
             R(u,h,1,2,mint)
             R(u,h+2,1,2,0x86daff)
         }
-        Star(x-15,100,k >= 27 ? 3 : 1,light)
-        Star(x+15,99,k >= 30 ? 3 : 1,white)
-        Paw(x-22,109)
-        Sleeve(grip,top+8,x+20,118,2)
-        L(tip-1,top,grip-1,top+7,ink,4)
-        L(tip,top,grip,top+7,white,2)
-        Paw(grip,top+8)
+        Star(x-15,97,k >= 27 ? 3 : 1,light)
+        Star(x+15,97,k >= 30 ? 3 : 1,white)
+        Paw(x-24,108)
+        L(tip-1,top,grip-1,117,ink,3)
+        L(tip,top,grip,117,honey)
+        L(tip,top,tip+(grip-tip)/4,top+3,white,2)
+        Paw(grip,117)
     }
 
     func Firefly(_ x: Int, _ y: Int, _ phase: Int) {
