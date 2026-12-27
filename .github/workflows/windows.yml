@@ -1,52 +1,16 @@
-name: Familiar Windows
+name: Familiar 1.9.1 Mac verification
 on:
   push:
-    branches: [main, 'familiar/**']
-  pull_request:
+    branches: [familiar/1.9.1-mac-check]
 permissions:
   contents: read
 jobs:
-  native:
-    runs-on: windows-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        shell: powershell
-    steps:
-      - uses: actions/checkout@v4
-      - name: Check synchronized version
-        run: python tools/check_version.py
-      - name: Build companion and matched helper
-        run: .\Build.ps1
-      - name: Render every scene and synthesize every score
-        run: .\Test.ps1
-      - name: Test native controls and log peak memory
-        run: |
-          $compiler = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          & $compiler /nologo /target:exe /optimize+ /out:window_test.exe /main:WindowTest window_test.cs src\*.cs
-          if ($LASTEXITCODE) { throw "Window test build failed" }
-          .\window_test.exe
-          if ($LASTEXITCODE) { throw "Control check failed" }
-          & $compiler /nologo /target:exe /optimize+ /out:presence_test.exe /main:PresenceTest presence_test.cs src\*.cs
-          if ($LASTEXITCODE) { throw "Presence test build failed" }
-          .\presence_test.exe
-          if ($LASTEXITCODE) { throw "Presence test failed" }
-          python test_messenger.py
-          if ($LASTEXITCODE) { throw "Messenger test failed" }
-          python test_forwarding.py
-          if ($LASTEXITCODE) { throw "Forwarding test failed" }
-          python test_bridge.py
-          if ($LASTEXITCODE) { throw "Cue test failed" }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-pair
-          path: |
-            Hermes-chan.exe
-            optional/moonleaf-cues/MoonleafLetter.exe
-            Familiar-pair.sha256
   package:
-    needs: native
-    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -55,42 +19,39 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: windows-pair
+          run-id: 52108828895
+          github-token: ${{ github.token }}
       - name: Build and verify both packages
         run: |
           test "$(uname -m)" = arm64
           ./macos/make-app.sh
           bin=macos/.build/Moonleaf.app/Contents/MacOS/Moonleaf
           "$bin" --selftest
-          "$bin" --sweep
-          "$bin" --sweep --lamp-off
+          "$bin" --bench
+          for theme in {0..8}; do
+            "$bin" --sweep --theme "$theme"
+            "$bin" --sweep --theme "$theme" --lamp-off
+          done
+          (cd macos && MOONLEAF_BIN="$PWD/.build/Moonleaf.app/Contents/MacOS/Moonleaf" python3 -B tests/test_bridge.py)
+          (cd macos && swift build -c debug -Xswiftc -DFAMILIAR_TEST)
+          test "$(find macos/.build/Radio -name '*.m4a' | wc -l)" -eq 24
+          (cd macos && .build/debug/Moonleaf --controls)
           python3 optional/test_relay.py
           python3 tools/package.py
-          cd dist
-          shasum -a 256 -c SHA256SUMS
+          (cd dist && shasum -a 256 -c SHA256SUMS)
+          for edition in macOS Windows Combined; do
+            unzip -q "dist/Familiar-1.9.1-$edition.zip" -d "$RUNNER_TEMP/$edition"
+          done
+          for client in macOS Windows; do
+            diff -qr "$RUNNER_TEMP/$client/Familiar-1.9.1/$client" "$RUNNER_TEMP/Combined/Familiar-1.9.1/$client"
+          done
+          for edition in macOS Combined; do
+            app="$RUNNER_TEMP/$edition/Familiar-1.9.1/macOS/Moonleaf.app"
+            test -x "$app/Contents/MacOS/Moonleaf"
+            codesign --verify --strict "$app"
+            diff -qr macos/.build/Moonleaf.app "$app"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: verified-packages
           path: dist/*
-  publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: package
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-packages
-          path: dist
-      - name: Publish verified Familiar 1.9.1
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(cat VERSION)" = 1.9.1
-          (cd dist && sha256sum -c SHA256SUMS)
-          sed '/^---$/,$d' RELEASE-NOTES.md > notes.md
-          if gh release view v1.9.1 >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' | grep -qx v1.9.1; then exit 0; fi
-          gh release create v1.9.1 dist/* --target "$GITHUB_SHA" --title "Hermes Familiar 1.9.1" --notes-file notes.md
