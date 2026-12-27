@@ -19,7 +19,7 @@ extension Library {
         if scene == .thinking && variant == 5 && (18..<27).contains(t % 48) { return .wide }
         if scene == .thinking && variant == 5 && (27..<38).contains(t % 48) { return .happy }
         if scene == .thinking && variant == 2 && (29..<36).contains(t % 48) { return .wide }
-        if scene == .downloading && variant == 0 && (12..<20).contains(t % 48) { return .wide }
+        if scene == .researching && variant == 4 && (12..<20).contains(t % 48) { return .wide }
         if scene == .writing && variant == 1 && (32..<39).contains(t % 48) { return .squeeze }
         if scene == .reading && variant == 2 && (30..<39).contains(t % 48) { return .stars }
         if scene == .pet && variant == 2 && (26..<35).contains(t % 48) { return .hearts }
@@ -37,6 +37,7 @@ extension Library {
             if (variant == 2) { return .hearts }
         }
         if (scene == .thinking && variant == 1 && t % 24 >= 9 && t % 24 < 18) { return .stars }
+        if scene == .downloading && variant == 0 && (32..<43).contains(t % 48) { return .hearts }
         if (scene == .downloading && variant == 2 && t % 48 >= 32 && t % 48 < 40) { return .stars }
         if (scene == .delegating && t >= 19 && t < 25) { return .stars }
         if (scene == .idle && variant == 7) {

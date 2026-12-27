@@ -530,7 +530,9 @@ class Test
         Mood scene; int pose;
         while(Window.TourPose(gallery.Count,out scene,out pose))
             if (!gallery.Add(Library.PoseTitle((int)scene,pose))) throw new Exception("duplicate pose");
-        Check(gallery.Count==82 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
+        Check(Library.PoseTitle((int)Mood.Researching,4)=="Library Overload" &&
+              Library.PoseTitle((int)Mood.Downloading,0)=="Bunny Express", "research and download menus");
+        Check(gallery.Count==83 && Library.PoseTitle(0,5)=="Memory index" && Library.PoseTitle(0,6)=="Calico scarf" && Library.PoseTitle(0,7)=="Moonboy","complete tour");
         for(int month=1;month<=12;month++)
         {
             var events=new HashSet<int>();
@@ -704,6 +706,18 @@ class Test
             // Rightmost exposed section of the card file stays clear of both cuffs.
             if ((art.px[(Library.Y+97)*Library.W+Library.X+117]&0xffffff)!=0xfff2d6)
                 throw new Exception("Memory index sleeve at frame "+k);
+            int radio = (Library.Y+113)*Library.W+Library.X;
+            int shadow = art.px[radio];
+            art.Variant=3;
+            art.Draw(Mood.Hello,k,5);
+            if (art.px[radio]!=shadow) throw new Exception("Peekaboo radio shadow "+k);
+            art.Draw(Mood.Tea,k,5);
+            if ((art.px[(Library.Y+103)*Library.W+Library.X+115]&0xffffff)!=0xffedac)
+                throw new Exception("Parfait sleeve "+k);
+            art.Draw(Mood.Pet,k,5);
+            foreach (int edge in new[]{76,114})
+                if ((art.px[(Library.Y+104)*Library.W+Library.X+edge]&0xffffff)!=0xe78a58)
+                    throw new Exception("Portrait frame "+k);
             for (int v=0;v<3;v++)
             {
                 art.Variant=v;
@@ -745,8 +759,8 @@ class Test
                     throw new Exception("too few frames: " + m);
             }
 
-        Check(seen.Count == 82, "82 distinct animated scenes");
-        Console.WriteLine("3936 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
+        Check(seen.Count == 83, "83 distinct animated scenes");
+        Console.WriteLine("3984 renders + pixel hashing, ms = " + sw.ElapsedMilliseconds);
     }
 }
 

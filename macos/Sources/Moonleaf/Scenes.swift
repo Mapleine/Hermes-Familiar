@@ -11,7 +11,7 @@ extension Library {
         ["Page turn", "Ancient scroll", "Starlight grimoire"],
         ["Magnifying glass", "World atlas", "Stargazer"],
         ["Star chart", "A bright idea", "Magic abacus"],
-        ["Library Overload", "Tea Transfer", "Starfall Hatchling"],
+        ["Bunny Express", "Tea Transfer", "Starfall Hatchling"],
         ["Quill", "Typewriter", "Wax seal"],
         ["Piano", "Mixing desk", "Conductor"],
         ["Sealed letter", "Hourglass", "Library hotline"],
@@ -51,7 +51,7 @@ extension Library {
     ]
 
     static func poseCount(_ m: Mood) -> Int {
-        baseCount(m) + (m == .thinking ? 3 : m == .pet ? 2 : m.rawValue < extras.count ? 1 : 0)
+        baseCount(m) + (m == .thinking ? 3 : m == .pet || m == .researching ? 2 : m.rawValue < extras.count ? 1 : 0)
     }
 
     static func baseCount(_ m: Mood) -> Int {
@@ -61,6 +61,7 @@ extension Library {
 
     static func poseTitle(_ m: Int, _ v: Int) -> String {
         if m == Mood.thinking.rawValue && v >= 4 { return v == 4 ? "Puzzle click" : "Eureka kettle" }
+        if m == Mood.researching.rawValue && v == 4 { return "Library Overload" }
         if m == Mood.pet.rawValue && v == 4 { return "Making biscuits" }
         if m < extras.count, let mood = Mood(rawValue: m), v == baseCount(mood) { return extras[m] }
         if m == Mood.resting.rawValue && v == 3 { return "Deep sleep" }
@@ -207,6 +208,8 @@ extension Library {
             expression = t < 24 ? .thinking : (t - 22) % 36 < 25 ? .writing : .hello
         }
         if m == .compressing { y += Wave(4, 1) }
+        if tea && variant == 3 { x -= 7 }
+        if m == .researching && variant == 4 { OverloadPose(&x, &y, &gaze, &expression) }
         if m == .downloading && variant < 3 { DownloadPose(&x, &y, &gaze, &expression) }
         let extraPose = variant >= Library.baseCount(m) && variant < Library.poseCount(m)
         let peek = extraPose && m == .hello
@@ -226,7 +229,7 @@ extension Library {
         if (pet && variant == 4 && phase < 15) { expression = .reading }
         if (extraPose && m == .approval) { gaze = phase < 8 ? 1 : 0 }
         if (variant == 3 && m == .thinking && phase >= 17) { expression = .complete }
-        if (extraPose && m == .researching && phase >= 15 && phase <= 19) {
+        if (variant == 3 && m == .researching && phase >= 15 && phase <= 19) {
             y += 6-3*abs(phase-17)
             expression = .complete
         }
@@ -244,12 +247,12 @@ extension Library {
         if row < px.count {
             px.replaceSubrange(row..<px.count, with: room[row..<px.count])
         }
-        RadioCabinet(ambient)
         if m.computer { gaze = 1 }
         let reaction = ReactionAt(m)
         if reaction == .happy { expression = .complete }
         Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction)
         if peek { px.replaceSubrange(row..<px.count, with: room[row..<px.count]) }
+        RadioCabinet(ambient)
         if !rest && (!peek || y < 91) {
             Bow(x, y + 24, 1)
             Bow(x, y + 24, -1)
@@ -266,6 +269,7 @@ extension Library {
             return
         }
         if m == .compressing { Overclock(x, y); return }
+        if m == .researching && variant == 4 { Overload(t % 48, x, y); return }
         if extraPose { ExtraScene(m, x, y); return }
         if m == .incoming { starStrings(x); return }
         if m == .traveling { BonVoyage(); return }
@@ -286,7 +290,7 @@ extension Library {
             return
         }
         if m == .downloading {
-            Download(x, y)
+            Download()
             return
         }
         if variant > 0 && Encore(m, x, y, b, u) {

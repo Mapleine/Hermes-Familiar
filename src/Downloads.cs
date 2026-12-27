@@ -6,25 +6,28 @@ namespace Moonleaf
     {
         // One six-second performance. The meter is choreography, not a byte count.
         internal const int TransferFrames = 48;
+        void OverloadPose(ref int x, ref int y, ref int gaze, ref Mood expression)
+        {
+            int k = t % TransferFrames;
+            x = 74 - Math.Min(5, k / 6) - Math.Max(0, 4 - Math.Abs(k - 27));
+            y += k < 18 ? 3 : k < 29 ? 0 : k < 35 ? -4 : 1;
+            gaze = 2;
+            expression = k < 15 ? Mood.Reading : k < 24 ? Mood.Idle : Mood.Downloading;
+        }
+
         void DownloadPose(ref int x, ref int y, ref int gaze, ref Mood expression)
         {
             int k = t % TransferFrames;
             x = Variant == 2 ? 71 : 74;
             gaze = 2;
-            if (Variant == 0)
+            if (Variant == 2 && k >= 30)
             {
-                x -= Math.Min(5, k / 6) + Math.Max(0, 4-Math.Abs(k-27));
-                y += k < 18 ? 3 : k < 29 ? 0 : k < 35 ? -4 : 1;
-                expression = k < 15 ? Mood.Reading : k < 24 ? Mood.Idle : Mood.Downloading;
+                y -= Math.Max(0, Wave(14, 4));
             }
-            else
-            {
-                if (Variant == 2 && k >= 30) y -= Math.Max(0, Wave(14, 4));
-                expression = k < 9 ? Mood.Reading : k < 33 ? Mood.Downloading : Mood.Complete;
-            }
+            expression = k < 9 ? Mood.Reading : k < 33 ? Mood.Downloading : Mood.Complete;
         }
 
-        void Download(int x, int y)
+        void Download()
         {
             int k = t % TransferFrames, full = Variant == 0 ? 35 : 31;
             int fill = Math.Min(60, k * 60 / full);
@@ -32,8 +35,8 @@ namespace Moonleaf
             B(54, 18, 69, 13, gold);
             B(56, 20, 65, 9, navy);
             R(58, 21, 60, 1, plum);
-            int mid = Variant == 1 ? 0xe58335 : Variant == 2 ? 0x9985ef : 0x37c4b7;
-            int hi = Variant == 1 ? 0xffdc72 : Variant == 2 ? 0xf9c2ff : 0xadffe1;
+            int mid = Variant == 1 ? 0xe58335 : Variant == 2 ? 0x9985ef : pink;
+            int hi = Variant == 1 ? 0xffdc72 : Variant == 2 ? 0xf9c2ff : paper;
             R(58, 22, fill, 5, mid);
             R(58, 22, fill, 2, hi);
             for (int i = 1; i < 10; i++) R(57 + 6*i, 22, 1, 5, dk);
@@ -49,7 +52,7 @@ namespace Moonleaf
                 if (k >= full) Star(a, 24, 3 + Wave(8,1), white);
             }
             if (k >= full) Star(58 + (k-full)*5%60, 21, 2, white);
-            if (Variant == 0) Overload(k, x, y);
+            if (Variant == 0) BunnyExpress(k);
             else if (Variant == 1) TeaTransfer(k);
             else Hatchling(k);
         }
@@ -109,8 +112,118 @@ namespace Moonleaf
                 O(a,z,4,5,0x54a7e5);
                 F(0x81e8ff,a,z-6,a-3,z+1,a+2,z+1);
                 R(a-2,z,2,3,white);
-                if (k >= 35 && k < 41) Star(108,47,3,light);
             }
+            // A winged ribbon finds its place after the stack steadies.
+            if (k >= 24)
+            {
+                int fly = Math.Max(0, 38 - k);
+                int tab = 102 + fly * 2;
+                int top = 51 - fly * 2;
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int tip = top - 3 - (fly > 0 ? Wave(8, 3) : 0);
+                    L(tab + s * 2, top, tab + s * 8, tip, white, 2);
+                    L(tab + s * 2, top + 1, tab + s * 6, tip + 3, paper);
+                }
+                R(tab - 2, top, 5, 10, red);
+                R(tab - 1, top, 2, 8, pink);
+                D(tab, top, 3, 4, gold);
+                Star(tab, top, 2, white);
+            }
+        }
+
+        void BunnyExpress(int k)
+        {
+            // Float in, dip into the catch, then let the ears lead the reveal.
+            int air = Math.Max(0, 22 - k);
+            int x = 114 + (10 + Wave(20, 5)) * air / 22;
+            int bounce = Math.Max(0, 3 - Math.Abs(k - 25));
+            int y = 99 - air * 3 / 2 - bounce;
+            int grip = 108 - Math.Min(8, air) - bounce;
+            int reach = Math.Min(10, air);
+            int left = 99 - reach * 3;
+            int right = 129 - reach;
+            Sleeve(right, grip, 94, 104);
+            Sleeve(left, grip, 55, 106);
+            E(114, 115, 17 - air / 3, 2, wood);
+            if (air > 0)
+            {
+                int top = y - 19;
+                int span = Math.Min(18, 3 * air + 3);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    L(x + 12 * s, y, x + span * s, top, paper);
+                    L(x + 7 * s, y, x + 5 * s, top, gold);
+                }
+                for (int i = 0; i <= 11; i++)
+                {
+                    int w = span - i * i * span / 144;
+                    R(x - w, top - i, w * 2 + 1, 1, red);
+                    R(x - w + 1, top - i, w * 2 - 1, 1, pink);
+                    R(x - w / 3, top - i, 2 * (w / 3) + 1, 1, paper);
+                }
+                L(x - span, top, x + span, top, light);
+                Star(x - span / 2, top - 6, 2, white);
+            }
+            if (k >= 23 && k < 30)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Star(x + s * (k - 7), 93 - (k - 23) * 2, 2, light);
+                }
+            }
+
+            B(x - 14, y, 29, 16, wood);
+            if (k >= 27)
+            {
+                int lift = Math.Min(21, (k - 27) * 3) + Math.Max(0, 3 - Math.Abs(k - 34));
+                int h = y + 13 - lift + Wave(12, 1);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int ear = x + s * (5 + Wave(10, 1));
+                    O(ear, h - 10, 3, 7, white, wood);
+                    E(ear, h - 11, 1, 4, pink);
+                }
+                O(x, h + 8, 6, 5, paper, wood);
+                O(x, h, 10, 8, paper, wood);
+                E(x, h - 1, 9, 6, white);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    int eye = x + s * 4;
+                    if (k == 40 || k == 41)
+                    {
+                        R(eye - 1, h, 3, 1, dk);
+                    }
+                    else
+                    {
+                        R(eye - 1, h - 2, 2, 3, dk);
+                        P(eye - 1, h - 2, white);
+                    }
+                    R(x + s * 7 - 1, h + 2, 3, 1, pink);
+                }
+                R(x - 1, h + 1, 3, 1, rose);
+                P(x, h + 2, wood);
+                if (k >= 37)
+                {
+                    Heart(x + 12, 72 - (k - 37), pink);
+                }
+            }
+            B(x - 14, y + 2, 29, 14, honey);
+            R(x - 13, y + 3, 27, 9, gold);
+            R(x - 3, y + 3, 7, 12, red);
+            R(x - 2, y + 3, 4, 12, pink);
+            B(x - 15, y, 31, 5, light, wood);
+            D(x, y + 6, 5, 5, red);
+            Star(x, y + 6, 3, white);
+            if (k >= 34)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    O(x + 7 * s, y + 1, 3, 2, paper, wood);
+                }
+            }
+            Paw(left, grip);
+            Paw(right, grip);
         }
 
         void Teapot(int x, int y)
@@ -212,7 +325,7 @@ namespace Moonleaf
                     L(a,z,a+(a-108)/4,z-6,light);
                     Star(a,z,3,0xffcf52);
                 }
-                O(x,100,12,15,0x63469a);
+                O(x, 100, 12, 15, 0x63469A, navy);
                 E(x,98,10,12,0x9980d9);
                 E(x+2,101,9,11,0x7353b2);
                 R(x-7,93,2,6,0xffdeff);
@@ -220,9 +333,9 @@ namespace Moonleaf
                 Star(x,100,4,k<10 ? shine : light);
                 if (k>=22)
                 {
-                    L(x-6,87,x,91,ink,2);
-                    L(x,91,x-3,94,ink,2);
-                    if (k>=26) L(x-3,94,x+8,100,light,2);
+                    L(x-6,87,x,91,ink);
+                    L(x,91,x-3,94,ink);
+                    if (k>=26) L(x-3,94,x+8,100,light);
                 }
             }
             else
@@ -231,23 +344,25 @@ namespace Moonleaf
                 for (int s=-1;s<=1;s+=2)
                 {
                     int a=x+19*s, z=y-2+Wave(6,6);
-                    F(ink,x+5*s,y+7,x+11*s,z,a,z-3,a-s,z+9,x+13*s,z+7,x+10*s,y+12);
+                    F(pine,x+5*s,y+7,x+11*s,z,a,z-3,a-s,z+9,x+13*s,z+7,x+10*s,y+12);
                     F(0x58b8b7,x+6*s,y+7,x+12*s,z+1,a-s,z-1,a-2*s,z+6,x+13*s,z+5,x+10*s,y+10);
                     L(x+8*s,y+6,x+13*s,z+3,0xb0ffde);
-                    F(ink,x+3*s,y-5,x+9*s,y-13,x+8*s,y);
+                    F(pine,x+3*s,y-5,x+9*s,y-13,x+8*s,y);
                     F(gold,x+4*s,y-5,x+8*s,y-10,x+7*s,y-2);
                 }
-                O(x,y+9,7,9,0x42b6a7);
+                O(x,y+9,7,9,0x42b6a7, pine);
                 E(x,y+11,4,5,light);
-                O(x,y,10,8,0x73dfb5);
+                O(x, y, 10, 8, mint, pine);
+                E(x - 3, y - 5, 2, 1, paper);
                 E(x,y+3,7,4,0xffefa9);
                 for (int s=-1;s<=1;s+=2)
                 {
-                    O(x+5*s,y-1,2,3,ink);
+                    E(x + 5 * s, y - 1, 1, 2, dk);
+                    R(x + 7 * s - 1, y + 2, 3, 1, pink);
                     P(x+5*s,y-2,white);
                     P(x+2*s,y+3,dk);
-                    O(x+5*s,y+9,3,2,0x73dfb5);
-                    Star(x+17*s,54+(k-31)*2,2,light);
+                    O(x + 5 * s, y + 9, 3, 2, mint, pine);
+                    Star(x+22*s,54+(k-31)*2,2,light);
                 }
                 D(x,y-6,2,3,gold);
                 R(x-1,y+5,3,1,0x893c4a);
@@ -258,10 +373,10 @@ namespace Moonleaf
                         D(x+s*(9+age*2),90-age*4+age*age,2,3,0xb69aef);
                     }
                 if(k>38) Heart(x, y-15-(k-38),pink);
+                // Broken half-shell stays cupped in both palms.
+                F(ink,x-12,102,x-6,107,x-2,103,x+3,108,x+8,103,x+12,105,x+8,113,x,116,x-9,113);
+                F(0xb69aef,x-10,105,x-6,109,x-2,105,x+3,110,x+8,105,x+10,106,x+7,112,x,114,x-8,112);
             }
-            // Broken half-shell stays cupped in both palms.
-            F(ink,x-12,102,x-6,107,x-2,103,x+3,108,x+8,103,x+12,105,x+8,113,x,116,x-9,113);
-            F(0xb69aef,x-10,105,x-6,109,x-2,105,x+3,110,x+8,105,x+10,106,x+7,112,x,114,x-8,112);
             Paw(x-12,108);
             Paw(x+12,108);
         }

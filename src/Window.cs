@@ -413,7 +413,7 @@ namespace Moonleaf
             art.Station = sound.Folder == "" ? sound.Station : Radio.Channels.Length;
             art.Theme = sound.Theme;
             // Fit the full 48-frame sequence into a short tour stop.
-            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Thinking || current == Mood.Idle && (art.Variant == 5 || art.Variant >= 7)) ? Math.Min(47, frame * 2) : frame, ambient++);
+            art.Draw(current, tour && (current == Mood.Downloading || current == Mood.Researching && art.Variant == 4 || current == Mood.Thinking || current == Mood.Idle && (art.Variant == 5 || art.Variant >= 7)) ? Math.Min(47, frame * 2) : frame, ambient++);
             frame++;
             ScalePixels(art.px, pixels, scale, crt);
             Marshal.Copy(pixels, 0, bits, pixels.Length);

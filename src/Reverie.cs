@@ -24,7 +24,7 @@ namespace Moonleaf
 
         public static int PoseCount(Mood m)
         {
-            return BaseCount(m) + (m == Mood.Thinking ? 3 : m == Mood.Pet ? 2 : (int)m < Extras.Length ? 1 : 0);
+            return BaseCount(m) + (m == Mood.Thinking ? 3 : m == Mood.Pet || m == Mood.Researching ? 2 : (int)m < Extras.Length ? 1 : 0);
         }
 
         internal static int BaseCount(Mood m)
@@ -36,6 +36,7 @@ namespace Moonleaf
         public static string PoseTitle(int m, int v)
         {
             if (m == (int)Mood.Thinking && v >= 4) return v == 4 ? "Puzzle click" : "Eureka kettle";
+            if (m == (int)Mood.Researching && v == 4) return "Library Overload";
             if (m == (int)Mood.Pet && v == 4) return "Making biscuits";
             if (m < Extras.Length && v == BaseCount((Mood)m)) return Extras[m];
             if (m == (int)Mood.Resting && v == 3) return "Deep sleep";

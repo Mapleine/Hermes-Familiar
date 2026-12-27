@@ -132,29 +132,33 @@ extension Library {
 
     static let TransferFrames = 48
 
+    func OverloadPose(_ x: inout Int, _ y: inout Int, _ gaze: inout Int, _ expression: inout Mood) {
+        let k = t % Library.TransferFrames
+        x = 74 - min(5, k / 6) - max(0, 4 - abs(k - 27))
+        y += k < 18 ? 3 : k < 29 ? 0 : k < 35 ? -4 : 1
+        gaze = 2
+        expression = k < 15 ? .reading : k < 24 ? .idle : .downloading
+    }
+
     func DownloadPose(_ x: inout Int, _ y: inout Int, _ gaze: inout Int, _ expression: inout Mood) {
         let k = t % Library.TransferFrames
         x = variant == 2 ? 71 : 74
         gaze = 2
-        if variant == 0 {
-            x -= min(5, k / 6) + max(0, 4 - abs(k - 27))
-            y += k < 18 ? 3 : k < 29 ? 0 : k < 35 ? -4 : 1
-            expression = k < 15 ? .reading : k < 24 ? .idle : .downloading
-        } else {
-            if variant == 2 && k >= 30 { y -= max(0, Wave(14, 4)) }
-            expression = k < 9 ? .reading : k < 33 ? .downloading : .complete
+        if variant == 2 && k >= 30 {
+            y -= max(0, Wave(14, 4))
         }
+        expression = k < 9 ? .reading : k < 33 ? .downloading : .complete
     }
 
-    func Download(_ x: Int, _ y: Int) {
+    func Download() {
         let k = t % Library.TransferFrames, full = variant == 0 ? 35 : 31
         let fill = min(60, k * 60 / full)
         // Enamel inset, scalloped end caps, ten facets and a travelling glint.
         B(54, 18, 69, 13, gold)
         B(56, 20, 65, 9, navy)
         R(58, 21, 60, 1, plum)
-        let mid = variant == 1 ? 0xE58335 : variant == 2 ? 0x9985EF : 0x37C4B7
-        let hi = variant == 1 ? 0xFFDC72 : variant == 2 ? 0xF9C2FF : 0xADFFE1
+        let mid = variant == 1 ? 0xE58335 : variant == 2 ? 0x9985EF : pink
+        let hi = variant == 1 ? 0xFFDC72 : variant == 2 ? 0xF9C2FF : paper
         R(58, 22, fill, 5, mid)
         R(58, 22, fill, 2, hi)
         for i in 1..<10 { R(57 + 6 * i, 22, 1, 5, dk) }
@@ -170,7 +174,7 @@ extension Library {
         }
         if k >= full { Star(58 + (k - full) * 5 % 60, 21, 2, white) }
         if variant == 0 {
-            Overload(k, x, y)
+            BunnyExpress(k)
         } else if variant == 1 {
             TeaTransfer(k)
         } else {
@@ -228,8 +232,101 @@ extension Library {
             O(a, z, 4, 5, 0x54A7E5)
             F(0x81E8FF, [a, z - 6, a - 3, z + 1, a + 2, z + 1])
             R(a - 2, z, 2, 3, white)
-            if k >= 35 && k < 41 { Star(108, 47, 3, light) }
         }
+        // A winged ribbon finds its place after the stack steadies.
+        if k >= 24 {
+            let fly = max(0, 38 - k)
+            let tab = 102 + fly * 2
+            let top = 51 - fly * 2
+            for s in [-1, 1] {
+                let tip = top - 3 - (fly > 0 ? Wave(8, 3) : 0)
+                L(tab + s * 2, top, tab + s * 8, tip, white, 2)
+                L(tab + s * 2, top + 1, tab + s * 6, tip + 3, paper)
+            }
+            R(tab - 2, top, 5, 10, red)
+            R(tab - 1, top, 2, 8, pink)
+            D(tab, top, 3, 4, gold)
+            Star(tab, top, 2, white)
+        }
+    }
+
+    func BunnyExpress(_ k: Int) {
+        // Float in, dip into the catch, then let the ears lead the reveal.
+        let air = max(0, 22 - k)
+        let x = 114 + (10 + Wave(20, 5)) * air / 22
+        let bounce = max(0, 3 - abs(k - 25))
+        let y = 99 - air * 3 / 2 - bounce
+        let grip = 108 - min(8, air) - bounce
+        let reach = min(10, air)
+        let left = 99 - reach * 3
+        let right = 129 - reach
+        Sleeve(right, grip, 94, 104)
+        Sleeve(left, grip, 55, 106)
+        E(114, 115, 17 - air / 3, 2, wood)
+        if air > 0 {
+            let top = y - 19
+            let span = min(18, 3 * air + 3)
+            for s in [-1, 1] {
+                L(x + 12 * s, y, x + span * s, top, paper)
+                L(x + 7 * s, y, x + 5 * s, top, gold)
+            }
+            for i in 0...11 {
+                let w = span - i * i * span / 144
+                R(x - w, top - i, w * 2 + 1, 1, red)
+                R(x - w + 1, top - i, w * 2 - 1, 1, pink)
+                R(x - w / 3, top - i, 2 * (w / 3) + 1, 1, paper)
+            }
+            L(x - span, top, x + span, top, light)
+            Star(x - span / 2, top - 6, 2, white)
+        }
+        if k >= 23 && k < 30 {
+            for s in [-1, 1] {
+                Star(x + s * (k - 7), 93 - (k - 23) * 2, 2, light)
+            }
+        }
+
+        B(x - 14, y, 29, 16, wood)
+        if k >= 27 {
+            let lift = min(21, (k - 27) * 3) + max(0, 3 - abs(k - 34))
+            let h = y + 13 - lift + Wave(12, 1)
+            for s in [-1, 1] {
+                let ear = x + s * (5 + Wave(10, 1))
+                O(ear, h - 10, 3, 7, white, wood)
+                E(ear, h - 11, 1, 4, pink)
+            }
+            O(x, h + 8, 6, 5, paper, wood)
+            O(x, h, 10, 8, paper, wood)
+            E(x, h - 1, 9, 6, white)
+            for s in [-1, 1] {
+                let eye = x + s * 4
+                if k == 40 || k == 41 {
+                    R(eye - 1, h, 3, 1, dk)
+                } else {
+                    R(eye - 1, h - 2, 2, 3, dk)
+                    P(eye - 1, h - 2, white)
+                }
+                R(x + s * 7 - 1, h + 2, 3, 1, pink)
+            }
+            R(x - 1, h + 1, 3, 1, rose)
+            P(x, h + 2, wood)
+            if k >= 37 {
+                Heart(x + 12, 72 - (k - 37), pink)
+            }
+        }
+        B(x - 14, y + 2, 29, 14, honey)
+        R(x - 13, y + 3, 27, 9, gold)
+        R(x - 3, y + 3, 7, 12, red)
+        R(x - 2, y + 3, 4, 12, pink)
+        B(x - 15, y, 31, 5, light, wood)
+        D(x, y + 6, 5, 5, red)
+        Star(x, y + 6, 3, white)
+        if k >= 34 {
+            for s in [-1, 1] {
+                O(x + 7 * s, y + 1, 3, 2, paper, wood)
+            }
+        }
+        Paw(left, grip)
+        Paw(right, grip)
     }
 
     func Teapot(_ x: Int, _ y: Int) {
@@ -326,39 +423,41 @@ extension Library {
                 L(a, z, a + (a - 108) / 4, z - 6, light)
                 Star(a, z, 3, 0xFFCF52)
             }
-            O(x, 100, 12, 15, 0x63469A)
+            O(x, 100, 12, 15, 0x63469A, navy)
             E(x, 98, 10, 12, 0x9980D9)
             E(x + 2, 101, 9, 11, 0x7353B2)
             R(x - 7, 93, 2, 6, 0xFFDEFF)
             D(x, 100, 6, 8, navy)
             Star(x, 100, 4, k < 10 ? shine : light)
             if k >= 22 {
-                L(x - 6, 87, x, 91, ink, 2)
-                L(x, 91, x - 3, 94, ink, 2)
-                if k >= 26 { L(x - 3, 94, x + 8, 100, light, 2) }
+                L(x - 6, 87, x, 91, ink)
+                L(x, 91, x - 3, 94, ink)
+                if k >= 26 { L(x - 3, 94, x + 8, 100, light) }
             }
         } else {
             let y = 101 - rise * 3 + Wave(8, 2)
             for s in stride(from: -1, through: 1, by: 2) {
                 let a = x + 19 * s, z = y - 2 + Wave(6, 6)
-                F(ink, [x + 5 * s, y + 7, x + 11 * s, z, a, z - 3, a - s, z + 9,
+                F(pine, [x + 5 * s, y + 7, x + 11 * s, z, a, z - 3, a - s, z + 9,
                         x + 13 * s, z + 7, x + 10 * s, y + 12])
                 F(0x58B8B7, [x + 6 * s, y + 7, x + 12 * s, z + 1, a - s, z - 1, a - 2 * s, z + 6,
                              x + 13 * s, z + 5, x + 10 * s, y + 10])
                 L(x + 8 * s, y + 6, x + 13 * s, z + 3, 0xB0FFDE)
-                F(ink, [x + 3 * s, y - 5, x + 9 * s, y - 13, x + 8 * s, y])
+                F(pine, [x + 3 * s, y - 5, x + 9 * s, y - 13, x + 8 * s, y])
                 F(gold, [x + 4 * s, y - 5, x + 8 * s, y - 10, x + 7 * s, y - 2])
             }
-            O(x, y + 9, 7, 9, 0x42B6A7)
+            O(x, y + 9, 7, 9, 0x42B6A7, pine)
             E(x, y + 11, 4, 5, light)
-            O(x, y, 10, 8, 0x73DFB5)
+            O(x, y, 10, 8, mint, pine)
+            E(x - 3, y - 5, 2, 1, paper)
             E(x, y + 3, 7, 4, 0xFFEFA9)
             for s in stride(from: -1, through: 1, by: 2) {
-                O(x + 5 * s, y - 1, 2, 3, ink)
+                E(x + 5 * s, y - 1, 1, 2, dk)
+                R(x + 7 * s - 1, y + 2, 3, 1, pink)
                 P(x + 5 * s, y - 2, white)
                 P(x + 2 * s, y + 3, dk)
-                O(x + 5 * s, y + 9, 3, 2, 0x73DFB5)
-                Star(x + 17 * s, 54 + (k - 31) * 2, 2, light)
+                O(x + 5 * s, y + 9, 3, 2, mint, pine)
+                Star(x + 22 * s, 54 + (k - 31) * 2, 2, light)
             }
             D(x, y - 6, 2, 3, gold)
             R(x - 1, y + 5, 3, 1, 0x893C4A)
@@ -369,12 +468,12 @@ extension Library {
                 }
             }
             if k > 38 { Heart(x, y - 15 - (k - 38), pink) }
+            // Broken half-shell stays cupped in both palms.
+            F(ink, [x - 12, 102, x - 6, 107, x - 2, 103, x + 3, 108, x + 8, 103, x + 12, 105,
+                    x + 8, 113, x, 116, x - 9, 113])
+            F(0xB69AEF, [x - 10, 105, x - 6, 109, x - 2, 105, x + 3, 110, x + 8, 105, x + 10, 106,
+                         x + 7, 112, x, 114, x - 8, 112])
         }
-        // Broken half-shell stays cupped in both palms.
-        F(ink, [x - 12, 102, x - 6, 107, x - 2, 103, x + 3, 108, x + 8, 103, x + 12, 105,
-                x + 8, 113, x, 116, x - 9, 113])
-        F(0xB69AEF, [x - 10, 105, x - 6, 109, x - 2, 105, x + 3, 110, x + 8, 105, x + 10, 106,
-                     x + 7, 112, x, 114, x - 8, 112])
         Paw(x - 12, 108)
         Paw(x + 12, 108)
     }

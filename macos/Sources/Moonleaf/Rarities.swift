@@ -339,7 +339,8 @@ extension Library {
     }
 
     func Parfait(_ x: Int) {
-        let a = x+31
+        let a = x+34
+        Sleeve(a+13,104,x+22,104)
         O(a,117,12,3,0xa6def2)
         B(a-3,105,7,12,white)
         F(ink,[a-17,88,a+17,88,a+9,109,a-9,109])
@@ -357,9 +358,9 @@ extension Library {
         Berry(a-9,85)
         Berry(a+9,85)
         Berry(a,71)
-        Hand(a+13,105,110,104)
+        Paw(a+13,104)
         let h = 96+Wave(24,8)
-        Hand(x-19,h+12,65,104)
+        Hand(x-19,h+12,x-23,104)
         L(x-18,h+11,x-5,h,navy,3)
         L(x-18,h+11,x-5,h,white)
         O(x-4,h,5,3,lilac)
@@ -369,6 +370,7 @@ extension Library {
 
     func Portrait(_ x: Int) {
         let h = 107+Wave(24,1)
+        for s in [-1, 1] { Sleeve(x+s*21,h+5,x+s*25,104) }
         B(x-21,h-17,43,35,wood)
         B(x-19,h-15,39,31,gold,honey)
         B(x-16,h-13,33,27,pine)
@@ -385,7 +387,7 @@ extension Library {
             L(x+8*s,h+3,x+14*s,h+2,wood)
             D(x+4*s,h+10,4,3,red)
             Flower(x+17*s,h-13,light)
-            Hand(x+s*20,h+6,x+s*23,104)
+            Paw(x+s*21,h+5)
         }
         D(x,h+3,2,1,wood)
         E(x,h+10,2,2,gold)

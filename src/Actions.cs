@@ -334,6 +334,9 @@ namespace Moonleaf
                 expression = t < 24 ? Mood.Thinking : (t - 22) % 36 < 25 ? Mood.Writing : Mood.Hello;
             }
             if (m == Mood.Compressing) y += Wave(4, 1);
+            if (tea && Variant == 3) x -= 7;
+            if (m == Mood.Researching && Variant == 4)
+                OverloadPose(ref x, ref y, ref gaze, ref expression);
             if (m == Mood.Downloading && Variant < 3)
                 DownloadPose(ref x, ref y, ref gaze, ref expression);
             bool extraPose = Variant >= BaseCount(m) && Variant < PoseCount(m);
@@ -354,7 +357,7 @@ namespace Moonleaf
             if (pet && Variant == 4 && phase < 15) { expression = Mood.Reading; }
             if (extraPose && m == Mood.Approval) { gaze = phase < 8 ? 1 : 0; }
             if (Variant == 3 && m == Mood.Thinking && phase >= 17) { expression = Mood.Complete; }
-            if (extraPose && m == Mood.Researching && phase >= 15 && phase <= 19)
+            if (Variant == 3 && m == Mood.Researching && phase >= 15 && phase <= 19)
             {
                 y += 6-3*Math.Abs(phase-17);
                 expression = Mood.Complete;
@@ -372,11 +375,11 @@ namespace Moonleaf
             }
             Body(x, 90 + (done || peek ? y - 76 : 0));
             Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
-            RadioCabinet(ambient);
             Reaction reaction = ReactionAt(m);
             if (reaction == Reaction.Happy) expression = Mood.Complete;
             Head(x, y, expression, ambient % 31 < 2 || ambient % 83 == 10, gaze, reaction);
             if (peek) Array.Copy(room, W * (109 + Y), px, W * (109 + Y), W * (H - 109 - Y));
+            RadioCabinet(ambient);
             if (!rest && (!peek || y < 91))
             {
                 Bow(x, y + 24, 1);
@@ -396,6 +399,7 @@ namespace Moonleaf
                 return;
             }
             if (m == Mood.Compressing) { Overclock(x, y); return; }
+            if (m == Mood.Researching && Variant == 4) { Overload(t % 48, x, y); return; }
             if (extraPose) { ExtraScene(m, x, y); return; }
             if (m == Mood.Incoming) { StarStrings(x); return; }
             if (m == Mood.Traveling)
@@ -429,7 +433,7 @@ namespace Moonleaf
             }
             if (m == Mood.Downloading)
             {
-                Download(x, y);
+                Download();
                 return;
             }
             if (Variant > 0 && Encore(m, x, y, b, u))

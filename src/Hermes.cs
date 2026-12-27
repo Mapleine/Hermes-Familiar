@@ -26,7 +26,7 @@ namespace Moonleaf
             if (scene == Mood.Thinking && Variant == 5 && t%48 >= 18 && t%48 < 27) return Reaction.Wide;
             if (scene == Mood.Thinking && Variant == 5 && t%48 >= 27 && t%48 < 38) return Reaction.Happy;
             if (scene == Mood.Thinking && Variant == 2 && t%48 >= 29 && t%48 < 36) return Reaction.Wide;
-            if (scene == Mood.Downloading && Variant == 0 && t%48 >= 12 && t%48 < 20) return Reaction.Wide;
+            if (scene == Mood.Researching && Variant == 4 && t%48 >= 12 && t%48 < 20) return Reaction.Wide;
             if (scene == Mood.Writing && Variant == 1 && t%48 >= 32 && t%48 < 39) return Reaction.Squeeze;
             if (scene == Mood.Reading && Variant == 2 && t%48 >= 30 && t%48 < 39) return Reaction.Stars;
             if (scene == Mood.Pet && Variant == 2 && t%48 >= 26 && t%48 < 35) return Reaction.Hearts;
@@ -46,6 +46,7 @@ namespace Moonleaf
                 if (Variant == 2) return Reaction.Hearts;
             }
             if (scene == Mood.Thinking && Variant == 1 && t % 24 >= 9 && t % 24 < 18) return Reaction.Stars;
+            if (scene == Mood.Downloading && Variant == 0 && t%48 >= 32 && t%48 < 43) return Reaction.Hearts;
             if (scene == Mood.Downloading && Variant == 2 && t % 48 >= 32 && t % 48 < 40) return Reaction.Stars;
             if (scene == Mood.Delegating && t >= 19 && t < 25) return Reaction.Stars;
             if (scene == Mood.Idle && Variant == 7)

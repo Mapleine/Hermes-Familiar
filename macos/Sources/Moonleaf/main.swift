@@ -246,6 +246,24 @@ func sweep() -> Int32 {
     let sleeve = art.px[(Library.Y + 97) * Library.W + Library.X + 117] & 0xFFFFFF
     if sleeve != 0xFFF2D6 { failures.append(String(format: "memory sleeve %06x", sleeve)) }
 
+    let radio = (Library.Y + 113) * Library.W + Library.X
+    let shadow = art.px[radio]
+    art.variant = 3
+    for k in 0..<48 {
+        art.Draw(.hello, k, 5)
+        if art.px[radio] != shadow { failures.append("Peekaboo radio shadow \(k)") }
+        art.Draw(.tea, k, 5)
+        if art.px[(Library.Y + 103) * Library.W + Library.X + 115] & 0xFFFFFF != 0xFFEDAC {
+            failures.append("Parfait sleeve \(k)")
+        }
+        art.Draw(.pet, k, 5)
+        for edge in [76, 114] {
+            if art.px[(Library.Y + 104) * Library.W + Library.X + edge] & 0xFFFFFF != 0xE78A58 {
+                failures.append("Portrait frame \(k)")
+            }
+        }
+    }
+
     // Progress meter tips fill exactly on schedule.
     for v in 0..<3 {
         for k in 0..<48 {
@@ -263,7 +281,7 @@ func sweep() -> Int32 {
         || Library.lightAt(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 0))!) != 4 {
         failures.append("day/night thresholds")
     }
-    if seen.count != 82 { failures.append("distinct scenes \(seen.count) of 82") }
+    if seen.count != 83 { failures.append("distinct scenes \(seen.count) of 83") }
 
     print("\(frames) renders, \(seen.count) distinct scenes, \(failures.count) failures")
     for f in failures.prefix(20) { print("  FAIL \(f)") }
