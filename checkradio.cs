@@ -24,6 +24,7 @@ class CheckRadio {
  r.Tune(1);Require(!r.Playing,"tune while stopped");r.Toggle();Thread.Sleep(550);Require(r.Label.Contains("Starfall"),"Cometline first tune");
  r.Tune(2);Thread.Sleep(650);Require(r.Playing&&r.Label.Contains("Ashlight")&&new Options().Station==2,"live switch to Endless Fantasy");
 
+ r.Tune(3);Thread.Sleep(650);Require(r.Playing&&r.Label.StartsWith("01")&&new Options().Station==3,"live switch to Porchlight");
  r.Tune(0);Thread.Sleep(600);Require(r.Playing&&r.Label.Contains("Pioneer"),"return to first channel");
  r.Previous();Thread.Sleep(500);Require(r.Label.Contains("Crystal Vow"),"wrap to recorded cut");
  r.Next();Thread.Sleep(500);Require(r.Label.Contains("Pioneer"),"wrap to MIDI");

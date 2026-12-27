@@ -1,4 +1,4 @@
-// Optional preview of the two new songs and all six mixes through Familiar's synth.
+// Optional preview of track five from each station and all six mixes through Familiar's synth.
 using System;
 using System.IO;
 using Moonleaf;
@@ -8,7 +8,7 @@ class Listen
     {
         using (var output=new BinaryWriter(File.Create("listen.pcm")))
         {
-            for(int ch=2;ch<=3;ch++)
+            for(int ch=0;ch<Radio.Channels.Length;ch++)
             {
                 var score=new Score(Directory.GetFiles(Radio.StationFolder(ch),"05*.mid")[0]);
                 var synth=new Orchestra(score);

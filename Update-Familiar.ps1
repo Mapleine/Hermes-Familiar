@@ -78,13 +78,14 @@ if (!$Rollback) {
         throw 'The companion and letter helper do not match this build. Extract the complete package.'
     }
     $music=Get-ChildItem -LiteralPath "$PSScriptRoot\Radio" -Recurse -File | Get-FileHash
-    foreach ($name in 'Blue Haven','Cometline','Endless Fantasy') {
+    $stations = 'Blue Haven','Cometline','Endless Fantasy','Porchlight'
+    foreach ($name in $stations) {
         $set = @(Get-ChildItem -LiteralPath "$PSScriptRoot\Radio\$name" -File)
         if ($set.Count -ne 6 -or @($set | Where-Object Extension -eq '.mid').Count -ne $(if ($name -eq 'Blue Haven') { 5 } else { 6 })) {
             throw "Incomplete station $name"
         }
     }
-    if (!(Test-Path -LiteralPath "$PSScriptRoot\Radio\Blue Haven\06 - Crystal Vow.wav") -or @($music).Count -ne 18 -or @(Get-ChildItem -LiteralPath "$PSScriptRoot\Weather" -Filter *.wav).Count -ne 6) {
+    if (!(Test-Path -LiteralPath "$PSScriptRoot\Radio\Blue Haven\06 - Crystal Vow.wav") -or @($music).Count -ne (6 * $stations.Count) -or @(Get-ChildItem -LiteralPath "$PSScriptRoot\Weather" -Filter *.wav).Count -ne 6) {
         throw 'Incomplete radio or weather package.'
     }
     # Only exact retired originals can move to the verified rollback backup.

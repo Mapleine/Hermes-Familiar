@@ -360,13 +360,15 @@ namespace Moonleaf
         {
             "Blue Haven",
             "Cometline",
-            "Endless Fantasy"
+            "Endless Fantasy",
+            "Porchlight"
         };
         internal static readonly string[] Genres =
         {
             "Sky ferries & paper birds",
             "Market lights & jazz",
-            "Orchestral adventures"
+            "Orchestral adventures",
+            "Songs of homecoming"
         };
         readonly Options options;
         internal static string StationFolder(int channel)

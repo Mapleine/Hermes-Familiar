@@ -648,7 +648,7 @@ class Test
             }
         }
 
-        Check(count == 18, "three radio stations");
+        Check(count == 24, "four radio stations");
         Check(Activity.Category("ssh_exec") == Mood.Traveling && Activity.Category("network") == Mood.Traveling, "network and SSH");
         Check(!Window.ShouldSleep(1811.99,12) && Window.ShouldSleep(1812,12), "30 quiet minutes");
         var variants = new HashSet<int>();

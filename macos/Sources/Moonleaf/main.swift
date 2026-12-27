@@ -141,7 +141,7 @@ if args.contains("--audio-check") {
         print("\(RadioChannel.names[station]): \(files.count) tracks \(durs.joined(separator: " "))")
     }
     print("\(total) tracks total")
-    exit(valid && total == 18 ? 0 : 1)
+    exit(valid && total == 24 ? 0 : 1)
 }
 
 if args.contains("--activity") {

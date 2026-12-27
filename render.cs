@@ -22,7 +22,7 @@ class Render
                     int n = (int)m;
                     art.Playing = true;
                     art.Theme = (m == Mood.Idle ? 1 : m == Mood.Writing ? 0 : m == Mood.Composing ? 2 : m == Mood.Pet ? 3 : m == Mood.Reading ? 5 : 4);
-                    art.Station = v % 3;
+                    art.Station = v % Radio.Channels.Length;
                     art.Variant = v;
                     art.TimeMode = (n + v) % 4 + 1;
                     art.WeatherMode = 1 + (n * 3 + v) % 7;

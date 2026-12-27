@@ -27,9 +27,9 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 if [sha(root / name).upper() for name in win] != (root / "Familiar-pair.sha256").read_text().splitlines():
     raise SystemExit("Mismatched Windows pair")
-stations = ("Blue Haven", "Cometline", "Endless Fantasy")
+stations = ("Blue Haven", "Cometline", "Endless Fantasy", "Porchlight")
 if (any(len(list((root / "Radio" / name).glob("*"))) != 6 for name in stations)
-        or len(list((root / "Radio").rglob("*.mid"))) != 17
+        or len(list((root / "Radio").rglob("*.mid"))) != 6 * len(stations) - 1
         or len(list((root / "Radio").rglob("*.wav"))) != 1
         or len(list((root / "Weather").glob("*.wav"))) != 6):
     raise SystemExit("Missing audio")

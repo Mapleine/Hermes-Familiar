@@ -57,8 +57,13 @@ class WindowTest
             var art=Field<Library>(form,"art");
             var sound=Field<Options>(form,"sound");
             int station=sound.Station;
-            Click(form,9,102);
-            if(sound.Station!=(station+1)%Radio.Channels.Length || Field<Radio>(form,"radio").Playing) throw new Exception("dial");
+            for(int i=1;i<=Radio.Channels.Length+1;i++)
+            {
+                Click(form,9,102);
+                int expected=(station+i)%Radio.Channels.Length;
+                if(sound.Station!=expected || new Options().Station!=expected || Field<Radio>(form,"radio").Playing)
+                    throw new Exception("dial or saved station "+expected);
+            }
             int scale=Field<int>(form,"scale");
             var wheel=new MouseEventArgs(MouseButtons.None,0,(9+Library.X)*scale/2,(102+Library.Y)*scale/2,120);
             typeof(Control).GetMethod("OnMouseWheel",Private).Invoke(form,new object[]{wheel});

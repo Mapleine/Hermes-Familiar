@@ -246,7 +246,7 @@ func testControls() {
     tap(-5, 99)
     precondition(controller.radio.isPlaying)
     precondition(controller.testPinned == nil && controller.testMood == .idle)
-    for station in [0, 1, 2] {
+    for station in [3, 0, 1, 2] {
         tap(9, 102)
         precondition(controller.radio.isPlaying && Options().station == station)
         precondition(controller.radio.label.hasPrefix(RadioChannel.names[station] + " · 01"))

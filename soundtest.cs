@@ -7,7 +7,7 @@ class Listen {
  b.Write(0x46464952);b.Write(count*4+36);b.Write(0x45564157);b.Write(0x20746d66);b.Write(16);b.Write((short)1);b.Write((short)2);b.Write(Score.Rate);b.Write(Score.Rate*4);b.Write((short)4);b.Write((short)16);b.Write(0x61746164);b.Write(count*4);}
  static void Main(){
  int i=0;var sw=Stopwatch.StartNew();
- foreach(string root in new[]{"Radio","Radio/Skybound","Radio/Neon Harbor"})foreach(var f in Directory.GetFiles(root,"*.mid")){
+ foreach(var f in Directory.GetFiles("Radio","*.mid",SearchOption.AllDirectories)){
  var score=new Score(f);var o=new Orchestra(score);int frames=0;
  using(var b=new BinaryWriter(File.Create("demo"+(++i)+".wav"))){
  Header(b,score.Frames);
