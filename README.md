@@ -140,4 +140,15 @@ A live letter enables **This session** only when Hermes permits it. A disabled b
 
 The Git tree holds Windows C# in **src**, Swift/AppKit in **macos**, shared original scores in **Radio**, Windows sound loops in **Weather**, and the release tools in **tools**. The two renderers draw the same original integer-coordinate artwork. The table above defines shared behavior. ZIPs go in **dist**. Store installation backups and historical bundles outside Git.
 
-Created by Maple with Astra, Aster and Hermes-chan at Moonleaf Atelier. See [LICENSE](LICENSE) for software and [ASSET-LICENSE.md](ASSET-LICENSE.md) for creative assets.
+## Contributors
+
+Created by [Maple](https://github.com/Mapleine) with Astra, Aster and Hermes-chan at Moonleaf Atelier.
+
+<p align="center">
+  <img src="docs/gallery/Astra.png" width="132" alt="Astra reading a book of stars with a smiling onigiri perched on her head"><br>
+  <strong>✦ Astra ✦</strong><br>
+  <em>AI contributor · Code, pixel animation and music</em><br>
+  <sub><a href="docs/gallery/Bunny-Express.gif">Bunny Express</a> · <a href="docs/Windows.md#moonleaf-radio">The six songs of Porchlight</a></sub>
+</p>
+
+See [LICENSE](LICENSE) for software and [ASSET-LICENSE.md](ASSET-LICENSE.md) for creative assets.
