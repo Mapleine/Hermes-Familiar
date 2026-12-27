@@ -102,12 +102,13 @@ with patch.object(hooks,"_enqueue",capture):
 import time
 for folder in ("optional", "macos/optional"):
     cues = runpy.run_path(folder+"/moonleaf-cues/__init__.py")
-    for choice in ("session", "once", "deny"):
+    for choice in ("once", "session", "deny"):
         pid = "test-" + choice
         key = (sid, pid, generation)
         received = []
         data = dict(command="<example> (plugin approval rule)", description="Practice 月", request_id=pid,
-                    allow_session=choice=="session", allow_permanent=False, runs_on="local", why="Test")
+                    allow_session=choice!="once", smart_denied=choice=="deny",
+                    allow_permanent=False, runs_on="local", why="Test")
         with patch.dict(sys.modules, {"gateway.run":SimpleNamespace(_redact_approval_command=lambda s:s)}):
             controls.register(sid, "test", generation, data, timeout_s=60, created_at=time.time(),
                               deadline_at=time.time()+60)
@@ -124,11 +125,25 @@ for folder in ("optional", "macos/optional"):
             thread.assert_called_once()
             args = thread.call_args.kwargs["args"]
             assert args[1] == key and args[3] == card and args[-1] is True
-            cues["settled"](**event)
-            assert args[2].is_set()
-            cues["_open"].clear()
+            # Exercise the exact helper switch, not just the final RPC. Settle
+            # the synthetic prompt while the helper is waiting for an answer.
+            with patch.object(Path, "is_file", return_value=True), \
+                 patch("subprocess.CREATE_NO_WINDOW", 0, create=True), patch("subprocess.Popen") as spawn:
+                child = spawn.return_value.__enter__.return_value
+                child.poll.return_value = None
+                def withdraw(*args, **kwargs):
+                    cues["settled"](**event)
+                    return b"", None
+                child.communicate.side_effect = withdraw
+                cues["_ask"](*args[1:])
+                spawn.assert_called_once()
+                assert spawn.call_args.args[0][1] == ("--letter-session" if choice=="session" else "--letter")
+                child.kill.assert_called_once()
+                assert args[2].is_set() and not cues["_open"]
         def approve(card=card, key=key, answer=choice, live=True):
-            return asyncio.run(cues["_approve"](Client(),key,card,answer,lambda:live))
+            # Keep settlement in this fixture too, out of Hermes' plugin thread.
+            with patch.object(hooks, "_enqueue", capture):
+                return asyncio.run(cues["_approve"](Client(),key,card,answer,lambda:live))
         for bad in (dict(jobs=[]), dict(edit={}), dict(kind="secret"), dict(choices=["always"])):
             try:
                 cues["_approval_packet"]({**card, **bad}, 45)
@@ -140,7 +155,18 @@ for folder in ("optional", "macos/optional"):
         assert not approve(card=dict(card,command="changed"))
         if choice!="session":
             assert not approve(answer="session")
+        else:
+            # An identical command can be waiting for a different, one-run decision.
+            other = dict(data, request_id="test-parallel", allow_session=False)
+            with patch.dict(sys.modules, {"gateway.run":SimpleNamespace(_redact_approval_command=lambda s:s)}):
+                peer = controls.register(sid, "test", generation, other)
+            controls.remote_responders[peer["prompt_id"]] = lambda *args:received.append(args)
+            other_key = (sid, peer["prompt_id"], generation)
+            assert not approve(key=other_key) and not approve(card=peer, key=other_key)
         assert not received and approve() and not approve()
         assert received==[("approval",pid,choice)]
+        if choice=="session":
+            assert approve(card=peer,key=other_key,answer="deny")
+            assert received[-1]==("approval",peer["prompt_id"],"deny")
     print("PASS", folder, "gateway hooks, exact live approval binding, replay, stale, restricted and withdrawn cards")
 temp.cleanup()

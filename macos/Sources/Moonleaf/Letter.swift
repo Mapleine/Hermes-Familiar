@@ -108,7 +108,7 @@ final class InkButton: NSButton {
     override func draw(_ dirtyRect: NSRect) {
         let r = bounds.insetBy(dx: 1, dy: 1)
         let active = isEnabled
-        (active ? fill : fill.withAlphaComponent(0.45)).setFill()
+        (active ? fill : NSColor(srgb: 0xEADFCD)).setFill()
         r.fill()
         NSColor(calibratedRed: 0.157, green: 0.098, blue: 0.2, alpha: 1).setStroke()
         let path = NSBezierPath(rect: r)
@@ -119,7 +119,7 @@ final class InkButton: NSButton {
         style.lineBreakMode = .byTruncatingTail
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: font?.pointSize ?? 12, weight: .bold),
-            .foregroundColor: active ? textColor : textColor.withAlphaComponent(0.5),
+            .foregroundColor: active ? textColor : NSColor(srgb: 0x705541),
             .paragraphStyle: style,
         ]
         let text = title as NSString
@@ -400,23 +400,30 @@ final class ApprovalCard: LetterCard {
         }
         accept.isEnabled = false
 
-        let review = addButton(allowSession ? "This session" : "Review in Hermes", NSRect(x: 146 * s, y: 409 * s, width: 215 * s, height: 39 * s),
+        let review = addButton("This session", NSRect(x: 146 * s, y: 409 * s, width: 215 * s, height: 39 * s),
                                fill: NSColor(srgb: 0x434360)) { [weak self] button in
-            guard let self else { return }
-            if self.allowSession {
-                let elapsed = Date().timeIntervalSince(self.started)
-                guard elapsed >= 1.2, elapsed < Double(self.limit) else { return }
-                self.session = true
-                self.close()
-                return
-            }
-            if !focusHermesApp() { button.title = "Open Hermes manually" }
+            guard let self, self.allowSession, button.isEnabled else { return }
+            let elapsed = Date().timeIntervalSince(self.started)
+            guard elapsed >= 1.2, elapsed < Double(self.limit) else { return }
+            self.session = true
+            self.close()
         }
-        if allowSession { sessionButton = review; review.isEnabled = false }
-
-        addLabel("Read the full command before deciding.",
-                 NSRect(x: 24 * s, y: 371 * s, width: 345 * s, height: 30 * s),
-                 color: letterWine, size: 14, bold: false)
+        review.isEnabled = false
+        if allowSession {
+            sessionButton = review
+            addLabel("Read the full command before deciding.",
+                     NSRect(x: 24 * s, y: 371 * s, width: 345 * s, height: 30 * s),
+                     color: letterWine, size: 14, bold: false)
+        } else {
+            let scope = "Hermes allows one run only."
+            review.setAccessibilityHelp(scope)
+            addLabel(scope, NSRect(x: 24 * s, y: 371 * s, width: 216 * s, height: 30 * s),
+                     color: letterWine, size: 14, bold: true)
+            addButton("Open Hermes", NSRect(x: 246 * s, y: 371 * s, width: 128 * s, height: 31 * s),
+                      fill: NSColor(srgb: 0x434360)) { button in
+                if !focusHermesApp() { button.title = "Open manually" }
+            }
+        }
         _ = addButton("Copy request", NSRect(x: 382 * s, y: 371 * s, width: 154 * s, height: 31 * s),
                       fill: NSColor(srgb: 0x374865)) { button in
             let pb = NSPasteboard.general
@@ -478,7 +485,6 @@ final class ApprovalCard: LetterCard {
         prefs.size = next
         prefs.save()
         applyZoom(next, anchor: nil)
-        relayout()
     }
 
     private func relayout() {
@@ -487,7 +493,7 @@ final class ApprovalCard: LetterCard {
             view.frame = NSRect(x: rect.minX * base, y: rect.minY * base,
                                 width: rect.width * base, height: rect.height * base)
             if let size = baseFonts[ObjectIdentifier(view)] {
-                (view as? NSTextField)?.font = zoomed(size)
+                (view as? NSControl)?.font = zoomed(size)
             }
         }
     }

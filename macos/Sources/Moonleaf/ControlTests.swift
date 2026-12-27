@@ -259,15 +259,20 @@ func testControls() {
     precondition(!controller.radio.isPlaying)
     print("PASS muted player, power, tuning, wrap and stop")
 
-    for title in ["Approve once", "This session", "Deny", "Approve once"] {
+    for (title, demo, allowed) in [("Approve once", false, false), ("This session", false, true),
+                                   ("Deny", false, false), ("This session", true, false)] {
         autoreleasepool {
             let card = ApprovalCard(anchor: nil, command: "Sample", description: "No live request",
-                                    surface: "Practice", seconds: 6, demo: true)
-            let button = card.content.subviews.compactMap { $0 as? InkButton }.first { $0.title == title }!
-            if title != "Deny" { precondition(!button.isEnabled) }
+                                    surface: "Practice", seconds: 6, demo: demo, allowSession: allowed)
+            let buttons = card.content.subviews.compactMap { $0 as? InkButton }
+            let button = buttons.first { $0.title == title }!
+            let session = buttons.first { $0.title == "This session" }!
+            precondition(!session.isEnabled && (title == "Deny" || !button.isEnabled))
+            precondition(buttons.contains { $0.title == "Open Hermes" } == !(demo || allowed))
             let timer = Timer(timeInterval: 1.65, repeats: false) { _ in button.performClick(nil) }
             RunLoop.main.add(timer, forMode: .modalPanel)
             card.runModal()
+            precondition(session.isEnabled == (demo || allowed))
             precondition(card.approved == (title == "Approve once") && card.session == (title == "This session"))
         }
         pump(0.25)

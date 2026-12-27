@@ -948,7 +948,8 @@ namespace Moonleaf
                 Add(mail, "Check letter plugin", delegate {
                     CheckPlugin();
                     MessageBox.Show(pluginStatus + (pluginUpdate ? "\nChoose Update letter plugin on the main menu." :
-                        "\nRestart Hermes if you recently changed the plugin."), "Moonleaf letters");
+                        "\nRestart Hermes if you recently changed the plugin.") +
+                        "\n\nThis check compares the installed files. Hermes decides whether each request can offer This session.", "Moonleaf letters");
                 });
                 if (pluginUpdate) Add(list, "Update letter plugin…", UpdatePlugin);
             }

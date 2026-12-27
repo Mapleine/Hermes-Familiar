@@ -25,10 +25,11 @@ class WindowTest
         typeof(Options).GetField("file", BindingFlags.Static | BindingFlags.NonPublic)
             .SetValue(null, System.IO.Path.GetFullPath("tmp-window-test.txt"));
         foreach (string choice in new[] {"Approve once","This session","Deny"})
-        using (var card=new Letter(Rectangle.Empty,"Sample","Practice only","Practice",8,true,allowSession:true))
+        using (var card=new Letter(Rectangle.Empty,"Sample","Practice only","Practice",8,allowSession:choice=="This session"))
         {
             card.Show();
             var button=card.Controls.OfType<Button>().Single(b=>b.Text==choice);
+            var session=card.Controls.OfType<Button>().Single(b=>b.Text=="This session");
             if(choice!="Deny" && button.Enabled) throw new Exception("grace period");
             var clock=System.Diagnostics.Stopwatch.StartNew();
             while(!button.Enabled && clock.Elapsed.TotalSeconds<4)
@@ -36,14 +37,18 @@ class WindowTest
                 Application.DoEvents();
                 System.Threading.Thread.Sleep(20);
             }
+            if (choice!="This session")
+            {
+                session.PerformClick();
+                if (session.Enabled || card.Session || card.IsDisposed ||
+                    !card.Controls.OfType<Button>().Any(b=>b.Text=="Open Hermes" && b.Enabled))
+                    throw new Exception("one-time request offered session approval");
+            }
             button.PerformClick();
             Application.DoEvents();
             if(!card.IsDisposed || card.Once!=(choice=="Approve once") || card.Session!=(choice=="This session"))
                 throw new Exception("sample decision " + choice);
         }
-        using (var unscoped=new Letter(Rectangle.Empty,"Sample","Test","Practice",8,false))
-            if(unscoped.Controls.OfType<Button>().Any(b=>b.Text=="This session"))
-                throw new Exception("unexpected session button");
         using (var sample=new Letter(Rectangle.Empty,"Sample","Practice only","Practice",8,true))
         {
             if(!sample.Controls.OfType<Button>().Any(b=>b.Text=="This session"))

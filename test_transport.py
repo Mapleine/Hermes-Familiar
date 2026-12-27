@@ -24,12 +24,16 @@ def invoke():
     return api.invoke_approval_transport(plugin.present,req,timeout_seconds=6)
 expected=f"{req.request_id} {req.digest} ".encode("ascii")
 for raw,choice in [(expected+b"session","session"),(expected+b"once\r\n","once"),(expected+b"deny","deny"),(expected+b"always","deny"),(b"bad id once","deny"),(expected+b"once\nx","deny"),(b"","deny")]:
-    with patch.object(plugin.subprocess,"run",return_value=subprocess.CompletedProcess([],0,raw)):
+    with patch.object(plugin.subprocess,"run",return_value=subprocess.CompletedProcess([],0,raw)) as run:
         result=invoke()
         assert result.choice==choice and result.failure is None,result
+        assert run.call_args.args[0][1]=="--letter-session"
 from dataclasses import replace
 restricted=replace(req,allowed_choices=("once","deny"))
 assert plugin._decode_decision(restricted,expected+b"session").choice=="deny"
+with patch.object(plugin.subprocess,"run",return_value=subprocess.CompletedProcess([],0,expected+b"session")) as run:
+    assert plugin.present(restricted).choice=="deny"
+    assert run.call_args.args[0][1]=="--letter"
 print("PASS host-validated synthetic responses, mismatches and scope enforcement")
 with patch.object(plugin.Path,"is_file",return_value=False):
     result=invoke()

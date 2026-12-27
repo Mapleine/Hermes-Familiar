@@ -281,7 +281,10 @@ namespace Moonleaf
             KeyPreview = true;
             BackColor = ink;
             Rectangle area = Screen.FromRectangle(a).WorkingArea;
-            int w = Math.Min(area.Width - 10, asking || direct ? 560 : 488), h = Math.Min(area.Height - 10, asking ? 500 : direct ? 470 : 224);
+            // Lay out all three choices at their design width. ResizeLetter
+            // scales the entire row to fit, including narrow work areas.
+            int w = direct ? 560 : Math.Min(area.Width - 10, asking ? 560 : 488);
+            int h = direct ? 470 : Math.Min(area.Height - 10, asking ? 500 : 224);
             baseW = w;
             baseH = h;
             Size = new Size(w, h);
@@ -328,19 +331,15 @@ namespace Moonleaf
                 });
                 if (direct)
                 {
-                    var review = new Button();
-                    ButtonAt(review, allowSession ? "This session" : "Open Hermes", new Rectangle(146, h - 61, w - 345, 39), Color.FromArgb(67, 67, 96), delegate
+                    var session = new Button();
+                    ButtonAt(session, "This session", new Rectangle(146, h - 61, w - 345, 39),
+                        allowSession ? Color.FromArgb(67, 67, 96) : Color.FromArgb(234, 223, 205), delegate
                     {
-                        if (allowSession)
-                        {
-                            if (!accept.Enabled || shown.Elapsed.TotalSeconds < 1.2 || shown.Elapsed.TotalSeconds >= limit) return;
-                            Session = true;
-                            Close();
-                            return;
-                        }
-                        if (!FocusHermes())
-                            review.Text = "Open Hermes manually";
+                        if (!allowSession || !session.Enabled || shown.Elapsed.TotalSeconds < 1.2 || shown.Elapsed.TotalSeconds >= limit) return;
+                        Session = true;
+                        Close();
                     });
+                    session.Enabled = false;
                     LabelAt("REQUEST  /  " + Plain(surface), new Rectangle(24, 95, w - 164, 26), wine, cream, 14, true);
                     countdown.Bounds = new Rectangle(w - 142, 95, 117, 26);
                     countdown.Text = Math.Max(0,limit) + " s left";
@@ -368,8 +367,19 @@ namespace Moonleaf
                     Controls.Add(details);
                     if (details.Text != content)
                         throw new InvalidDataException();
-                    LabelAt(allowSession ? "Read the full command before deciding."
-                        : "Hermes allows one-time approval only.", new Rectangle(24, h - 99, w - 215, 30), wine, cream, 14, false);
+                    if (allowSession)
+                        LabelAt("Read the full command before deciding.", new Rectangle(24, h - 99, w - 215, 30), wine, cream, 14, false);
+                    else
+                    {
+                        const string scope = "Hermes allows one run only.";
+                        session.AccessibleDescription = scope;
+                        LabelAt(scope, new Rectangle(24, h - 99, w - 344, 30), wine, cream, 14, true);
+                        var review = new Button();
+                        ButtonAt(review, "Open Hermes", new Rectangle(w - 314, h - 99, 128, 31), Color.FromArgb(67, 67, 96), delegate
+                        {
+                            if (!FocusHermes()) review.Text = "Open manually";
+                        });
+                    }
                     var copy = new Button();
                     ButtonAt(copy, "Copy request", new Rectangle(w - 178, h - 99, 154, 31), Color.FromArgb(55, 72, 101), delegate
                     {
@@ -382,7 +392,6 @@ namespace Moonleaf
                     });
                     copy.AccessibleName = "Copy full approval request and risk estimate";
                     accept.Enabled = false;
-                    if (allowSession) review.Enabled = false;
                     timer.Interval = 200;
                     timer.Tick += delegate
                     {
@@ -396,7 +405,7 @@ namespace Moonleaf
                         else if (shown.Elapsed.TotalSeconds >= 1.2)
                         {
                             accept.Enabled = true;
-                            if (allowSession) review.Enabled = true;
+                            if (allowSession) session.Enabled = true;
                         }
                     };
                     Shown += delegate
