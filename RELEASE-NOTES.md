@@ -1,3 +1,15 @@
+# Hermes Familiar 1.9.1 · Bunny Express
+
+Open **Animations → Downloading → Bunny Express** to catch a tiny parcel on a pink parachute. A pair of ears peeks out first, followed by a very small passenger.
+
+**Library Overload** has moved to **Researching**. A winged bookmark settles on the stack once Hermes gets it under control. The download bar is gone from this scene.
+
+**Starfall Hatchling** has lighter outlines, smaller eyes and an egg that stays whole until it cracks. Hermes now holds the **Strawberry parfait** glass and **Cat portrait** by their edges. The radio keeps its feet and shadow throughout **Peekaboo**.
+
+The library now has 83 scenes. The four radio stations and optional plugins are unchanged. Download the full Windows or Apple silicon macOS ZIP below. Windows builds are unsigned. The Mac app is ad-hoc signed and requires macOS 13 or newer.
+
+---
+
 # Hermes Familiar 1.9.0 · Porchlight
 
 **Moonleaf Radio** has a fourth station. Six new pieces follow a traveler home, from *Where the Steps Begin* to *I Knew Your Footsteps*. Choose **Radio → Porchlight** and press the green triangle to listen. There are now 24 tracks in the library.

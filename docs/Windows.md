@@ -1,4 +1,4 @@
-# Familiar on Windows · 1.9.0
+# Familiar on Windows · 1.9.1
 
 ## Getting started on Windows
 
@@ -38,7 +38,7 @@ Use **Close window** on the library taskbar button or **Alt+F4** to exit the com
 | Right-click → Letters and sounds | Set letter size, chimes, jingles and review reminders, or try sample letters and questions |
 | Tap the desk lamp | Dim the room or switch the lamp back on |
 | Tap the librarian, teacup or cat | Get a greeting, snack break or cat interaction |
-| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 82 scenes |
+| Right-click → Animations | Preview a pose, pause animation, follow Hermes or tour all 83 scenes |
 | Right-click → Weather | Set the weather or return to Seasonal, adjust volume or toggle weather sound |
 | Click the tray portrait or launch the app again | Restore the library |
 | Right-click the tray portrait | Access the same menu, including Close the library |
@@ -100,9 +100,9 @@ The **Art studio** group covers image generation, pixel art and 3D work. **Compl
 
 ## The book of poses
 
-Open **Animations → Computer use** for Pointing, Typing, Processing and Permission. Try **Animations → Downloading**. Catch the wobbling books, fill a matching teapot with amber tea or watch a star-fed egg hatch into a tiny winged dragon. Find **Memory index** under **On the shelf**.
+Open **Animations → Computer use** for Pointing, Typing, Processing and Permission. Try **Animations → Downloading**. Catch a parachuting parcel in **Bunny Express**, fill a matching teapot with amber tea or watch a star-fed egg hatch into a tiny winged dragon. Under **Researching**, watch a winged bookmark land on the wobbling books in **Library Overload**. Find **Memory index** under **On the shelf**.
 
-![Library Overload, Tea Transfer, Starfall Hatchling and Memory index](../previews/transfers.gif)
+![Bunny Express, Tea Transfer, Starfall Hatchling and Memory index](../previews/transfers.gif)
 
 
 | Activity | First scene | Second scene | Third scene |
@@ -111,7 +111,7 @@ Open **Animations → Computer use** for Pointing, Typing, Processing and Permis
 | Reading | Page turn | Ancient scroll | Starlight grimoire |
 | Researching | Magnifying glass | World atlas | Stargazer |
 | Thinking | Star chart | A bright idea | Magic abacus |
-| Downloading | Library Overload | Tea Transfer | Starfall Hatchling |
+| Downloading | Bunny Express | Tea Transfer | Starfall Hatchling |
 | Writing | Quill | Typewriter | Wax seal |
 | Composing | Piano | Mixing desk | Conductor |
 | Awaiting approval | Sealed letter | Hourglass | Library hotline |
@@ -120,13 +120,13 @@ Open **Animations → Computer use** for Pointing, Typing, Processing and Permis
 | Resting | Desk nap | Star pillow | Counting sheep |
 | Tea break | Tea | Cookie break | Strawberry cake |
 | Cat pats | Cat pats | Ribbon chase | Fish treat |
-| Greeting | Wave | Flying kiss | Welcome bow |
+| Hello! | Wave | Flying kiss | Welcome bow |
 | Art studio | Sunset easel | Pixel sprout | Crystal lathe |
 | Learning and reflection | Deep reflection | Skill sparks | — |
 | Delegation | Summon Pip | Pip & the post chicks | — |
 | From Astra | Star strings | — | — |
 
-Open **Animations → On the shelf** for all eight idle scenes, including **Windowsill garden**, **Bubble wand**, **Memory index**, **Calico scarf** and **Moonboy**. In Moonboy, Hermes plays a handheld game and cheers as a rabbit collects the third star. Under **Resting**, choose **Star pillow** for a twinkling constellation or **Counting sheep** for a lamb leaping over the moon above the same purple pillow.
+Open **Animations → On the shelf** for all eleven idle scenes, including **Windowsill garden**, **Bubble wand**, **Memory index**, **Calico scarf** and **Moonboy**. In Moonboy, Hermes plays a handheld game and cheers as a rabbit collects the third star. Under **Resting**, choose **Star pillow** for a twinkling constellation or **Counting sheep** for a lamb leaping over the moon above the same purple pillow.
 
 Automatic picks give each scene its normal share, including **Loading spiral**, **Cat portrait** and **Making biscuits**. **Thinking** also includes **Puzzle click** and **Eureka kettle**, with a new scene every six seconds. Deep sleep still follows extended inactivity, specific art cues keep their subject except for the regular Chalk rainbow turn, and gallery previews show exactly the selected scene.
 
@@ -231,7 +231,7 @@ Clone this repository or extract the source ZIP and run `Build.ps1` from Windows
 
 The 23 MIDI files, one radio WAV and six weather WAVs are included. A build uses the checked-in music. Run `python porchlight.py` with Python 3.10 or newer to regenerate all six Porchlight MIDI scores. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 82 scenes in 3,936 renders, eight palettes, 288 weather comparisons, all 24 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 83 scenes in 3,984 renders, eight palettes, 288 weather comparisons, all 24 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 

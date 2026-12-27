@@ -1,20 +1,33 @@
-# Hermes Familiar 1.9.0
+# Hermes Familiar 1.9.1
 
 ![Moonleaf After Hours](docs/gallery/moonleaf.png)
 
 [Download Familiar for Windows or macOS](https://github.com/Mapleine/Hermes-Familiar/releases/latest)
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. On Windows and Apple silicon Macs, you can explore **82 animated scenes** and listen to **24 tracks on four radio stations** without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. On Windows and Apple silicon Macs, you can explore **83 animated scenes** and listen to **24 tracks on four radio stations** without connecting to Hermes.
 
 [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
 
 ## A night in the library
+
+| Downloading · Bunny Express | Researching · Library Overload |
+| :---: | :---: |
+| ![A rabbit peeks out of a parcel that floats down by parachute](docs/gallery/Bunny-Express.gif) | ![A winged bookmark settles on the wobbling stack of books](docs/gallery/Library-Overload.gif) |
+| **Downloading · Starfall Hatchling** | **Tea break · Strawberry parfait** |
+| ![A mint dragon hatches from a violet egg](docs/gallery/Starfall-Hatchling.gif) | ![Hermes takes a spoonful of strawberry parfait](docs/gallery/Strawberry-parfait.gif) |
+| **Cat pats · Cat portrait** | **Hello! · Peekaboo** |
+| ![Hermes holds a portrait of her calico](docs/gallery/Cat-portrait.gif) | ![Hermes peeks over the desk beside the radio](docs/gallery/Peekaboo.gif) |
+
+<details>
+<summary>More from the library</summary>
 
 | Cat pats · Making biscuits | Thinking · Eureka kettle |
 | :---: | :---: |
 | ![The calico kneads a violet cushion, one paw at a time](docs/gallery/Making-biscuits.gif) | ![A question turns into an exclamation as the teapot lid jumps](docs/gallery/Eureka-kettle.gif) |
 | **Art studio · Chalk rainbow** | **On the shelf · Firefly lantern** |
 | ![Hermes paints a four-colour rainbow from below the slate](docs/gallery/Chalk-rainbow.gif) | ![Golden fireflies blink in a glass jar and flutter up beside Hermes](docs/gallery/Firefly-lantern.gif) |
+
+</details>
 
 Right-click the library and open **Animations** to try a scene. For music, choose **Radio → Porchlight** and click the green triangle. Listen for the little knock in *Where the Steps Begin*. It comes back in *I Knew Your Footsteps*.
 
