@@ -37,4 +37,4 @@ The Mac command presenter in **macos/optional/moonleaf-cues** is separate from t
 
 ## Handbook handoff for Hermes-chan
 
-Use the README controls table in the handbook. Check six tracks apiece in Blue Haven, Cometline and Endless Fantasy. Check the original track names and credits against the Windows guide. Record the tested gateway version, platform-specific sound differences and the final release checksums together. Keep machine addresses, logs and personal SSH profiles out of shared notes.
+Use the README controls table in the handbook. Check six tracks apiece in Blue Haven, Cometline, Endless Fantasy and Porchlight. Check the original track names and credits against the Windows guide. Record the tested gateway version, platform-specific sound differences and the final release checksums together. Keep machine addresses, logs and personal SSH profiles out of shared notes.

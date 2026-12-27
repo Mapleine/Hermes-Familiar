@@ -1,4 +1,4 @@
-# Familiar on Windows · 1.8.1
+# Familiar on Windows · 1.9.0
 
 ## Getting started on Windows
 
@@ -82,6 +82,7 @@ Each channel uses its matching folder under **Radio**. Track numbers follow file
 | 01 · Blue Haven | Pioneer Horizon · Waltz of the Paper Birds · Kitepost Express · The Skywhale Ferry · Mothlight Ruins · Crystal Vow |
 | 02 · Cometline | Starfall Foundry · Cobalt Bazaar · Velvet Observatory · Marmalade Market · Cloudsea Customs · Cometline Home |
 | 03 · Endless Fantasy | Ashlight Procession · Azure Meridian · Reprise · Crimson Vanguard · The Sleeping Compass · A Light Left On |
+| 04 · Porchlight | Where the Steps Begin · The Kite Postman · Rain in the Orchard · The Last Ferry West · Two Cups by the Window · I Knew Your Footsteps |
 
 Crystal Vow uses 24 kHz stereo 16-bit PCM in a canonical WAV container. For a personal collection choose **Radio → Choose MIDI folder**. Stop and restart playback to rescan. Selecting a station returns to its bundled tracks.
 
@@ -187,7 +188,7 @@ The plugin also shows ordinary approval cards opened directly by the local sessi
 - **Approve once** applies to this request only.
 - **Deny**, Escape, closing the letter, or letting the countdown expire grants no permission.
 - If the helper cannot be opened or the plugin is unavailable, Hermes can return to its built-in prompt. An explicit denial is final for that request.
-- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. When Hermes allows **This session**, it replaces Open Hermes and applies to matching requests in the current session. Permanent approval stays unavailable. When Hermes allows only a one-time approval, the letter says so and offers no session choice.
+- The choice is bound to the request ID and digest. Hermes validates the answer and retains control of policy and timing. **This session** covers matching requests only when Hermes permits that scope. On one-time requests it stays disabled and the card explains the limit. **Check letter plugin** verifies the installed files. It cannot change the choices supplied by Hermes. Permanent approval stays unavailable.
 - Other requests, including some tool permissions and clarification questions, can still use Hermes's own interface. If the letter only shows **Later** and **Review in Hermes**, the companion saw a log entry without an actionable request. Use the waiting conversation in Hermes for these decisions. The Windows notification settings are unchanged.
 
 The plugin starts a dedicated copy of the letter window from its own folder. It uses private redirected process streams for host-provided display fields and the reply. Requests are never put on the command line or in a temporary file. No listener port or dashboard credentials are used. Only one direct approval is shown at a time, and queued requests retain their own deadlines.
@@ -228,9 +229,9 @@ This early version predates the larger window, desk radio and palette collection
 
 Clone this repository or extract the source ZIP and run `Build.ps1` from Windows PowerShell or PowerShell 7. It builds the companion and the letter helper in the source folder. This does not install or enable anything in Hermes. Run `Test.ps1` with Python 3 available to check the parser, bridge and rendering. The test log is temporary.
 
-The 17 MIDI files, one radio WAV and six weather WAVs are included. A build generates no music. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
+The 23 MIDI files, one radio WAV and six weather WAVs are included. A build uses the checked-in music. Run `python porchlight.py` with Python 3.10 or newer to regenerate all six Porchlight MIDI scores. `encores.py` creates only missing new finales. The old score scripts write to `legacy-exports`. For optional offline remixing, pass the original Console Weather v2 masters directory to `weather_mix.py` with NumPy installed. The drawing and window code is under `src`. The plugin source lives in `optional/moonleaf-cues`. The frame exporter and preview encoder are `render.cs` and `gif.py`. The GIF is a staged selection of scenes with example skies and a uniform preview speed. The companion renders directly to a reused pixel buffer at around 3 to 8 frames per second.
 
-The test suite checks 82 scenes in 3,936 renders, eight palettes, 288 weather comparisons, all 18 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
+The test suite checks 82 scenes in 3,936 renders, eight palettes, 288 weather comparisons, all 24 tracks, nine stereo loops and the advisory risk estimates. It uses synthetic approvals and a mock bridge. The additional Windows checks in `question_test.cs`, `zoomtest.cs` and `checkradio.cs` exercise letters, zoom and muted playback. To run any of these, compile it with `src\*.cs` and select its entry point with `/main:QuestionTest`, `/main:Zoom` or `/main:CheckRadio` respectively. Use the installed Canary API for `test_transport.py` and `test_questions.py`.
 
 The seven advisory cases in `test.cs` are representative reconstructions of samples #027–033. Tests pass these strings only to the analyzer and request formatter. After building, `./Test-Upgrade.ps1 -Previous "path-to-extracted-old-release"` checks upgrade and rollback on temporary copies. Compile `gallery.cs` with the application sources and `/main:Gallery` to regenerate the palette preview. Pass a frame directory to also render the 48 frames for the transfer preview at 8 fps.
 
@@ -238,7 +239,7 @@ Run `python -B live_test.py <Hermes-workspace> <moonleaf-cues-folder>` for pract
 
 ## Credits and licensing
 
-Created by Maple (Mapleine) at Moonleaf Atelier with Astra, Aster and Hermes-chan. Special thanks to Hermes-chan for the Cometline music and the Console Weather v2 masters behind the environmental audio.
+Created by Maple (Mapleine) at Moonleaf Atelier with Astra, Aster and Hermes-chan. Astra composed the six tracks on Porchlight. Special thanks to Hermes-chan for the Cometline music and the Console Weather v2 masters behind the environmental audio.
 
 The application, letter helper and integration plugin are [MIT licensed](../LICENSE). [Creative asset terms](../ASSET-LICENSE.md) cover separately protectable art, designs, animation, music, soundscapes and branding, including expressive content encoded in source. Enjoy them in Familiar and share screenshots, recordings and showcases. Separate redistribution, commercial exploitation and reuse in unrelated projects require appropriate rights. No rights are claimed in unprotectable AI output.
 

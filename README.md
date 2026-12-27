@@ -1,17 +1,32 @@
-# Hermes Familiar 1.8.1
+# Hermes Familiar 1.9.0
 
 ![Moonleaf After Hours](docs/gallery/moonleaf.png)
 
 [Download Familiar for Windows or macOS](https://github.com/Mapleine/Hermes-Familiar/releases/latest)
 
-Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. All 82 scenes and three radio stations work without connecting to Hermes.
+Hermes-chan tends Moonleaf Library, a little pixel-art companion for [Hermes Agent](https://github.com/NousResearch/hermes-agent). She turns pages while you read, plays music and keeps a calico company. On Windows and Apple silicon Macs, you can explore **82 animated scenes** and listen to **24 tracks on four radio stations** without connecting to Hermes.
 
 [Changes](RELEASE-NOTES.md) · [Verification](VERIFICATION.md) · [Build and release](docs/Release.md)
+
+## A night in the library
+
+| Making biscuits | Eureka kettle |
+| :---: | :---: |
+| ![The calico kneads a violet cushion, one paw at a time](docs/gallery/Making-biscuits.gif) | ![A question turns into an exclamation as the teapot lid jumps](docs/gallery/Eureka-kettle.gif) |
+| **Chalk rainbow** | **Firefly lantern** |
+| ![Hermes paints a four-colour rainbow from below the slate](docs/gallery/Chalk-rainbow.gif) | ![Golden fireflies blink in a glass jar and flutter up beside Hermes](docs/gallery/Firefly-lantern.gif) |
+
+Right-click the library and open **Animations** to try a scene. For music, choose **Radio → Porchlight** and click the green triangle. Listen for the little knock in *Where the Steps Begin*. It comes back in *I Knew Your Footsteps*.
+
+<details>
+<summary>Watch Pip and Moonboy</summary>
 
 <p align="center">
   <img src="docs/gallery/Summon-Pip.gif" width="48%" alt="Pip appears beside Hermes">
   <img src="docs/gallery/Moonboy.gif" width="48%" alt="Hermes plays Moonboy while the calico sleeps">
 </p>
+
+</details>
 
 ## Moonleaf Ledger
 
@@ -89,7 +104,12 @@ Hermes plays the new handheld games herself, just like the original rabbit game 
 
 ### Radio
 
-The radio starts silent with **Cometline** selected on a fresh installation. Blue Haven, Cometline and Endless Fantasy each loop six tracks. Retuning while playing starts track 01. The C# instrument voices 17 MIDI scores in real time on Windows and at build time for Mac. **Crystal Vow** keeps its recorded performance. All tracks pass through the same delay, fade and limiter before Mac AAC encoding or Windows playback. Windows also supports custom MIDI folders, weather audio and the portable updater.
+The radio starts silent with **Cometline** selected on a fresh installation. Blue Haven, Cometline, Endless Fantasy and Porchlight each loop six tracks. Retuning while playing starts track 01. The C# instrument voices 23 MIDI scores in real time on Windows and at build time for Mac. **Crystal Vow** keeps its recorded performance. All tracks pass through the same delay, fade and limiter before Mac AAC encoding or Windows playback. Windows also supports custom MIDI folders, weather audio and the portable updater.
+
+**Porchlight**<br>
+Where the Steps Begin · The Kite Postman · Rain in the Orchard · The Last Ferry West · Two Cups by the Window · I Knew Your Footsteps
+
+[All four playlists](docs/Windows.md#moonleaf-radio)
 
 ## Letters and privacy
 
@@ -99,7 +119,7 @@ The radio starts silent with **Cometline** selected on a fresh installation. Blu
 
 Try **Sample approval letter** on Mac or **Letters and sounds → Try a sample letter** on Windows. Deny, Approve once and This session are practice choices. They have no effect on Hermes.
 
-A live letter can offer **This session** only when Hermes permits it. Read the displayed scope first. For computer use, that choice covers the same action and delivery mode across windows in that session. The Mac Hermes submenu can revoke listed grants for future actions. Already authorized input may finish. For other eligible commands, the host supplies the matching patterns. Permanent approval is unavailable. A missing prompt, expired request or unconfirmed answer should be checked in Hermes.
+A live letter enables **This session** only when Hermes permits it. A disabled button and “Hermes allows one run only” mean the request is restricted. Checking the plugin verifies files and leaves these permissions unchanged. Read the displayed scope first. For computer use, that choice covers the same action and delivery mode across windows in that session. The Mac Hermes submenu can revoke listed grants for future actions. Already authorized input may finish. For other eligible commands, the host supplies the matching patterns. Permanent approval is unavailable. A missing prompt, expired request or unconfirmed answer should be checked in Hermes.
 
 **Native Mac desk** uses an owner-only local Unix socket. No SSH login or separate console is required. With the optional moonleaf-desk plugin enabled, the listener appears after eligible local activity. Use the built-in Hermes prompt while waiting. The first valid answer wins. The desk trusts other processes running as your account. The older moonleaf-cues plugin is a separate optional command presenter. Leave it disabled if you already use only the desk. See [the integration notes](docs/Release.md#desk-compatibility) before updating a plugin.
 

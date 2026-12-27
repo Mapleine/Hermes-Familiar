@@ -1,4 +1,10 @@
-# Familiar 1.8.1 verification
+# Familiar 1.9.0 verification
+
+## Porchlight
+
+Reviewed the four revised animation loops, rendered all six original scores through the Familiar synthesizer and tested host-restricted and session-capable synthetic requests. No production approvals were issued.
+
+## Familiar 1.8.1 verification
 
 ## Stability pass
 
