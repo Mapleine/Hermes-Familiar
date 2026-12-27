@@ -1,3 +1,9 @@
+# Familiar 1.9.1 verification
+
+Windows passed 3,984 renders across 83 scenes, the tour and menu checks, all four stations, native controls, presence, Messenger, forwarding and both cue bridges. Three disposable upgrades from 1.9.0 passed full hash rollback.
+
+The six gallery loops each contain 48 frames. The render checks cover the radio shadow, the parfait glass and both sides of the portrait frame.
+
 # Familiar 1.9.0 verification
 
 ## Porchlight
