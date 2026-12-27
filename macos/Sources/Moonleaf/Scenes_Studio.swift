@@ -232,19 +232,7 @@ extension Library {
         }
     }
 
-    func TeaTransfer(_ k: Int) {
-        let x = 105, y = 104 - max(0, 5 - k)
-        if k < 3 {
-            Hand(84 + k * 5, 109 - k * 5, 57, 106)
-            Hand(114 + k * 3, 109 - k * 2, 96, 105)
-            Star(x, 104, 3 + k * 3, light)
-            return
-        }
-        let lift = min(6, max(0, min(k - 2, 32 - k)))
-        let lid = x - 5 * lift, top = y - 12 + lift + min(2, lift)
-        Sleeve(lid - 4, top - 3, 57, 106)
-        Sleeve(x + 19, y, 96, 105)
-        E(x, 115, 18, 2, wood)
+    func Teapot(_ x: Int, _ y: Int) {
         // Ring handle, swept spout and foot in the cup's glazed diamond pattern.
         O(x + 14, y - 2, 9, 9, white)
         O(x + 15, y - 2, 5, 6, dk, gold)
@@ -265,6 +253,28 @@ extension Library {
         D(x, y, 6, 6, pine)
         D(x, y, 5, 5, gold)
         D(x, y, 3, 4, 0xFFF4CC)
+    }
+
+    func TeaLid(_ lid: Int, _ top: Int) {
+        O(lid, top, 10, 3, glaze)
+        R(lid - 8, top + 1, 17, 1, gold)
+        O(lid, top - 4, 3, 3, gold)
+    }
+
+    func TeaTransfer(_ k: Int) {
+        let x = 105, y = 104 - max(0, 5 - k)
+        if k < 3 {
+            Hand(84 + k * 5, 109 - k * 5, 57, 106)
+            Hand(114 + k * 3, 109 - k * 2, 96, 105)
+            Star(x, 104, 3 + k * 3, light)
+            return
+        }
+        let lift = min(6, max(0, min(k - 2, 32 - k)))
+        let lid = x - 5 * lift, top = y - 12 + lift + min(2, lift)
+        Sleeve(lid - 4, top - 3, 57, 106)
+        Sleeve(x + 19, y, 96, 105)
+        E(x, 115, 18, 2, wood)
+        Teapot(x, y)
         let level = max(0, min(7, (k - 5) * 7 / 26))
         for i in 0..<level {
             let d = 2 - min(2, abs(3 - i) / 2)
@@ -288,9 +298,7 @@ extension Library {
             }
         }
         if k < 9 { Star(x + 12, y - 8, 9 - k, light) }
-        O(lid, top, 10, 3, glaze)
-        R(lid - 8, top + 1, 17, 1, gold)
-        O(lid, top - 4, 3, 3, gold)
+        TeaLid(lid, top)
         Paw(lid - 5, top - 4)
         Paw(x + 19, y)
         if k >= 31 {

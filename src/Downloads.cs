@@ -113,21 +113,8 @@ namespace Moonleaf
             }
         }
 
-        void TeaTransfer(int k)
+        void Teapot(int x, int y)
         {
-            int x = 105, y = 104 - Math.Max(0, 5-k);
-            if (k < 3)
-            {
-                Hand(84+k*5, 109-k*5, 57, 106);
-                Hand(114+k*3, 109-k*2, 96, 105);
-                Star(x, 104, 3+k*3, light);
-                return;
-            }
-            int lift = Math.Min(6, Math.Max(0, Math.Min(k-2, 32-k)));
-            int lid = x-5*lift, top = y-12+lift+Math.Min(2,lift);
-            Sleeve(lid-4, top-3, 57, 106);
-            Sleeve(x+19, y, 96, 105);
-            E(x, 115, 18, 2, wood);
             // Ring handle, swept spout and foot in the cup's glazed diamond pattern.
             O(x+14,y-2,9,9,white);
             O(x+15,y-2,5,6,dk,gold);
@@ -146,6 +133,31 @@ namespace Moonleaf
             D(x,y,6,6,pine);
             D(x,y,5,5,gold);
             D(x,y,3,4,0xfff4cc);
+        }
+
+        void TeaLid(int lid, int top)
+        {
+            O(lid,top,10,3,glaze);
+            R(lid-8,top+1,17,1,gold);
+            O(lid,top-4,3,3,gold);
+        }
+
+        void TeaTransfer(int k)
+        {
+            int x = 105, y = 104 - Math.Max(0, 5-k);
+            if (k < 3)
+            {
+                Hand(84+k*5, 109-k*5, 57, 106);
+                Hand(114+k*3, 109-k*2, 96, 105);
+                Star(x, 104, 3+k*3, light);
+                return;
+            }
+            int lift = Math.Min(6, Math.Max(0, Math.Min(k-2, 32-k)));
+            int lid = x-5*lift, top = y-12+lift+Math.Min(2,lift);
+            Sleeve(lid-4, top-3, 57, 106);
+            Sleeve(x+19, y, 96, 105);
+            E(x, 115, 18, 2, wood);
+            Teapot(x, y);
             int level = Math.Max(0,Math.Min(7,(k-5)*7/26));
             for (int i=0; i<level; i++)
             {
@@ -171,9 +183,7 @@ namespace Moonleaf
                 }
             }
             if (k < 9) Star(x+12, y-8, 9-k, light);
-            O(lid,top,10,3,glaze);
-            R(lid-8,top+1,17,1,gold);
-            O(lid,top-4,3,3,gold);
+            TeaLid(lid, top);
             Paw(lid-5,top-4);
             Paw(x+19,y);
             if (k >= 31)

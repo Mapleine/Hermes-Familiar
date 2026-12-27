@@ -255,7 +255,8 @@ extension Library {
     func Cat(_ pet: Bool, _ asleep: Bool, _ dj: Bool, _ ambient: Int, _ compact: Bool) {
         let x = compact ? 165 : 149
         // The desk, paws and tail root stay put while the head bobs.
-        let nod = dj ? Wave(8, 2) : asleep ? 2 : pet ? -2 : 0
+        let kneading = pet && variant == 4
+        let nod = kneading ? -3 + Wave(6, 1) : dj ? Wave(8, 2) : asleep ? 2 : pet ? -2 : 0
         let y = 103 + nod
         let baseY = 106
         let dyT = asleep ? 0 : Wave(20, 3)
@@ -287,7 +288,7 @@ extension Library {
         E(x, y - 5, 2, 3, paper)
         for s in stride(from: -1, through: 1, by: 2) {
             let a = x + 5 * s
-            if (asleep || t % 29 < 3 || pet && variant == 0 || dj && nod > 0) {
+            if (asleep || kneading || t % 29 < 3 || pet && variant == 0 || dj && nod > 0) {
                 R(a - 2, y, 5, 1, ink)
                 P(a + 2 * s, y - 1, ink)
             } else {
@@ -298,8 +299,10 @@ extension Library {
             L(x + 10 * s, y + 3, x + 14 * s, y + 4, tan)
             R(a - 2, y + 3, 3, 1, peach)
             P(x + 9 * s, y - 9, peach)
-            O(a, baseY + 6, 3, 2, paper)
-            P(a + s, baseY + 7, tan)
+            if (!kneading) {
+                O(a, baseY + 6, 3, 2, paper)
+                P(a + s, baseY + 7, tan)
+            }
         }
         P(x, y + 2, dk)
         P(x - 1, y + 3, dk)
@@ -324,9 +327,13 @@ extension Library {
         O(x, y - 9, 7, 2, wood, gold)
         R(x - 5, y - 10, 8, 1, honey)
         D(x, y - 4, 2, 2, light)
+        // Stagger the wisps and let each curl dissolve at the top.
         for i in 0..<2 {
-            for j in 0..<6 {
-                P(x - 3 + i * 5 + csRound(sin(Double(t + j) / 2.0)), y - 13 - j - (t + i * 3) % 5, paper)
+            for j in 0..<10 {
+                let age = (t + i * 8 + j) % 16
+                if age >= 9 { continue }
+                let drift = csRound(1.5 * sin(Double(t - j + i * 5) * 0.46))
+                P(x - 3 + i * 6 + drift, y - 13 - j, j < 6 ? paper : lace)
             }
         }
     }

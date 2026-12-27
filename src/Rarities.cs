@@ -145,30 +145,21 @@ namespace Moonleaf
         void EurekaKettle(int x, int y)
         {
             int j = t%48;
-            int a = 111;
-            int h = 107+(j >= 21 && j < 29 ? Wave(4,1) : 0);
-            int pop = System.Math.Max(0, 12-System.Math.Abs(j-28)*3);
+            int a = 105;
+            int h = 104;
+            int pop = System.Math.Max(0, 9-System.Math.Abs(j-28)*2);
             Hand(x-17,y+14,64,105);
-            Sleeve(a-14,h+2,110,105);
-            O(a-12,h-1,9,9,gold);
-            O(a-13,h-1,5,5,sky);
-            L(a+9,h+2,a+22,h-11,ink,9);
-            L(a+8,h+1,a+22,h-11,mint,6);
-            B(a+18,h-15,10,5,gold);
-            O(a,h,16,12,pine);
-            E(a,h-3,14,8,mint);
-            E(a-8,h-5,3,2,white);
-            Star(a+2,h,5,light);
-            B(a-10,h-13-pop,21,5,gold);
-            O(a,h-16-pop,4,3,pink);
-            R(a-7,h+10,15,2,honey);
-            Paw(a-17,h+1);
-            // The whistle writes a question. The lid pops at the answer.
+            Sleeve(a+19,h,105,105);
+            E(a,115,18,2,wood);
+            Teapot(a,h);
+            TeaLid(a,h-12-pop);
+            Paw(a+19,h);
+            // Steam curls up from under the lid and becomes a thought.
             for (int i = 0; i < 4; i++)
             {
                 int age = (j+6*i)%24;
-                int u = 134+Wave(16,3)*(i%2 == 0 ? 1 : -1);
-                O(u,89-age,1+age/10,1+age/10,white,0xa7dce5);
+                int u = a+9+age+Wave(16,2);
+                O(u,91-age,1+age/10,1+age/10,white,0xa7dce5);
             }
             int z = 135+Wave(24,2);
             int top = 32+Wave(16,2)+System.Math.Max(0,System.Math.Max(4-j,j-43))*3;
@@ -455,48 +446,108 @@ namespace Moonleaf
 
         void Biscuits(int x)
         {
-            int a = 148;
-            int press = Wave(12,3);
-            O(a,115,23,7,sky);
-            E(a,113,21,5,lilac);
-            R(a-15,116,31,1,0xffc4ee);
+            int a = 149;
+            int press = Wave(12,2);
+            O(a,115,22,6,sky);
+            E(a,114,20,4,lilac);
+            R(a-14,118,29,1,0xffc4ee);
             for (int s = -1; s <= 1; s += 2)
             {
+                int u = a+s*5;
                 int h = 111+s*press;
-                E(a+s*7,h+3,6,2,sky);
-                L(a+s*6-3,106,a+s*7-3,h,paper,6);
-                O(a+s*7,h,5,3,paper);
-                P(a+s*7-1,h+2,tan);
-                P(a+s*7+1,h+2,tan);
-                D(a+s*17,114,2,2,white);
+                bool down = s*press > 0;
+                int width = down ? 4 : 3;
+                E(u,115,down ? 5 : 3,1,sky);
+                R(u-3,107,7,h-107,ink);
+                R(u-2,106,5,h-105,paper);
+                O(u,h,width,down ? 2 : 3,paper);
+                R(u-2,h-2,5,2,paper);
+                P(u-1,h+(down ? 1 : 2),tan);
+                P(u+1,h+(down ? 1 : 2),tan);
+                D(a+s*16,114,2,2,white);
                 Hand(x+s*13,107,x+s*22,103);
             }
         }
 
         void Chalk(int x)
         {
-            int k = t%24;
-            int a = 112;
-            B(a-25,90,51,30,wood);
-            B(a-23,92,47,26,0x183e45,honey);
-            R(a-25,116,51,2,tan);
-            int n = k < 18 ? k : 17;
+            // The elbow wraps around the lower rim, keeping the stroke clear.
+            int k = t%48;
+            int n = System.Math.Min(26,k);
+            int tip = x-12+(k < 36 ? n : (47-k)*26/11);
+            int top = k < 36 ? 108-n*(26-n)/19 : 108+System.Math.Min(3,System.Math.Min(k-36,47-k));
+            int grip = tip+5;
+            Sleeve(x-22,109,65,104);
+            Sleeve(x+17,113,110,104);
+            B(x-23,92,47,28,wood);
+            B(x-21,94,43,24,0x183e45,honey);
+            R(x-22,117,45,2,tan);
             for (int i = 0; i <= n; i++)
             {
-                int u = a-18+i*2;
-                int h = 112-(i < 9 ? i : 17-i);
-                int c = i < 6 ? pink : i < 12 ? light : mint;
-                R(u,h,2,2,c);
-                R(u,h-4,2,2,lilac);
-                R(u,h-8,2,2,0x86daff);
+                int u = x-12+i;
+                int h = 108-i*(26-i)/19;
+                R(u,h-4,1,2,pink);
+                R(u,h-2,1,2,light);
+                R(u,h,1,2,mint);
+                R(u,h+2,1,2,0x86daff);
             }
-            Star(a-14,96,3,light);
-            Star(a+15,95,2,white);
-            Hand(a-26,108,65,104);
-            int tip = a-18+n*2;
-            int top = 112-(n < 9 ? n : 17-n);
-            Hand(tip+10,top+4,115,104);
-            L(tip,top,tip+8,top+4,white,3);
+            Star(x-15,100,k >= 27 ? 3 : 1,light);
+            Star(x+15,99,k >= 30 ? 3 : 1,white);
+            Paw(x-22,109);
+            Sleeve(grip,top+8,x+20,118,2);
+            L(tip-1,top,grip-1,top+7,ink,4);
+            L(tip,top,grip,top+7,white,2);
+            Paw(grip,top+8);
+        }
+
+        void Firefly(int x, int y, int phase)
+        {
+            int age = (t+phase)%16;
+            bool lit = age >= 4 && age <= 11;
+            if (lit) E(x,y,3,3,0x908555);
+            if (age == 7 || age == 8) Star(x,y,4,light);
+            E(x,y,2,2,lit ? gold : leaf);
+            R(x-1,y-1,3,2,lit ? white : light);
+            R(x-1,y-2,3,1,dk);
+            int wing = age%4 < 2 ? 3 : 2;
+            R(x-3,y-wing,2,1,mint);
+            R(x+2,y-wing,2,1,mint);
+        }
+
+        void FireflyLantern(int x, int j)
+        {
+            Sleeve(x-14,j+5,65,104);
+            Sleeve(x+14,j+5,111,104);
+            // Rolled lip, indigo glass and a curved bright edge.
+            O(x,j+1,14,13,glazeLight);
+            E(x,j+1,12,11,navy);
+            E(x,j+2,11,9,pine);
+            B(x-9,j-13,19,6,glazeLight);
+            R(x-7,j-11,15,6,navy);
+            O(x,j-13,11,3,glazeLight);
+            E(x,j-13,8,1,navy);
+            R(x-9,j-9,19,2,gold);
+            R(x-8,j-9,6,1,light);
+            R(x-11,j-4,2,6,white);
+            R(x-9,j-6,2,2,white);
+            R(x+10,j-3,1,5,mint);
+            R(x-6,j+11,12,1,white);
+            Firefly(x-5+Wave(24,2),j+2+Wave(16,2),0);
+            Firefly(x+4+Wave(16,2),j-2-Wave(24,2),6);
+            Firefly(x+3-Wave(24,2),j+6+Wave(12,1),10);
+            // A pair escape along the outside of her hair, clear of her eyes.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int age = (t+(s+1)*12)%48;
+                int outwards = System.Math.Min(42,age*3);
+                int height = age < 14 ? age/3 : (age-14)*2+4;
+                int u = x+s*outwards+Wave(12,2);
+                int v = j-14-height+Wave(16,2);
+                if (age < 43) Firefly(u,v,s*3+4);
+                if (age >= 43) Star(u,v,48-age,light);
+            }
+            Paw(x-14,j+5);
+            Paw(x+14,j+5);
         }
 
         void ExtraScene(Mood m, int x, int y)
@@ -507,19 +558,7 @@ namespace Moonleaf
             int lift = Wave(12,2);
             if (m == Mood.Idle)
             {
-                int j = 102+bob;
-                B(x-10,j-11,21,24,pine);
-                R(x-8,j-9,17,19,leaf);
-                R(x-6,j-8,2,15,mint);
-                B(x-11,j-13,23,5,honey);
-                for (int i = 0; i < 6; i++)
-                {
-                    int a = (k+4*i)%24;
-                    int u = x+(i%2 == 0 ? 1 : -1)*(a*2+i);
-                    Star(u,j-3-a*3,1+a%3,a%2 == 0 ? light : mint);
-                }
-                Hand(x-12,j+3,65,104);
-                Hand(x+12,j+3,111,104);
+                FireflyLantern(x,106+Wave(24,1));
             }
             else if (m == Mood.Reading)
             {

@@ -8,7 +8,8 @@ namespace Moonleaf
         {
             int x = compact ? 165 : 149;
             // The desk, paws and tail root stay put while the head bobs.
-            int nod = dj ? Wave(8, 2) : asleep ? 2 : pet ? -2 : 0;
+            bool kneading = pet && Variant == 4;
+            int nod = kneading ? -3 + Wave(6, 1) : dj ? Wave(8, 2) : asleep ? 2 : pet ? -2 : 0;
             int y = 103 + nod;
             int baseY = 106;
             int dyT = asleep ? 0 : Wave(20, 3);
@@ -42,7 +43,7 @@ namespace Moonleaf
             for (int s = -1; s <= 1; s += 2)
             {
                 int a = x + 5 * s;
-                if (asleep || t % 29 < 3 || pet && Variant == 0 || dj && nod > 0)
+                if (asleep || kneading || t % 29 < 3 || pet && Variant == 0 || dj && nod > 0)
                 {
                     R(a - 2, y, 5, 1, ink);
                     P(a + 2 * s, y - 1, ink);
@@ -56,8 +57,11 @@ namespace Moonleaf
                 L(x + 10 * s, y + 3, x + 14 * s, y + 4, tan);
                 R(a - 2, y + 3, 3, 1, peach);
                 P(x + 9 * s, y - 9, peach);
-                O(a, baseY + 6, 3, 2, paper);
-                P(a + s, baseY + 7, tan);
+                if (!kneading)
+                {
+                    O(a, baseY + 6, 3, 2, paper);
+                    P(a + s, baseY + 7, tan);
+                }
             }
             P(x, y + 2, dk);
             P(x - 1, y + 3, dk);
@@ -85,9 +89,15 @@ namespace Moonleaf
             O(x, y - 9, 7, 2, wood, gold);
             R(x - 5, y - 10, 8, 1, honey);
             D(x, y - 4, 2, 2, light);
+            // Stagger the wisps and let each curl dissolve at the top.
             for (int i = 0; i < 2; i++)
-                for (int j = 0; j < 6; j++)
-                    P(x - 3 + i * 5 + (int)Math.Round(Math.Sin((t + j) / 2.0)), y - 13 - j - (t + i * 3) % 5, paper);
+                for (int j = 0; j < 10; j++)
+                {
+                    int age = (t + i * 8 + j) % 16;
+                    if (age >= 9) continue;
+                    int drift = (int)Math.Round(1.5 * Math.Sin((t - j + i * 5) * .46));
+                    P(x - 3 + i * 6 + drift, y - 13 - j, j < 6 ? paper : lace);
+                }
         }
 
         void Book(int x, int y, bool turn)
